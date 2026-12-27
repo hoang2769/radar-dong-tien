@@ -380,7 +380,7 @@ def hl_whales(get, say, top=120):
             k[0 if v > 0 else 1] += abs(v)
             k[2 if v > 0 else 3] += 1
     say(f"  {len(W)} tài khoản lớn")
-    return {"n": len(W), "w": [w for w in W if w["p"]][:60], "c": sorted(([c, *k] for c, k in coins.items()), key=lambda k: -(k[1] + k[2]))[:60]}
+    return {"n": len(W), "w": W, "c": sorted(([c, *k] for c, k in coins.items()), key=lambda k: -(k[1] + k[2]))[:60]}
 
 
 BIG = {"WETH", "ETH", "SOL", "WSOL", "WBTC", "CBBTC", "BNB", "WBNB", "USDC", "USDT", "USDE", "DAI", "USDG", "USD1", "HYPE", "WHYPE", "WSTETH", "STETH"}
