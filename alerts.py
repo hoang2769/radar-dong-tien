@@ -36,10 +36,18 @@ def events(radar, oc, watch, old, since):
     """Trả về [(khóa, câu)] những việc đáng báo. `old`: trạng thái lần trước của token theo dõi."""
     T, out = {t["id"]: t for t in radar["tokens"]}, []
     flow = oc.get("flow") or {}
-    for ts, i, inn, v, ex, _, tx in flow.get("whales", []):
-        if ts > since and v >= (BIG_STABLE if i in STABLE else BIG):
+    wal = flow.get("wal", {})
+    for ts, i, inn, v, ex, dep, tx, *more in flow.get("whales", []):
+        src, frm = (more + ["", ""])[:2]
+        a, w = src or dep, {} if frm else wal.get(src or dep, {})
+        # Ví bạn theo dõi thì báo mọi lệnh lớn; quỹ và MM có tên thì báo từ 1 triệu
+        low = a.upper() in watch or w.get("k") == "fund" and v >= 1e6
+        if ts > since and (low or v >= (BIG_STABLE if i in STABLE else BIG)):
+            kind = w.get("n") or (f"có thể là ví của {w['ho']}" if w.get("ho") else "ví nạp, chưa rõ chủ" if inn and not src else "" if w.get("c") else ["", "cá voi", "siêu cá voi"][w.get("z", 0)] + (f" giữ {usd(w['b'])}" if w.get("z") else ""))
             out.append(("w" + tx + i, f"🐋 {usd(v)} {STABLE.get(i) or T.get(i, {}).get('s', i)} "
-                                      f"{'nạp lên' if inn else 'rút khỏi'} {ex}\nhttps://etherscan.io/tx/{tx}"))
+                                      f"{'nạp lên' if inn else 'rút khỏi'} {ex}"
+                                      + (f"\nTừ: {frm}" if frm else f"\nVí: {kind or 'chưa rõ'} ({a[:6]}…{a[-4:]})\nhttps://intel.arkm.com/explorer/address/{a}")
+                                      + f"\nhttps://etherscan.io/tx/{tx}"))
     for i, f in flow.get("t", {}).items():
         t, net = T.get(i), f["i"] - f["o"]
         if not t or i in STABLE or not f["res"] or abs(net) < (3e5 if t["s"] in watch else 1e6):

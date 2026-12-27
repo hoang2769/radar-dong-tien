@@ -6,6 +6,8 @@ Coinbase không công bố nên dùng các ví được gắn nhãn công khai).
 """
 import json, re, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+
+import wallets as W
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -137,18 +139,19 @@ def exchange_flows(tokens, platforms, cache, warn, say):
     if st.get("last") and start > st["last"] + 1:
         warn.append("Nạp rút sàn: có khoảng trống vì lâu không cập nhật")
     A = list(info)
+    # Lần đầu có sổ ví: đọc lại cả quãng node còn giữ để lập hồ sơ, nhưng không cộng trùng số nạp rút
+    seen, fresh = st.get("last", 0), "book" not in st
+    begin = min(start, head - MAX_BACK) if fresh else start
     jobs = []
     for group, step in ((A[:2], 1000), *((A[i:i + 10], 3000) for i in range(2, len(A), 10))):
-        for b in range(start, head + 1, step):
-            for way in (0, 1):
+        for b in range(begin, head + 1, step):
+            for way in ([TRANSFER, keys], [TRANSFER, None, keys]):
                 jobs.append((group, b, min(head, b + step - 1), way))
 
     def logs(j):
         g, a, b, way = j
-        q = {"fromBlock": hex(a), "toBlock": hex(b), "address": g,
-             "topics": [TRANSFER, None, keys] if way else [TRANSFER, keys]}
         try:
-            return rpc("eth_getLogs", [q])
+            return rpc("eth_getLogs", [{"fromBlock": hex(a), "toBlock": hex(b), "address": g, "topics": way}])
         except RuntimeError:
             if b - a < 50:
                 raise
@@ -156,13 +159,32 @@ def exchange_flows(tokens, platforms, cache, warn, say):
             return logs((g, a, m, way)) + logs((g, m + 1, b, way))
     with ThreadPoolExecutor(5) as ex:
         rows = fold([x for part in ex.map(logs, jobs) for x in part], owner, info)
+        # Lần ngược: ai đã gửi vào ví nạp (đọc sớm hơn 600 khối vì sàn gom tiền trễ)
+        need = {}
+        for r in rows:
+            if r["in"] and r["x"] * price.get(r["id"], 0) >= W.MIN_TRACE:
+                need.setdefault(r["id"], set()).add(pad(r["w"]))
+        back = []
+        for group, step in ((A[:2], 1000), *((A[i:i + 10], 3000) for i in range(2, len(A), 10))):
+            d = sorted(set().union(*(need.get(info[a][0], ()) for a in group)))
+            back += [(group, b, min(head, b + step - 1), [TRANSFER, None, d[i:i + 700]])
+                     for i in range(0, len(d), 700) for b in range(max(begin - 600, head - 9900), head + 1, step)]
+        W.trace(rows, [x for part in ex.map(logs, back) for x in part], owner, info)
     for r in rows:
         r["t"] = ts - (head - r["b"]) * 12
+    if fresh:
+        st["whales"] = [w for w in st["whales"] if w[0] < ts - (head - begin) * 12]
+    W.record(st.setdefault("book", {}), rows, price)
+    st["book"] = W.prune(st["book"], ts // 86400)
+    for r in rows:
+        usd = r["x"] * price.get(r["id"], 0)
+        if usd >= (WHALE_STABLE if r["id"] in ("tether", "usd-coin") else WHALE):
+            st["whales"].append([r["t"], r["id"], int(r["in"]), round(usd), r["ex"], r["w"], r["tx"], r.get("src", ""), r.get("from", "")])
+        if r["b"] <= seen:
+            continue
         h = st["hours"].setdefault(str(r["t"] // HOUR * HOUR), {}).setdefault(r["id"], [0, 0])
         h[0 if r["in"] else 1] += r["x"]
         usd = r["x"] * price.get(r["id"], 0)
-        if usd >= (WHALE_STABLE if r["id"] in ("tether", "usd-coin") else WHALE):
-            st["whales"].append([r["t"], r["id"], int(r["in"]), round(usd), r["ex"], r["w"], r["tx"]])
         # Ví nhận nhiều từ sàn: gom theo ngày để thấy ai đang rút đều
         if usd >= 20_000 and r["id"] not in ("tether", "usd-coin"):
             day = str(r["t"] // 86400)
@@ -190,6 +212,7 @@ def exchange_flows(tokens, platforms, cache, warn, say):
     res = {info[a][0]: sum(x or 0 for x in bal[i * n:(i + 1) * n]) / 10 ** info[a][2] for i, a in enumerate(A)}
     res["ethereum"] = sum(x or 0 for x in bal[len(A) * n:]) / 1e18
     st["days"][today] = res
+    wal, funds = profiles(st, info, price, today, own=set(owner), say=say)
     st["days"] = dict(sorted(st["days"].items())[-120:])
     f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
 
@@ -217,7 +240,62 @@ def exchange_flows(tokens, platforms, cache, warn, say):
     return {"at": ts * 1000, "block": head, "cov24": cover(24), "cov7": cover(168), "days": len(D), "t": out,
             "whales": st["whales"][:600], "buyers": [[*b, code[i]] for i, b in enumerate(buyers)],
             "hist": {cid: [[d, round(v[cid] * price.get(cid, 0))] for d, v in D if cid in v] for cid in ("tether", "usd-coin", "ethereum")},
-            "live": {a: list(info[a]) for a in A[:10]}, "ex": wl}
+            "live": {a: list(info[a]) for a in A[:10]}, "ex": wl, "wal": wal, "funds": funds}
+
+
+def profiles(st, info, price, today, own, say):
+    """Hồ sơ các ví đáng chú ý và danh mục của các quỹ, MM đã biết tên."""
+    lab = json.loads((ROOT / "wallet_labels.json").read_text("utf-8"))
+    name = lab["other"] | lab["fund"]
+    S = {a: W.stats(w) for a, w in st["book"].items()}
+    act = sorted(S, key=lambda a: -S[a]["i"] - S[a]["o"])
+    pick = [w[7] if len(w) > 7 and w[7] else w[5] for w in sorted(st["whales"], key=lambda w: -w[0])[:600] if not (len(w) > 8 and w[8])]
+    pick += act[:150] + [a for a in act if a in name]
+    pick = [a for a in dict.fromkeys(pick) if pad(a) not in own][:450]
+    L = list(dict.fromkeys(pick + list(lab["fund"])))
+    T = list(info)
+    bal = multicall([(t, "70a08231" + pad(a)[2:]) for a in L for t in T] + [(MULTICALL, "4d2301cc" + pad(a)[2:]) for a in L])
+    n = len(T)
+    code = is_contract(L)
+    def nonce(a):
+        try:
+            return int(rpc("eth_getTransactionCount", [a, "latest"]), 16)
+        except Exception:
+            return None
+    with ThreadPoolExecutor(6) as ex:
+        non = list(ex.map(nonce, L))
+    out, funds, snap, keepers = {}, [], {}, set(pick)
+    old = [d for day, d in sorted(st.get("fund", {}).items()) if day < today]
+    for i, a in enumerate(L):
+        q = {info[t][0]: x / 10 ** info[t][2] for t, x in zip(T, bal[i * n:(i + 1) * n]) if x}
+        q["ethereum"] = (bal[len(L) * n + i] or 0) / 1e18
+        H = sorted(((c, round(x * price.get(c, 0))) for c, x in q.items()), key=lambda h: -h[1])
+        total, s = sum(h[1] for h in H), S.get(a)
+        w = {"b": total, "h": [h for h in H if h[1] >= 1000][:8], "z": W.size(total)}
+        if a in name:
+            w["n"], w["k"] = name[a], "fund" if a in lab["fund"] else "other"
+        if code[i]:
+            w["c"] = 1
+        elif non[i] is not None and non[i] < 10:
+            w["new"] = non[i]
+        if s:
+            w |= {"i": s["i"], "o": s["o"], "ni": s["ni"], "no": s["no"], "dy": s["days"], "x": s["x"],
+                  "t": sorted(s["t"].items(), key=lambda t: -abs(t[1]))[:8]}
+            if W.looks_mm(s):
+                w["mm"] = 1
+            elif W.looks_house(s) and a not in name:
+                w["ho"] = s["x"][0]
+        if a in lab["fund"] and total >= 100_000:
+            snap[a] = {c: x for c, x in q.items() if x * price.get(c, 0) >= 1000}
+            # Thay đổi so với lần chụp hôm trước, tính theo số lượng để không lẫn với giá lên xuống
+            p = old[-1].get(a) if old else None
+            d = [[c, round((snap[a].get(c, 0) - p.get(c, 0)) * price.get(c, 0))] for c in set(snap[a]) | set(p)] if p is not None else None
+            funds.append({"a": a, "d": sorted((x for x in d if abs(x[1]) >= 10_000), key=lambda x: -abs(x[1]))[:8] if d is not None else None})
+        if a in keepers or a in snap:
+            out[a] = w
+    st["fund"] = dict(sorted((st.get("fund", {}) | {today: snap}).items())[-30:])
+    say(f"  {len(out)} hồ sơ ví, {sum('n' in w for w in out.values())} ví có tên, {sum('mm' in w for w in out.values())} ví giống MM")
+    return out, funds
 
 
 def is_contract(addrs):

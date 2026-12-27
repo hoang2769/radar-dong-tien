@@ -24,6 +24,8 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `web/onchain.js`: trang Hôm nay, onchain, thanh lý, cá voi Hyperliquid, quyền chọn
 - `onchain.py`: tải dữ liệu onchain, quyền chọn, Hyperliquid
 - `exchange_wallets.json`: ví Ethereum của 17 sàn, phần lớn lấy từ danh sách các sàn tự công bố
+- `wallets.py`: lần ngược ví gốc, phân loại ví
+- `wallet_labels.json`: tên ví công khai, tổng hợp từ brianleect/etherscan-labels và dawsbot/eth-labels (giấy phép MIT)
 - `alerts.py`: cảnh báo Telegram
 - `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
 - `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain`
@@ -36,6 +38,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - ETF cần key SoSoValue: dán vào file `sosovalue_key.txt` cạnh `collect.py`. Không có key thì mọi phần khác vẫn chạy.
 - Nạp rút sàn chỉ đọc được trên Ethereum và chỉ với ví sàn đã biết. Node công khai giữ khoảng 33 giờ nhật ký, nên nếu ngừng cập nhật lâu hơn thì có khoảng trống.
 - Nạp rút Bitcoin và Ethereum lấy từ Coin Metrics; ngày lệch quá 8 lần mức thường ngày bị bỏ vì thường là sàn đổi ví.
+- Tên và loại ví: tên lấy từ kho nhãn công khai nên thiếu nhiều; nhãn có dấu hỏi (Giống MM?, Ví của sàn?) là suy đoán từ hành vi.
 - Các tín hiệu ở trang Hôm nay chưa được kiểm chứng là đoán được giá.
 - Chưa có lịch mở khóa token (nguồn trả phí).
 
@@ -49,7 +52,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 
 ## Cảnh báo Telegram
 
-Tạo bot với @BotFather, bấm Start trong bot, rồi thêm secret `TELEGRAM_TOKEN` và biến `WATCH` (ví dụ `BTC,ETH,SOL`) trong Settings, Secrets and variables, Actions. Secret `TELEGRAM_CHAT` không bắt buộc.
+Tạo bot với @BotFather, bấm Start trong bot, rồi thêm secret `TELEGRAM_TOKEN` và biến `WATCH` (ví dụ `BTC,ETH,SOL`, thêm được cả địa chỉ ví `0x…`) trong Settings, Secrets and variables, Actions. Secret `TELEGRAM_CHAT` không bắt buộc.
 
 ## Cập nhật dữ liệu
 

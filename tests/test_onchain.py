@@ -5,6 +5,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import alerts as A
 import onchain as O
+import wallets as W
 
 H = 3600
 
@@ -40,6 +41,31 @@ class Onchain(unittest.TestCase):
         self.assertEqual(O.max_pain([(100, "C", 10), (200, "P", 1)]), 100)
         self.assertEqual(O.max_pain([(100, "C", 1), (200, "P", 10)]), 200)
 
+    def test_trace_back_to_sender(self):
+        dep, own, info = "0x" + "4" * 40, {O.pad(self.ex1): "A", O.pad(self.ex2): "B"}, {"0xt0k": ("tok", "TOK", 2)}
+        rows = O.fold([log(dep, self.ex1, 500)], own, info)
+        W.trace(rows, [log(self.me, dep, 500)], own, info)
+        self.assertEqual(rows[0]["src"], self.me)
+        rows = O.fold([log(dep, self.ex1, 500)], own, info)
+        W.trace(rows, [log(self.ex2, dep, 500)], own, info)
+        self.assertEqual((rows[0].get("src"), rows[0]["from"]), (None, "B"))
+        late = dict(log(self.me, dep, 500), blockNumber="0x99")        # gửi sau khi sàn gom thì không tính
+        rows = O.fold([log(dep, self.ex1, 500)], own, info)
+        W.trace(rows, [late], own, info)
+        self.assertNotIn("src", rows[0])
+
+    def test_book_and_mm(self):
+        r = lambda inn, ex, day: {"id": "t", "in": inn, "x": 1e5, "ex": ex, "w": "w", "t": day * 86400, "b": 1}
+        book = {}
+        W.record(book, [r(k % 2 == 0, "AB"[k % 2], 100) for k in range(12)], {"t": 1})
+        s = W.stats(book["w"])
+        self.assertEqual((s["i"], s["o"], s["ni"], s["no"], s["t"]), (6e5, 6e5, 6, 6, {"t": 0}))
+        self.assertTrue(W.looks_mm(s))
+        self.assertFalse(W.looks_mm({**s, "x": ["A"]}))
+        self.assertFalse(W.looks_mm({**s, "i": 1e5}))
+        self.assertEqual(W.prune(book, 200), {})
+        self.assertEqual([W.size(x) for x in (9e5, 1e6, 5e7)], [0, 1, 2])
+
     def test_wallets_are_unique(self):
         L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
         self.assertEqual(len(L), len(set(L)))
@@ -58,6 +84,13 @@ class Alerts(unittest.TestCase):
         r, o = sample()
         k = [x[0] for x in A.events(r, o, {"LINK"}, {"chainlink": "Tăng"}, time.time() - 600)]
         self.assertEqual(k, ["w0xtchainlink", "fchainlinkTrue", "pchainlinkFalse", "schainlinkGiảm"])   # USDT 6 triệu chưa đủ lớn
+        a = "0x" + "a" * 40
+        o["flow"]["whales"] = [[int(time.time()), "chainlink", 1, 3e5, "Binance", "0xdep", "0xt", a, ""]]
+        o["flow"]["wal"] = {a: {"n": "Quỹ X", "k": "fund", "b": 1, "z": 0}}
+        ev = lambda w: [x for k, x in A.events(r, o, w, {}, 0) if k[0] == "w"]
+        self.assertEqual(ev(set()), [])                       # quỹ nhưng dưới 1 triệu
+        self.assertIn("Quỹ X", ev({a.upper()})[0])            # ví được theo dõi
+        o["flow"]["whales"] = []
         self.assertEqual(A.events(r, o, set(), {}, time.time())[0][0], "fchainlinkTrue")
 
     def test_cooldown(self):
