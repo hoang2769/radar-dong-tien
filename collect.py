@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+"""Tải dữ liệu công khai, tính chỉ số, ghi ra web/data/*.json. Chỉ cần Python 3.9+.
+
+  python3 collect.py              # 200 token
+  python3 collect.py --tokens 100
+Tùy chọn: đặt biến môi trường COINGECKO_KEY (key Demo miễn phí) để tải nhanh hơn.
+"""
+import argparse, base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from statistics import median
+import metrics as M
+
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = Path(__file__).resolve().parent
+OUT, CACHE = ROOT / "web" / "data", ROOT / "cache"
+CG, BN = "https://api.coingecko.com/api/v3", "https://data-api.binance.vision/api/v3"
+SECTORS = [("layer-1", "Layer 1"), ("layer-2", "Layer 2"),
+           ("decentralized-finance-defi", "DeFi"), ("decentralized-exchange", "Sàn phi tập trung"),
+           ("decentralized-perpetuals", "Perpetuals"), ("exchange-based-tokens", "Token sàn"),
+           ("meme-token", "Meme"), ("artificial-intelligence", "AI"),
+           ("real-world-assets-rwa", "Tài sản thực (RWA)"), ("infrastructure", "Hạ tầng"),
+           ("depin", "DePIN"), ("oracle", "Oracle"), ("gaming", "Game"),
+           ("privacy", "Riêng tư"), ("storage", "Lưu trữ")]
+EXCLUDE = ["stablecoins", "tokenized-products", "wrapped-tokens", "bridged-tokens"]
+EXCHANGES = [("binance", "Binance"), ("bybit_spot", "Bybit"), ("gate", "Gate"),
+             ("okex", "OKX"), ("gdax", "Coinbase")]
+FUTURES = [("binance_futures", "Binance"), ("bybit", "Bybit"), ("gate_futures", "Gate"),
+           ("okex_swap", "OKX"), ("bitget_futures", "Bitget")]
+PERPS = [("hyperliquid", "Hyperliquid"), ("lighter", "Lighter"), ("aster", "Aster"),
+         ("apex-omni", "ApeX"), ("grvt_futures", "GRVT")]
+DEX_NAMES = {"aero-protocol": "Aerodrome", "pancakeswap": "PancakeSwap"}
+ETFS = ["BTC", "ETH", "SOL", "XRP", "DOGE", "LINK", "LTC", "HBAR", "AVAX", "DOT"]
+SOSO = "https://openapi.sosovalue.com/openapi/v1"
+SERIES_DAYS = 180
+
+
+def say(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def get(url, tries=7):
+    head = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+    if url.startswith(CG) and os.environ.get("COINGECKO_KEY"):
+        head["x-cg-demo-api-key"] = os.environ["COINGECKO_KEY"]
+    if url.startswith(SOSO):
+        head["x-soso-api-key"] = soso_key()
+    for n in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=40) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code not in (418, 429) and e.code < 500 or n == tries - 1:
+                raise
+            try:
+                wait = float(e.headers.get("Retry-After") or 0)
+            except ValueError:
+                wait = 0
+            wait = min(max(wait, 15 if e.code == 429 else 3 * (n + 1)), 90)
+            if e.code == 429:
+                say(f"  nguồn giới hạn tốc độ, chờ {wait:.0f}s")
+            time.sleep(wait)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
+            if n == tries - 1:
+                raise
+            time.sleep(3 * (n + 1))
+
+
+def soso_key():
+    """Key ETF: biến môi trường SOSOVALUE_KEY, hoặc file sosovalue_key.txt cạnh collect.py."""
+    f = ROOT / "sosovalue_key.txt"
+    return os.environ.get("SOSOVALUE_KEY") or (f.read_text("utf-8").strip() if f.exists() else "")
+
+
+def markets(**kw):
+    q = dict(vs_currency="usd", per_page=250, page=1, price_change_percentage="24h,7d,30d")
+    return get(f"{CG}/coins/markets?" + urllib.parse.urlencode({**q, **kw}))
+
+
+def sector_members(warn):
+    """Danh sách token theo ngành; ít đổi nên nhớ tạm 7 ngày, từng ngành một."""
+    CACHE.mkdir(exist_ok=True)
+    f = CACHE / "sectors.json"
+    old = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    for cid in [c for c, _ in SECTORS] + EXCLUDE:
+        if cid in old and time.time() - old[cid]["t"] < 7 * 86400:
+            continue
+        try:
+            old[cid] = {"t": time.time(), "ids": [c["id"] for c in markets(category=cid)]}
+            say("  ngành", cid, len(old[cid]["ids"]))
+            f.write_text(json.dumps(old), "utf-8")
+        except Exception as e:
+            if cid in EXCLUDE and cid not in old:
+                raise RuntimeError(f"Không tải được nhóm loại trừ {cid}: {e}")
+            warn.append(f"Ngành {cid}: không tải được, " + ("dùng bản cũ" if cid in old else "bỏ qua"))
+    return {k: set(v["ids"]) for k, v in old.items()}
+
+
+def exchange_volumes(which, btc, last, warn):
+    """Khối lượng mỗi ngày của từng sàn (USD), 90 ngày. Nguồn ghi bằng BTC, mốc 00:00 UTC
+    là 24 giờ trước đó, nên điểm ngày D+1 thuộc về ngày D và nhân giá BTC đóng cửa ngày D."""
+    CACHE.mkdir(exist_ok=True)
+    f = CACHE / "exchanges.json"
+    old = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    out = []
+    for eid, name in which:
+        if old.get(eid, {}).get("day") != last:
+            try:
+                pts = get(f"{CG}/exchanges/{eid}/volume_chart?days=90")
+                old[eid] = {"day": last, "pts": [[int(t), float(v)] for t, v in pts]}
+                f.write_text(json.dumps(old), "utf-8")
+            except Exception as e:
+                warn.append(f"Khối lượng sàn {name}: không tải được" + (", dùng bản cũ" if eid in old else ""))
+        if eid in old:
+            m = {t // M.DAY * M.DAY - M.DAY: v for t, v in old[eid]["pts"]}
+            days = [last - M.DAY * i for i in range(89, -1, -1)]
+            out.append({"id": eid, "name": name,
+                        "v": [round(m[d] * btc[d]) if d in m and d in btc else None for d in days]})
+    return out
+
+
+def dex_volumes(rows, protocols, last, top=5):
+    """Khối lượng DEX mỗi ngày, 90 ngày: các DEX lớn nhất, phần còn lại gộp vào "Khác".
+    Các phiên bản của cùng một DEX (Uniswap V2, V3, V4) được cộng làm một."""
+    fam = {}
+    for p in protocols:
+        if p.get("category") == "Dexs":
+            par = p.get("parentProtocol") or ""
+            slug = par.split("#")[-1]
+            fam[p["name"]] = DEX_NAMES.get(slug) or slug.replace("-", " ").title() if par else p["name"]
+    days = [last - M.DAY * i for i in range(89, -1, -1)]
+    m = {t * 1000: v for t, v in rows}
+    tot = {}
+    for i, d in enumerate(days):
+        for name, v in m.get(d, {}).items():
+            if name in fam:
+                tot.setdefault(fam[name], [0] * 90)[i] += v or 0
+    big = sorted(tot, key=lambda k: -sum(tot[k][-30:]))
+    out = [{"name": k, "v": [round(x) for x in tot[k]]} for k in big[:top]]
+    if big[top:]:
+        out.append({"name": "Khác", "v": [round(sum(tot[k][i] for k in big[top:])) for i in range(90)]})
+    return out
+
+
+def perp_summary(by_ex, min_oi=1e6):
+    """Gộp hợp đồng vĩnh cửu theo token. by_ex: {tên sàn: danh sách hợp đồng}.
+    Funding là phần trăm mỗi kỳ (4 hoặc 8 giờ tùy hợp đồng), bình quân theo hợp đồng mở."""
+    out = {}
+    for rows in by_ex.values():
+        for x in rows:
+            if x.get("contract_type") != "perpetual" or not x.get("coin_id") or x.get("rwa_id"):
+                continue
+            oi = float(x.get("open_interest_usd") or 0)
+            c = out.setdefault(x["coin_id"], {"id": x["coin_id"], "s": x["base"], "oi": 0, "v": 0, "w": 0, "f": 0})
+            c["oi"] += oi
+            c["v"] += float((x.get("converted_volume") or {}).get("usd") or 0)
+            if x.get("funding_rate") is not None:
+                c["w"] += oi
+                c["f"] += oi * float(x["funding_rate"])
+    res = [{"id": c["id"], "s": c["s"], "oi": round(c["oi"]), "v": round(c["v"]),
+            "f": round(c["f"] / c["w"], 5) if c["w"] else None} for c in out.values() if c["oi"] >= min_oi]
+    return sorted(res, key=lambda c: -c["oi"])
+
+
+def derivatives(btc, last, warn):
+    out = {"ex": exchange_volumes(FUTURES, btc, last, warn)}
+    try:
+        by_ex = {n: get(f"{CG}/derivatives/exchanges/{i}?include_tickers=all")["tickers"] for i, n in FUTURES}
+        out["oi"] = [{"name": n, "oi": round(sum(float(x.get("open_interest_usd") or 0) for x in rows))}
+                     for n, rows in by_ex.items()]
+        out["perps"] = perp_summary(by_ex)
+        # Nguồn chỉ cho số hiện tại, nên tự lưu mỗi ngày một điểm để có lịch sử
+        f = CACHE / "oi_history.json"
+        h = json.loads(f.read_text("utf-8")) if f.exists() else {}
+        h[time.strftime("%Y-%m-%d", time.gmtime())] = sum(x["oi"] for x in out["oi"])
+        f.write_text(json.dumps(h), "utf-8")
+        out["oih"] = sorted(h.items())[-180:]
+    except Exception as e:
+        warn.append(f"Hợp đồng mở và funding: không tải được ({e})")
+    return out
+
+
+def merge_etf(old, rows):
+    """Gộp phiên mới vào lịch sử đã lưu; phiên trùng ngày lấy số mới nhất."""
+    m = {r[0]: r for r in old}
+    for x in rows or []:
+        if x.get("total_net_inflow") is None:
+            continue
+        m[x["date"][:10]] = [x["date"][:10], round(float(x["total_net_inflow"])),
+                             round(float(x.get("total_net_assets") or 0)),
+                             round(float(x.get("cum_net_inflow") or 0)),
+                             round(float(x.get("total_value_traded") or 0))]
+    return [m[k] for k in sorted(m)]
+
+
+def etf_flows(warn):
+    """Dòng tiền ETF spot tại Mỹ. API chỉ trả 1 tháng gần nhất nên lịch sử được lưu dồn."""
+    f = CACHE / "etf.json"
+    old = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    if soso_key():
+        for s in ETFS:
+            try:
+                r = get(f"{SOSO}/etfs/summary-history?symbol={s}&country_code=US&limit=300")
+                if r.get("code") != 0:
+                    raise RuntimeError(r.get("message"))
+                old[s] = merge_etf(old.get(s, []), r["data"])
+            except Exception as e:
+                warn.append(f"ETF {s}: không tải được ({e})" + (", dùng bản cũ" if s in old else ""))
+                if getattr(e, "code", None) in (401, 403):
+                    break
+        f.write_text(json.dumps(old), "utf-8")
+    return {s: old[s][-300:] for s in ETFS if old.get(s)}
+
+
+def logos(tokens, images):
+    """Tải logo còn thiếu vào cache/logos rồi gom thành một file cho trang.
+    Thiếu logo thì trang tự hiện chữ cái đầu."""
+    d = CACHE / "logos"
+    d.mkdir(parents=True, exist_ok=True)
+
+    out = {}
+
+    def one(t):
+        f = d / (t["id"] + ".png")
+        if not f.exists():
+            try:
+                url = images[t["id"]].replace("/large/", "/small/")
+                if not url.startswith("https://coin-images.coingecko.com/"):
+                    return
+                q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(q, timeout=20) as r:
+                    b = r.read(200_000)
+                if b[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"RIFF"):
+                    f.write_bytes(b)
+            except Exception:
+                return
+        if f.exists():
+            b = f.read_bytes()
+            kind = "png" if b[:4] == b"\x89PNG" else "webp" if b[:4] == b"RIFF" else "jpeg"
+            out[t["id"]] = f"data:image/{kind};base64," + base64.b64encode(b).decode()
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(one, tokens))
+    return out
+
+
+def klines(sym, interval, limit):
+    raw = get(f"{BN}/klines?symbol={urllib.parse.quote(sym)}&interval={interval}&limit={limit}")
+    now = time.time() * 1000
+    return [(k[0], float(k[1]), float(k[2]), float(k[3]), float(k[4]), float(k[7]), float(k[10]))
+            for k in raw if k[6] < now]        # bỏ nến chưa đóng
+
+
+def match(coins, prices):
+    """Ghép token CoinGecko với cặp USDT trên Binance. Trùng ticker nhưng giá lệch >6%
+    nghĩa là hai token khác nhau, nên loại."""
+    out, bad, used = [], [], set()
+    for c in coins:
+        s, p = c["symbol"].upper(), c.get("current_price") or 0
+        for pre, mul in (("", 1), ("1000", 1000), ("1M", 1_000_000)):
+            pair = f"{pre}{s}USDT"
+            if pair in prices and pair not in used and p:
+                if abs(prices[pair] / mul / p - 1) <= .06:
+                    out.append((c, pair, mul)); used.add(pair)
+                    break
+                bad.append(f"{c['id']}~{pair}")
+    return out, bad
+
+
+def pct(a, b):
+    return round((a / b - 1) * 100, 2) if a and b else None
+
+
+def sig(x, n=6):
+    return float(f"{x:.{n}g}")
+
+
+def build(limit):
+    t0, warn = time.time(), []
+    say("CoinGecko: bảng vốn hóa")
+    coins = markets() + markets(page=2) + markets(page=3)
+    glob = get(f"{CG}/global")["data"]
+    say("CoinGecko: nhóm ngành (lần đầu có thể mất vài phút)")
+    sec = sector_members(warn)
+    skip = set().union(*(sec[e] for e in EXCLUDE))
+    say("Binance: danh sách cặp giao dịch")
+    info = get(f"{BN}/exchangeInfo?permissions=SPOT&showPermissionSets=false&symbolStatus=TRADING")
+    live = {s["symbol"] for s in info["symbols"] if s["quoteAsset"] == "USDT"}
+    prices = {x["symbol"]: float(x["price"]) for x in get(f"{BN}/ticker/price") if x["symbol"] in live}
+    pairs, bad = match([c for c in coins if c["id"] not in skip], prices)
+    pairs = pairs[:limit]
+    say(f"Ghép được {len(pairs)} token; loại {len(bad)} ticker trùng tên khác giá")
+
+    def load(p):
+        try:
+            return p, klines(p[1], "1d", 500), klines(p[1], "4h", 540)
+        except Exception as e:
+            return p, None, str(e)
+
+    with ThreadPoolExecutor(8) as ex:
+        got = list(ex.map(load, pairs))
+    fails = [p[1] for p, d, _ in got if d is None]
+    if len(fails) > len(pairs) * .1:
+        raise RuntimeError(f"Binance lỗi ở {len(fails)}/{len(pairs)} token, giữ nguyên dữ liệu cũ")
+    if fails:
+        warn.append("Không tải được nến: " + ", ".join(fails))
+    last = max(d[-1][0] for _, d, _ in got if d)
+    tokens, series, panel, young = [], {}, {}, 0
+    for (c, pair, mul), d, k4 in got:
+        if not d or d[-1][0] != last:
+            continue
+        if mul != 1:
+            d = [(k[0], *(x / mul for x in k[1:5]), *k[5:]) for k in d]
+            k4 = [(k[0], *(x / mul for x in k[1:5]), *k[5:]) for k in k4]
+        ind = M.indicators(d)
+        L = len(d) - 1
+        s = M.scores(ind, L)
+        if not s:
+            young += 1
+            continue
+        nsum = lambda w: sum(ind["n"][-w:])
+        vsum = lambda w: sum(ind["v"][-w:])
+        fdv, mc = c.get("fully_diluted_valuation"), c.get("market_cap") or 0
+        hist = {w: M.scores(ind, L - w) for w in (1, 7, 30)}
+        tokens.append({
+            "id": c["id"], "s": c["symbol"].upper(), "name": c["name"], "pair": pair, "mul": mul,
+            "p": c["current_price"], "mc": mc,
+            "d1": c.get("price_change_percentage_24h_in_currency"),
+            "d7": c.get("price_change_percentage_7d_in_currency"),
+            "d30": c.get("price_change_percentage_30d_in_currency"),
+            "sec": [k for k, _ in SECTORS if c["id"] in sec.get(k, ())],
+            "n": {w: round(nsum(w)) for w in (1, 7, 30)},
+            "v": {w: round(vsum(w)) for w in (1, 7, 30)},
+            "sp": {w: sum(ind["sp"][-w:]) for w in (1, 7, 30, 90)},
+            "sp0": {w: sum(ind["sp"][-w - 1:-1]) for w in (1, 7, 30, 90)},
+            "fdv": fdv, "vw": sig(M.vwap(ind, L - 89, L)),
+            "sc": s, "h": hist, "st": M.state(s, nsum(30)),
+            "circ": round(min(100, mc / fdv * 100), 1) if fdv and mc else None,
+            "days": len(d)})
+        cut = max(0, len(d) - SERIES_DAYS)
+        series[c["id"]] = {"t0": d[cut][0], "c": [sig(x) for x in ind["c"][cut:]],
+                           "v": [round(x) for x in ind["v"][cut:]],
+                           "n": [round(x) for x in ind["n"][cut:]],
+                           "sp": [i - cut for i in range(cut, len(d)) if ind["sp"][i]],
+                           "z": [[sig(a), sig(b), round(x), round(y), f]
+                                 for a, b, x, y, f in M.zones(k4, c["current_price"])]}
+        for w in (7, 30):
+            series[c["id"]][f"z{w}"] = [[sig(a), sig(b), round(x), round(y)] for a, b, x, y, _ in
+                                        M.zones(k4[-6 * w:], c["current_price"], 20)]
+        panel[c["id"]] = (ind, {k[0]: i for i, k in enumerate(d)})
+    if young:
+        warn.append(f"{young} token niêm yết dưới {M.MIN_DAYS} ngày nên chưa chấm điểm")
+    say(f"Chấm điểm {len(tokens)} token")
+
+    days = [last - M.DAY * i for i in range(SERIES_DAYS - 1, -1, -1)]
+    flow, vol, breadth = [], [], []
+    for day in days:
+        f = v = up = cnt = 0
+        for ind, ix in panel.values():
+            i = ix.get(day)
+            if i is None:
+                continue
+            f += ind["n"][i]; v += ind["v"][i]
+            if i >= 49:
+                cnt += 1; up += ind["c"][i] > ind["e50"][i]
+        flow.append(round(f)); vol.append(round(v))
+        breadth.append(round(up / cnt * 100, 1) if cnt else None)
+
+    say("Nhiệt thị trường 90 ngày")
+    heat, bulls = [], {}
+    for k in range(SERIES_DAYS - 90, SERIES_DAYS):
+        bulls[k] = {i: s["bull"] for i, (ind, ix) in panel.items() if days[k] in ix
+                    and (s := M.scores(ind, ix[days[k]]))}
+        b = list(bulls[k].values())
+        heat.append(M.market_heat(breadth[k], sum(b) / len(b),
+                                  sum(vol[k - 6:k + 1]) / 7, sum(vol[k - 29:k + 1]) / 30))
+    btc_ind, btc_ix = panel["bitcoin"]
+    say("Khối lượng theo sàn và logo")
+    btc_px = {d: btc_ind["c"][i] for d, i in btc_ix.items()}
+    exv = exchange_volumes(EXCHANGES, btc_px, last, warn)
+    say("Phái sinh và ETF")
+    perps = exchange_volumes(PERPS, btc_px, last, warn)
+    fut, etf = derivatives(btc_px, last, warn), etf_flows(warn)
+    pics = logos(tokens, {c["id"]: c.get("image") or "" for c, _, _ in pairs})
+
+    def group_heat(ids, k):
+        """Nhiệt của một ngành ở ngày k, cùng công thức với nhiệt thị trường."""
+        up = cnt = v7 = v30 = 0
+        for i in ids:
+            ind, ix = panel[i]
+            j = ix.get(days[k])
+            if j is None or i not in bulls[k]:
+                continue
+            cnt += 1; up += ind["c"][j] > ind["e50"][j]
+            v7 += sum(ind["v"][j - 6:j + 1]) / 7; v30 += sum(ind["v"][j - 29:j + 1]) / 30
+        b = [bulls[k][i] for i in ids if i in bulls[k]]
+        return M.market_heat(up / cnt * 100, sum(b) / len(b), v7, v30) if cnt >= 3 and v30 else None
+
+    sectors = []
+    for cid, name in SECTORS:
+        t = [x for x in tokens if cid in x["sec"]]
+        if len(t) < 3:
+            continue
+        sectors.append({
+            "id": cid, "name": name, "count": len(t), "mc": sum(x["mc"] for x in t),
+            "n": {w: sum(x["n"][w] for x in t) for w in (1, 7, 30)},
+            "v": {w: sum(x["v"][w] for x in t) for w in (1, 7, 30)},
+            "sp": {w: sum(x["sp"][w] > 0 for x in t) for w in (1, 7, 30, 90)},
+            "sp0": {w: sum(x["sp0"][w] > 0 for x in t) for w in (1, 7, 30, 90)},
+            "cg": {w: M.cap_change([(x["mc"], panel[x["id"]][0]["c"]) for x in t], w) for w in (7, 30, 90, 180)},
+            "heat": [group_heat([x["id"] for x in t], k) for k in range(SERIES_DAYS - 31, SERIES_DAYS)],
+            "pos": {w: sum(x["n"][w] > 0 for x in t) for w in (1, 7, 30)},
+            "d7": round(median(x["d7"] for x in t if x["d7"] is not None), 2)})
+
+    extra = {}
+    say("DefiLlama: stablecoin và DEX")
+    try:
+        st = get("https://stablecoins.llama.fi/stablecoincharts/all")[-SERIES_DAYS:]
+        val = [sum((x.get("totalCirculatingUSD") or {}).values()) for x in st]
+        extra["stable"] = {"now": val[-1], "d7": pct(val[-1], val[-8]), "d30": pct(val[-1], val[-31]),
+                           "s": [round(x) for x in val]}
+    except Exception as e:
+        warn.append(f"Stablecoin: không tải được ({e})")
+    try:
+        dx = get("https://api.llama.fi/overview/dexs?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=false")
+        extra["dexv"] = dex_volumes(dx["totalDataChartBreakdown"][-100:], dx["protocols"], last)
+        extra["dex"] = {"d1": dx["total24h"], "d7": dx["total7d"], "chg": dx.get("change_7dover7d")}
+    except Exception as e:
+        warn.append(f"DEX: không tải được ({e})")
+
+    say("Kiểm chứng điểm số trên dữ liệu quá khứ")
+    all_days = [last - M.DAY * i for i in range(499, -1, -1)]
+    bt = [M.backtest(panel, all_days, h) for h in (7, 30)]
+    data = {"built": int(time.time() * 1000), "day": last,
+            "global": {"mc": glob["total_market_cap"]["usd"], "v": glob["total_volume"]["usd"],
+                       "d1": glob.get("market_cap_change_percentage_24h_usd"),
+                       "btc": glob["market_cap_percentage"]["btc"],
+                       "eth": glob["market_cap_percentage"].get("eth")},
+            "t0": days[0], "flow": flow, "vol": vol, "breadth": breadth, "heat": heat, "ex": exv, "fut": fut, "perpv": perps, "etf": etf,
+            "btc": [btc_ind["c"][btc_ix[d]] for d in days[-90:]],
+            "sectors": sectors, "tokens": tokens, "backtest": bt, "warn": warn, **extra}
+    OUT.mkdir(parents=True, exist_ok=True)
+    # Ghi ra file tạm rồi đổi tên, để trang không bao giờ đọc phải file dở dang
+    for name, obj in (("series.json", series), ("logos.json", pics), ("radar.json", data)):
+        tmp = OUT / (name + ".tmp")
+        tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
+        tmp.replace(OUT / name)
+    for w in warn:
+        say("Lưu ý:", w)
+    say(f"Xong sau {time.time() - t0:.0f}s")
+    return data
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tokens", type=int, default=200)
+    try:
+        build(ap.parse_args().tokens)
+    except Exception as e:
+        sys.exit(f"LỖI: {e}")

@@ -1,0 +1,54 @@
+# Radar dòng tiền
+
+Bảng theo dõi dòng tiền crypto cho cá nhân, chạy trên máy bạn, dùng dữ liệu công khai miễn phí.
+
+## Chạy
+Cần Python 3.9 trở lên (https://www.python.org/downloads/), không cần cài thêm gì.
+
+- **Windows:** bấm đúp `chay-windows.bat`
+- **Mac:** bấm chuột phải `chay-mac.command`, chọn Open
+- **Dòng lệnh:** `python3 serve.py`
+
+Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn mở trang. Chỉ máy bạn mở được.
+
+## Tùy chọn
+- `python3 serve.py --tokens 100 --hours 12`: ít token hơn, cập nhật thưa hơn
+- `python3 collect.py`: chỉ tải dữ liệu, không mở trang
+- Biến môi trường `COINGECKO_KEY`: key Demo miễn phí, giúp bớt phải chờ giới hạn tốc độ
+
+## Các file
+- `collect.py`: tải dữ liệu và ghi `web/data/`
+- `metrics.py`: toàn bộ công thức, sửa trọng số điểm ở đây
+- `serve.py`: máy chủ nội bộ
+- `web/index.html`, `web/app.css`, `web/app.js`: giao diện
+- `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
+- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics`
+
+## Giới hạn
+- Khối lượng theo sàn gồm 5 sàn spot lớn: Binance, Bybit, Gate, OKX, Coinbase.
+- Dòng tiền chỉ tính cặp USDT trên Binance. Token không có ở đó (ví dụ XMR) không xuất hiện.
+- Điểm số để lọc và tham khảo, gần như không dự báo được giá. Xem trang "Độ tin cậy".
+- Phái sinh gồm 5 sàn: Binance, Bybit, Gate, OKX, Bitget. Hợp đồng mở chỉ có số hiện tại, ứng dụng tự lưu mỗi ngày một điểm.
+- ETF cần key SoSoValue: dán vào file `sosovalue_key.txt` cạnh `collect.py`. Không có key thì mọi phần khác vẫn chạy.
+- Chưa có dữ liệu ví, holder và lịch mở khóa token.
+
+## Các trang
+
+- Thị trường: bảng điều khiển, khối lượng theo sàn (spot, phái sinh, DEX, Perps), mua bán ròng, phái sinh, ETF, bong bóng.
+- Nhóm ngành: dòng tiền, vốn hóa, đột biến, nhiệt.
+- Token: lọc token, radar đa tiêu chí, bản đồ tích lũy, ngược chiều Bitcoin, rủi ro pha loãng, so sánh.
+- Trong trang từng token: tổng quan, dòng lệnh, mua bán theo vùng giá, khối lượng và giá, giá vốn ước tính kèm mô phỏng gom hàng.
+
+## Cập nhật dữ liệu
+
+- Giá, mức tăng giảm 24 giờ, khối lượng và mua ròng hôm nay: trực tiếp từ Binance, cập nhật mỗi giây. Nếu luồng trực tiếp không nối được, trang lấy giá mỗi phút.
+- Chỉ số, khối lượng, phái sinh: nếu cũ hơn 10 phút thì tự tính lại ở nền khi mở trang, mất 1-2 phút. Trong lúc đó trang vẫn dùng số cũ.
+- Mua ròng và năm điểm số dùng nến ngày đã đóng, nên chỉ đổi một lần mỗi ngày, sau 7 giờ sáng Việt Nam.
+
+## Chạy trên GitHub Pages
+
+1. Đưa thư mục này lên một repository, nhánh `main`.
+2. Vào Settings, mục Pages, phần Source chọn **GitHub Actions**.
+3. Vào Actions, chọn "Cập nhật trang", bấm Run workflow.
+
+Chỉ số được tính lại khoảng mỗi 30 phút, GitHub có thể chạy trễ. Giá vẫn trực tiếp vì trình duyệt nối thẳng tới Binance. GitHub tự tắt lịch nếu repository công khai không có hoạt động trong 60 ngày; khi đó vào Actions bấm bật lại.
