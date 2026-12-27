@@ -7,7 +7,7 @@ function setPrice(t,p){if(!(p>0))return;t.mc*=p/t.p;if(t.fdv)t.fdv*=p/t.p;t.p=p}
 // Chỉ thay chữ ở những ô đang có trên trang
 function paint(ts){const by=new Map(ts.map(t=>[t.id,t]));for(const k in TX)for(const e of document.querySelectorAll(`[data-${k}]`)){const t=by.get(e.dataset[k]);if(!t)continue;const h=TX[k](t);if(e._h===h)continue;const up=k=='lp'&&e._p?t.p-e._p:0;e._h=h;e._p=t.p;e.innerHTML=h;if(up){e.classList.remove('fu','fd');void e.offsetWidth;e.classList.add(up>0?'fu':'fd')}}}
 function onMsg(m){const d=m.data;if(!d)return;const t=RT.by.get(d.s);if(!t)return;RT.last=liveAt=Date.now();
- if(d.e=='24hrMiniTicker'){setPrice(t,d.c/t.mul);t.d1=(d.c/d.o-1)*100}
+ if(d.e=='24hrMiniTicker'){setPrice(t,d.c/t.mul);t.d1=(d.c/d.o-1)*100;t.q24=+d.q}
  else if(d.e=='kline'){const k=d.k;setPrice(t,k.c/t.mul);if(t.lday!=k.t){t.lday=k.t;t.lh=[]}t.lv=+k.q;t.ln=2*k.Q-k.q;
   const h=t.lh,n={at:liveAt,n:t.ln};if(h.length>1&&n.at-h.at(-2).at<1e4)h[h.length-1]=n;else h.push(n);while(h.length>2&&n.at-h[1].at>KEEP)h.shift()}
  RT.dirty.add(t)}
@@ -18,7 +18,7 @@ function connect(){if(!D||RT.ws||document.hidden)return;clearTimeout(RT.timer);R
  w.onclose=()=>{if(RT.ws!=w)return;RT.ws=null;RT.on=false;stamp();if(!document.hidden)RT.timer=setTimeout(connect,Math.min(6e4,2e3*2**RT.tries++))}}
 function disconnect(){clearTimeout(RT.timer);const w=RT.ws;RT.ws=null;RT.on=false;w?.close()}
 // Nạp lại dữ liệu tạo ra object token mới: nối tiếp số trực tiếp sang object mới
-function relink(){for(const t of D.tokens){const o=RT.by.get(t.pair);if(o&&o!=t){for(const k of['lday','lv','ln','lh'])t[k]=o[k];if(RT.on){setPrice(t,o.p);t.d1=o.d1}RT.by.set(t.pair,t)}}}
+function relink(){for(const t of D.tokens){const o=RT.by.get(t.pair);if(o&&o!=t){for(const k of['lday','lv','ln','lh','q24','h1'])t[k]=o[k];if(RT.on){setPrice(t,o.p);t.d1=o.d1}RT.by.set(t.pair,t)}}}
 setInterval(()=>{if(!D)return;if(RT.on&&Date.now()-RT.last>3e4){disconnect();connect()}if(RT.dirty.size){paint([...RT.dirty]);RT.dirty.clear();RT.view?.()}stamp()},1000);
 // Ẩn tab thì ngắt để đỡ tốn pin và mạng, quay lại thì nối tiếp
 document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(liveAt)connect()});

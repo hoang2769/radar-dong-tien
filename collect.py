@@ -76,7 +76,7 @@ def soso_key():
 
 
 def markets(**kw):
-    q = dict(vs_currency="usd", per_page=250, page=1, price_change_percentage="24h,7d,30d")
+    q = dict(vs_currency="usd", per_page=250, page=1, price_change_percentage="24h,7d,30d,1y")
     return get(f"{CG}/coins/markets?" + urllib.parse.urlencode({**q, **kw}))
 
 
@@ -246,6 +246,33 @@ def logos(tokens, images):
     return out
 
 
+def big_logos(tokens, images):
+    """Logo 250px cho trang bong bóng, mỗi token một file ở web/data/logo. Thiếu thì trang dùng logo nhỏ."""
+    keep, dst = CACHE / "logos_big", OUT / "logo"
+    keep.mkdir(parents=True, exist_ok=True)
+    dst.mkdir(parents=True, exist_ok=True)
+
+    def one(t):
+        f = keep / (t["id"] + ".png")
+        try:
+            if not f.exists():
+                url = images[t["id"]]
+                if not url.startswith("https://coin-images.coingecko.com/"):
+                    return None
+                q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(q, timeout=20) as r:
+                    b = r.read(400_001)
+                if len(b) > 400_000 or b[:4] not in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"RIFF"):
+                    return None
+                f.write_bytes(b)
+            (dst / f.name).write_bytes(f.read_bytes())
+            return t["id"]
+        except Exception:
+            return None
+    with ThreadPoolExecutor(8) as ex:
+        return {x for x in ex.map(one, tokens) if x}
+
+
 def klines(sym, interval, limit):
     raw = get(f"{BN}/klines?symbol={urllib.parse.quote(sym)}&interval={interval}&limit={limit}")
     now = time.time() * 1000
@@ -330,6 +357,7 @@ def build(limit):
             "d1": c.get("price_change_percentage_24h_in_currency"),
             "d7": c.get("price_change_percentage_7d_in_currency"),
             "d30": c.get("price_change_percentage_30d_in_currency"),
+            "y1": c.get("price_change_percentage_1y_in_currency"),
             "sec": [k for k, _ in SECTORS if c["id"] in sec.get(k, ())],
             "n": {w: round(nsum(w)) for w in (1, 7, 30)},
             "v": {w: round(vsum(w)) for w in (1, 7, 30)},
@@ -383,7 +411,11 @@ def build(limit):
     say("Phái sinh và ETF")
     perps = exchange_volumes(PERPS, btc_px, last, warn)
     fut, etf = derivatives(btc_px, last, warn), etf_flows(warn)
-    pics = logos(tokens, {c["id"]: c.get("image") or "" for c, _, _ in pairs})
+    images = {c["id"]: c.get("image") or "" for c, _, _ in pairs}
+    pics = logos(tokens, images)
+    big = big_logos(tokens, images)
+    for t in tokens:
+        t["hi"] = int(t["id"] in big)
 
     def group_heat(ids, k):
         """Nhiệt của một ngành ở ngày k, cùng công thức với nhiệt thị trường."""
