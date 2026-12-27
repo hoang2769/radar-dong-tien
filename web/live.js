@@ -19,7 +19,7 @@ function connect(){if(!D||RT.ws||document.hidden)return;clearTimeout(RT.timer);R
 function disconnect(){clearTimeout(RT.timer);const w=RT.ws;RT.ws=null;RT.on=false;w?.close()}
 // Nạp lại dữ liệu tạo ra object token mới: nối tiếp số trực tiếp sang object mới
 function relink(){for(const t of D.tokens){const o=RT.by.get(t.pair);if(o&&o!=t){for(const k of['lday','lv','ln','lh','q24','h1'])t[k]=o[k];if(RT.on){setPrice(t,o.p);t.d1=o.d1}RT.by.set(t.pair,t)}}}
-setInterval(()=>{if(!D)return;if(RT.on&&Date.now()-RT.last>3e4){disconnect();connect()}if(RT.dirty.size){paint([...RT.dirty]);RT.dirty.clear();RT.view?.()}stamp()},1000);
+setInterval(()=>{if(typeof D=='undefined'||!D)return;if(RT.on&&Date.now()-RT.last>3e4){disconnect();connect()}if(RT.dirty.size){paint([...RT.dirty]);RT.dirty.clear();RT.view?.()}stamp()},1000);
 // Ẩn tab thì ngắt để đỡ tốn pin và mạng, quay lại thì nối tiếp
 document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else if(liveAt)connect()});
 
