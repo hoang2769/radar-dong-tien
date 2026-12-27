@@ -6,6 +6,7 @@ riêng đầu tiên với bot. WATCH là danh sách token theo dõi, ví dụ "B
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -112,7 +113,7 @@ def main():
         radar = json.loads((ROOT / "web/data/radar.json").read_text("utf-8"))
         f = ROOT / "web/data/onchain.json"
         oc = json.loads(f.read_text("utf-8")) if f.exists() else {}
-        watch = {x.strip().upper() for x in os.environ.get("WATCH", "").split(",") if x.strip()}
+        watch = set(re.findall(r"[^\s,;]+", os.environ.get("WATCH", "").upper()))
         first, vn = "at" not in st, time.gmtime(now + 7 * 3600)
         msgs, today = [], time.strftime("%Y-%m-%d", vn)
         if first or (vn.tm_hour >= 7 and st.get("day") != today):

@@ -90,13 +90,14 @@ class Alerts(unittest.TestCase):
             r, o = sample()
             (d / "web/data/radar.json").write_text(json.dumps(r))
             (d / "web/data/onchain.json").write_text(json.dumps(o))
-            env = {"TELEGRAM_TOKEN": "x", "TELEGRAM_CHAT": "", "WATCH": "link, btc", "TELEGRAM_API": f"http://127.0.0.1:{srv.server_port}"}
+            env = {"TELEGRAM_TOKEN": "x", "TELEGRAM_CHAT": "", "WATCH": "link btc", "TELEGRAM_API": f"http://127.0.0.1:{srv.server_port}"}
             with mock.patch.dict(os.environ, env), mock.patch.object(A, "ROOT", d), mock.patch.object(A, "STATE", d / "cache/a.json"):
                 self.assertEqual(A.main(), 0)
                 n = len(got)
                 self.assertEqual([p.split("/")[-1] for p, _ in got], ["getUpdates", "sendMessage", "sendMessage"])
                 self.assertEqual(got[1][1]["chat_id"], 42)
                 self.assertIn("LINK", got[2][1]["text"])
+                self.assertIn("Đang theo dõi: BTC", got[1][1]["text"])
                 self.assertEqual(A.main(), 0)          # chạy lại ngay: không gửi trùng việc đã báo
                 self.assertFalse([b for p, b in got[n:] if "🐋" in b.get("text", "")])
         srv.shutdown()
