@@ -21,8 +21,12 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `metrics.py`: toàn bộ công thức, sửa trọng số điểm ở đây
 - `serve.py`: máy chủ nội bộ
 - `web/index.html`, `web/app.css`, `web/app.js`: giao diện
+- `web/onchain.js`: trang Hôm nay, onchain, thanh lý, cá voi Hyperliquid, quyền chọn
+- `onchain.py`: tải dữ liệu onchain, quyền chọn, Hyperliquid
+- `exchange_wallets.json`: ví Ethereum của 17 sàn, phần lớn lấy từ danh sách các sàn tự công bố
+- `alerts.py`: cảnh báo Telegram
 - `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
-- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics`
+- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain`
 
 ## Giới hạn
 - Khối lượng theo sàn gồm 5 sàn spot lớn: Binance, Bybit, Gate, OKX, Coinbase.
@@ -30,14 +34,22 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - Điểm số để lọc và tham khảo, gần như không dự báo được giá. Xem trang "Độ tin cậy".
 - Phái sinh gồm 5 sàn: Binance, Bybit, Gate, OKX, Bitget. Hợp đồng mở chỉ có số hiện tại, ứng dụng tự lưu mỗi ngày một điểm.
 - ETF cần key SoSoValue: dán vào file `sosovalue_key.txt` cạnh `collect.py`. Không có key thì mọi phần khác vẫn chạy.
-- Chưa có dữ liệu ví, holder và lịch mở khóa token.
+- Nạp rút sàn chỉ đọc được trên Ethereum và chỉ với ví sàn đã biết. Node công khai giữ khoảng 33 giờ nhật ký, nên nếu ngừng cập nhật lâu hơn thì có khoảng trống.
+- Nạp rút Bitcoin và Ethereum lấy từ Coin Metrics; ngày lệch quá 8 lần mức thường ngày bị bỏ vì thường là sàn đổi ví.
+- Các tín hiệu ở trang Hôm nay chưa được kiểm chứng là đoán được giá.
+- Chưa có lịch mở khóa token (nguồn trả phí).
 
 ## Các trang
 
-- Thị trường: bảng điều khiển, khối lượng theo sàn (spot, phái sinh, DEX, Perps), mua bán ròng, phái sinh, ETF, bong bóng.
-- Nhóm ngành: dòng tiền, vốn hóa, đột biến, nhiệt.
-- Token: lọc token, radar đa tiêu chí, bản đồ tích lũy, ngược chiều Bitcoin, rủi ro pha loãng, so sánh.
+- Hôm nay: nhận định onchain, spot, futures và danh sách token nên xem.
+- Onchain: nạp rút sàn, cá voi, dòng tiền chain, doanh thu dự án, chu kỳ Bitcoin, token nóng trên DEX.
+- Spot: thị trường, trực tiếp, bong bóng, token, nhóm ngành.
+- Futures: funding và hợp đồng mở, thanh lý trực tiếp, cá voi Hyperliquid, quyền chọn.
 - Trong trang từng token: tổng quan, dòng lệnh, mua bán theo vùng giá, khối lượng và giá, giá vốn ước tính kèm mô phỏng gom hàng.
+
+## Cảnh báo Telegram
+
+Tạo bot với @BotFather, bấm Start trong bot, rồi thêm secret `TELEGRAM_TOKEN` và biến `WATCH` (ví dụ `BTC,ETH,SOL`) trong Settings, Secrets and variables, Actions. Secret `TELEGRAM_CHAT` không bắt buộc.
 
 ## Cập nhật dữ liệu
 

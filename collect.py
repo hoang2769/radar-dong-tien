@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from statistics import median
 import metrics as M
+import onchain
 
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
@@ -462,6 +463,11 @@ def build(limit):
     except Exception as e:
         warn.append(f"DEX: không tải được ({e})")
 
+    say("Onchain, cá voi và quyền chọn")
+    try:
+        onchain.build(tokens, get, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"Onchain: không cập nhật được ({e})")
     say("Kiểm chứng điểm số trên dữ liệu quá khứ")
     all_days = [last - M.DAY * i for i in range(499, -1, -1)]
     bt = [M.backtest(panel, all_days, h) for h in (7, 30)]

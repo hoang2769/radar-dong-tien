@@ -10,6 +10,8 @@ const body=(c,n)=>{const[v,x]=mk(n),R=n/2,g=x.createRadialGradient(R,R,0,R,R,R),
  [[0,.07],[.62,.09],[.78,.16],[.88,.3],[.95,.52],[1,.8]].forEach(([p,o])=>g.addColorStop(p,a(o)));x.fillStyle=g;x.fill();return v};
 // Logo nét tối trên nền trong suốt thì chìm mất, cần lót nền sáng
 const dim=(y,n)=>{const d=y.getImageData(0,0,n,n).data;let s=0,c=0,all=0;for(let i=0;i<d.length;i+=64){all++;if(d[i+3]>128){c++;s+=d[i]*.3+d[i+1]*.6+d[i+2]*.1}}return c&&s/c<45&&c/all<.62};
+// Áp cùng cách lót sáng cho logo ở mọi trang
+const LT=new Map;document.addEventListener('load',e=>{const m=e.target;if(m.tagName!='IMG'||!m.classList.contains('lg'))return;let d=LT.get(m.src);if(d==null){const[,x]=mk(32);x.setTransform(1,0,0,1,0,0);try{x.drawImage(m,0,0,32,32);d=dim(x,32)}catch{d=false}LT.set(m.src,d)}if(d)m.classList.add('lt')},true);
 let ORBS;
 let h1At=0,h1Busy=false;
 async function hour1(){if(h1Busy||Date.now()-h1At<55e3)return;h1Busy=true;try{const T=D.tokens.filter(t=>t.pair&&t.mul),g=[];for(let i=0;i<T.length;i+=100)g.push(T.slice(i,i+100));
@@ -18,7 +20,7 @@ async function hour1(){if(h1Busy||Date.now()-h1At<55e3)return;h1Busy=true;try{co
 
 function bubbles(){const[a,z]=P.bg.split('-').map(Number),R=[...D.tokens].sort((x,y)=>y.mc-x.mc),set=P.bg=='w'?R.filter(t=>watch.has(t.id)):R.slice(a,z),val=BMS[P.bm][1],isMc=P.bm=='mc',col=t=>isMc?t.d1:val(t);
  head('Bong bóng','');document.body.classList.add('full');
- app.innerHTML=`<div class="bb" id="bb"><div class="bbar"><button class="bi" id="bmn" aria-label="Mở danh mục"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="bl" href="#overview">${$('.brand svg').outerHTML}<span>Radar dòng tiền</span></a><small id="blv"></small>
+ app.innerHTML=`<div class="bb" id="bb"><div class="bbar"><button class="bi" id="bmn" aria-label="Mở danh mục"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="bl" href="#today">${$('.brand svg').outerHTML}<span>Radar dòng tiền</span></a><small id="blv"></small>
  <div class="bt">${pseg('bm',Object.entries(BMS).map(([k,v])=>[k,v[0]]),'Khung thời gian')}</div>
  <label class="bs"><span class="vh">Nhóm token theo hạng vốn hóa</span><select id="bg">${BG.map(([k,n])=>`<option value="${k}"${k==P.bg?' selected':''}>${n}</option>`).join('')}</select></label>
  <label class="bq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="bq" type="search" placeholder="Tìm token" aria-label="Tìm trong bong bóng" autocomplete="off" value="${esc(bq)}"></label>

@@ -1,0 +1,106 @@
+import json, os, sys, tempfile, threading, time, unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from unittest import mock
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import alerts as A
+import onchain as O
+
+H = 3600
+
+
+def log(a, b, amount, i=0, tx="0xaa"):
+    return {"topics": ["0xddf", O.pad(a), O.pad(b)], "transactionHash": tx, "logIndex": hex(i), "address": "0xT0K".lower(),
+            "data": hex(amount), "blockNumber": "0x10"}
+
+
+class Onchain(unittest.TestCase):
+    ex1, ex2, me = "0x" + "1" * 40, "0x" + "2" * 40, "0x" + "3" * 40
+
+    def test_fold_direction_and_internal(self):
+        own, info = {O.pad(self.ex1): "A", O.pad(self.ex2): "B"}, {"0xt0k": ("tok", "TOK", 2)}
+        r = O.fold([log(self.me, self.ex1, 500, 1), log(self.ex2, self.me, 300, 2), log(self.ex1, self.ex2, 999, 3),
+                    log(self.me, self.ex1, 500, 1)], own, info)   # dòng cuối trùng dòng đầu
+        self.assertEqual([(x["in"], x["x"], x["ex"], x["w"]) for x in r], [(True, 5, "A", self.me), (False, 3, "B", self.me)])
+
+    def test_summarize_window(self):
+        now = 1000 * H
+        s = O.summarize({str(now - 2 * H): {"t": [10, 4]}, str(now - 30 * H): {"t": [100, 0]}}, now, {"t": 2}, 24)
+        self.assertEqual(s, {"t": [20, 8]})
+
+    def test_multicall_layout(self):
+        d = O.encode_calls([(self.me, "70a08231" + "0" * 64)] * 2)
+        self.assertTrue(d.startswith("0x82ad56cb") and (len(d) - 10) % 64 == 0)
+        w = lambda x: format(x, "064x")
+        ok = w(1) + w(64) + w(32) + w(77)
+        bad = w(0) + w(64) + w(0)
+        self.assertEqual(O.decode_calls("0x" + w(32) + w(2) + w(64) + w(64 + len(ok) // 2) + ok + bad), [77, None])
+
+    def test_max_pain(self):
+        self.assertEqual(O.max_pain([(100, "C", 10), (200, "P", 1)]), 100)
+        self.assertEqual(O.max_pain([(100, "C", 1), (200, "P", 10)]), 200)
+
+    def test_wallets_are_unique(self):
+        L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
+        self.assertEqual(len(L), len(set(L)))
+        self.assertTrue(all(len(a) == 42 and a == a.lower() for a in L))
+
+
+def sample():
+    r = {"tokens": [{"id": "bitcoin", "s": "BTC", "st": "Tăng", "d1": 1.0}, {"id": "chainlink", "s": "LINK", "st": "Giảm", "d1": -9.0}]}
+    o = {"flow": {"whales": [[int(time.time()) - 60, "chainlink", 1, 6e6, "Binance", "0xw", "0xt"], [int(time.time()) - 60, "tether", 1, 6e6, "OKX", "0xw", "0xs"]],
+                  "t": {"chainlink": {"res": 1e8, "i": 9e6, "o": 1e6}, "tether": {"res": 1e9, "i": 1, "o": 0}}}}
+    return r, o
+
+
+class Alerts(unittest.TestCase):
+    def test_events(self):
+        r, o = sample()
+        k = [x[0] for x in A.events(r, o, {"LINK"}, {"chainlink": "Tăng"}, time.time() - 600)]
+        self.assertEqual(k, ["w0xtchainlink", "fchainlinkTrue", "pchainlinkFalse", "schainlinkGiảm"])   # USDT 6 triệu chưa đủ lớn
+        self.assertEqual(A.events(r, o, set(), {}, time.time())[0][0], "fchainlinkTrue")
+
+    def test_cooldown(self):
+        self.assertEqual(A.pick([("a", 1), ("b", 2)], {"a": 1e6}, 1e6 + 100), [("b", 2)])
+        self.assertEqual(len(A.pick([("a", 1)], {"a": 1e6}, 1e6 + A.COOL + 1)), 1)
+
+    def test_no_token_does_nothing(self):
+        with mock.patch.dict(os.environ, {"TELEGRAM_TOKEN": ""}):
+            self.assertEqual(A.main(), 0)
+
+    def test_send(self):
+        got = []
+
+        class S(BaseHTTPRequestHandler):
+            def do_POST(self):
+                b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                got.append((self.path, b))
+                res = [{"message": {"chat": {"id": -5, "type": "group"}}}, {"message": {"chat": {"id": 42, "type": "private"}}}] if "getUpdates" in self.path else {}
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "result": res}).encode())
+
+            def log_message(self, *a):
+                pass
+        srv = HTTPServer(("127.0.0.1", 0), S)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "web/data").mkdir(parents=True)
+            r, o = sample()
+            (d / "web/data/radar.json").write_text(json.dumps(r))
+            (d / "web/data/onchain.json").write_text(json.dumps(o))
+            env = {"TELEGRAM_TOKEN": "x", "TELEGRAM_CHAT": "", "WATCH": "link, btc", "TELEGRAM_API": f"http://127.0.0.1:{srv.server_port}"}
+            with mock.patch.dict(os.environ, env), mock.patch.object(A, "ROOT", d), mock.patch.object(A, "STATE", d / "cache/a.json"):
+                self.assertEqual(A.main(), 0)
+                n = len(got)
+                self.assertEqual([p.split("/")[-1] for p, _ in got], ["getUpdates", "sendMessage", "sendMessage"])
+                self.assertEqual(got[1][1]["chat_id"], 42)
+                self.assertIn("LINK", got[2][1]["text"])
+                self.assertEqual(A.main(), 0)          # chạy lại ngay: không gửi trùng việc đã báo
+                self.assertFalse([b for p, b in got[n:] if "🐋" in b.get("text", "")])
+        srv.shutdown()
+
+
+if __name__ == "__main__":
+    unittest.main()

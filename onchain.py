@@ -1,0 +1,464 @@
+"""Dữ liệu onchain và phái sinh mở rộng, ghi ra web/data/onchain.json.
+
+Nạp và rút sàn: đọc thẳng nhật ký chuyển token trên Ethereum qua node công cộng, đối chiếu với
+ví mà các sàn tự công bố (exchange_wallets.json, gom từ bằng chứng dự trữ và DefiLlama; riêng
+Coinbase không công bố nên dùng các ví được gắn nhãn công khai).
+"""
+import json, re, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RPC = "https://ethereum-rpc.publicnode.com"
+HL = "https://api.hyperliquid.xyz/info"
+MULTICALL = "0xca11bde05977b3631167028862be2a173976ca11"
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+STABLES = {"0xdac17f958d2ee523a2206206994597c13d831ec7": ("tether", "USDT", 6),
+           "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": ("usd-coin", "USDC", 6)}
+HOUR = 3600
+MAX_BACK = 9500          # node công cộng chỉ cho xem khoảng 33 giờ gần nhất
+WHALE = 250_000          # USD, lệnh chuyển token được liệt kê
+WHALE_STABLE = 2_000_000  # stablecoin chuyển nhiều hơn hẳn nên lấy ngưỡng cao hơn
+
+
+def post(url, body, tries=4):
+    for n in range(tries):
+        try:
+            q = urllib.request.Request(url, json.dumps(body).encode(),
+                                       {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(q, timeout=45) as r:
+                return json.load(r)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
+            if n == tries - 1:
+                raise
+            time.sleep(2 * (n + 1))
+
+
+def rpc(method, params):
+    r = post(RPC, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+    if "result" not in r:
+        raise RuntimeError(f"node Ethereum: {r.get('error', {}).get('message', '')[:120]}")
+    return r["result"]
+
+
+def pad(a):
+    return "0x" + "0" * 24 + a[2:].lower()
+
+
+def encode_calls(calls):
+    """Gói nhiều lệnh đọc vào một lần gọi Multicall3.aggregate3."""
+    w = lambda x: format(x, "064x")
+    heads, tails, off = "", "", len(calls) * 32
+    for to, data in calls:
+        body = data + "0" * (-len(data) % 64)
+        t = to[2:].rjust(64, "0") + w(1) + w(96) + w(len(data) // 2) + body
+        heads += w(off)
+        off += len(t) // 2
+        tails += t
+    return "0x82ad56cb" + w(32) + w(len(calls)) + heads + tails
+
+
+def decode_calls(h):
+    b = bytes.fromhex(h[2:])
+    u = lambda i: int.from_bytes(b[i:i + 32], "big")
+    base = u(0) + 32
+    out = []
+    for i in range(u(u(0))):
+        p = base + u(base + 32 * i)
+        q = p + u(p + 32)
+        out.append(int.from_bytes(b[q + 32:q + 64], "big") if u(p) and u(q) >= 32 else None)
+    return out
+
+
+def multicall(calls, block="latest", size=800):
+    parts = [calls[i:i + size] for i in range(0, len(calls), size)]
+    with ThreadPoolExecutor(4) as ex:
+        got = ex.map(lambda c: decode_calls(rpc("eth_call", [{"to": MULTICALL, "data": encode_calls(c)}, block])), parts)
+        return [x for g in got for x in g]
+
+
+def fold(logs, owner, info):
+    """Đổi nhật ký chuyển token thành các dòng (token, chiều, số lượng, ...). Chuyển giữa hai ví sàn thì bỏ:
+    đó là sàn tự sắp xếp ví, không phải tiền của người dùng vào hay ra."""
+    out = {}
+    for x in logs:
+        a, b = x["topics"][1], x["topics"][2]
+        if a in owner and b in owner or len(x["topics"]) != 3:
+            continue
+        k = (x["transactionHash"], x["logIndex"])
+        cid, _, dec = info[x["address"].lower()]
+        into = b in owner
+        out[k] = {"id": cid, "in": into, "x": int(x["data"], 16) / 10 ** dec, "ex": owner[b if into else a],
+                  "w": "0x" + (a if into else b)[26:], "tx": x["transactionHash"], "b": int(x["blockNumber"], 16)}
+    return list(out.values())
+
+
+def summarize(hours, now, price, w):
+    """Cộng vào và ra (USD) trong w giờ gần nhất từ các ngăn theo giờ."""
+    out = {}
+    for h, d in hours.items():
+        if int(h) > now - w * HOUR:
+            for cid, (i, o) in d.items():
+                s = out.setdefault(cid, [0, 0])
+                s[0] += i * price.get(cid, 0)
+                s[1] += o * price.get(cid, 0)
+    return out
+
+
+def exchange_flows(tokens, platforms, cache, warn, say):
+    """Token nào đang được nạp lên hay rút khỏi sàn trên Ethereum."""
+    wl = json.loads((ROOT / "exchange_wallets.json").read_text("utf-8"))
+    owner = {pad(a): n for n, L in wl.items() for a in L}
+    keys = list(owner)
+    f = cache / "exflow.json"
+    st = json.loads(f.read_text("utf-8")) if f.exists() else {"hours": {}, "days": {}, "whales": [], "wallets": {}, "seg": []}
+    head_block = rpc("eth_getBlockByNumber", ["latest", False])
+    head, ts = int(head_block["number"], 16), int(head_block["timestamp"], 16)
+
+    cand = {platforms[t["id"]].lower(): t for t in tokens
+            if re.fullmatch(r"0x[0-9a-fA-F]{40}", platforms.get(t["id"]) or "")}
+    addr = list(cand)
+    dec = multicall([(a, "313ce567") for a in addr])
+    sup = multicall([(a, "18160ddd") for a in addr])
+    info, share = dict(STABLES), {}
+    for a, d, s in zip(addr, dec, sup):
+        t = cand[a]
+        if d is None or not s or d > 36 or not t["p"]:
+            continue
+        circ = t["mc"] / t["p"] if t["mc"] else 0
+        share[t["id"]] = min(1, s / 10 ** d / circ) if circ else 0
+        # Bản cầu nối nhỏ trên Ethereum không đại diện cho token, bỏ
+        if share[t["id"]] >= .2:
+            info[a] = (t["id"], t["s"], d)
+    price = {t["id"]: t["p"] for t in tokens} | {"tether": 1, "usd-coin": 1}
+    say(f"  {len(info)} token Ethereum, {len(keys)} ví của {len(wl)} sàn")
+
+    start = max(st.get("last", 0) + 1, head - MAX_BACK)
+    if st.get("last") and start > st["last"] + 1:
+        warn.append("Nạp rút sàn: có khoảng trống vì lâu không cập nhật")
+    A = list(info)
+    jobs = []
+    for group, step in ((A[:2], 1000), *((A[i:i + 10], 3000) for i in range(2, len(A), 10))):
+        for b in range(start, head + 1, step):
+            for way in (0, 1):
+                jobs.append((group, b, min(head, b + step - 1), way))
+
+    def logs(j):
+        g, a, b, way = j
+        q = {"fromBlock": hex(a), "toBlock": hex(b), "address": g,
+             "topics": [TRANSFER, None, keys] if way else [TRANSFER, keys]}
+        try:
+            return rpc("eth_getLogs", [q])
+        except RuntimeError:
+            if b - a < 50:
+                raise
+            m = (a + b) // 2
+            return logs((g, a, m, way)) + logs((g, m + 1, b, way))
+    with ThreadPoolExecutor(5) as ex:
+        rows = fold([x for part in ex.map(logs, jobs) for x in part], owner, info)
+    for r in rows:
+        r["t"] = ts - (head - r["b"]) * 12
+        h = st["hours"].setdefault(str(r["t"] // HOUR * HOUR), {}).setdefault(r["id"], [0, 0])
+        h[0 if r["in"] else 1] += r["x"]
+        usd = r["x"] * price.get(r["id"], 0)
+        if usd >= (WHALE_STABLE if r["id"] in ("tether", "usd-coin") else WHALE):
+            st["whales"].append([r["t"], r["id"], int(r["in"]), round(usd), r["ex"], r["w"], r["tx"]])
+        # Ví nhận nhiều từ sàn: gom theo ngày để thấy ai đang rút đều
+        if usd >= 20_000 and r["id"] not in ("tether", "usd-coin"):
+            day = str(r["t"] // 86400)
+            k = r["id"] + "|" + r["w"]
+            w = st["wallets"].setdefault(day, {})
+            w[k] = w.get(k, 0) + (-r["x"] if r["in"] else r["x"])
+    st["last"] = head
+    # Các quãng thời gian đã đọc, để biết số 7 ngày đã đủ 7 ngày chưa
+    a = ts - (head - start) * 12
+    if st["seg"] and a - st["seg"][-1][1] < 120:
+        st["seg"][-1][1] = ts
+    else:
+        st["seg"].append([a, ts])
+    st["seg"] = [s for s in st["seg"] if s[1] > ts - 30 * 86400]
+    st["hours"] = {h: d for h, d in st["hours"].items() if int(h) > ts - 30 * 86400}
+    st["wallets"] = {d: w for d, w in st["wallets"].items() if int(d) > ts // 86400 - 30}
+    st["whales"] = sorted((w for w in st["whales"] if w[0] > ts - 3 * 86400), key=lambda w: -w[0])[:1500]
+    cover = lambda w: round(sum(max(0, b - max(a, ts - w * HOUR)) for a, b in st["seg"]) / HOUR, 1)
+
+    say("  số dư ví sàn")
+    today = time.strftime("%Y-%m-%d", time.gmtime(ts))
+    bal = multicall([(a, "70a08231" + k[2:]) for a in A for k in keys] +
+                    [(MULTICALL, "4d2301cc" + k[2:]) for k in keys])
+    n = len(keys)
+    res = {info[a][0]: sum(x or 0 for x in bal[i * n:(i + 1) * n]) / 10 ** info[a][2] for i, a in enumerate(A)}
+    res["ethereum"] = sum(x or 0 for x in bal[len(A) * n:]) / 1e18
+    st["days"][today] = res
+    st["days"] = dict(sorted(st["days"].items())[-120:])
+    f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
+
+    S = {w: summarize(st["hours"], ts, price, w) for w in (24, 168)}
+    D = sorted(st["days"].items())
+    out = {}
+    circ = {t["id"]: t["mc"] / t["p"] for t in tokens if t["mc"] and t["p"]}
+    for cid, x in res.items():
+        past = lambda k: next((d[cid] for day, d in reversed(D[:-1]) if day <= time.strftime(
+            "%Y-%m-%d", time.gmtime(ts - k * 86400)) and cid in d), None)
+        c = lambda k: round((x / past(k) - 1) * 100, 2) if past(k) else None
+        i, o = S[24].get(cid, (0, 0))
+        i7, o7 = S[168].get(cid, (0, 0))
+        out[cid] = {"res": round(x * price.get(cid, 0)), "sh": round(x / circ[cid] * 100, 2) if circ.get(cid) else None,
+                    "c7": c(7), "c30": c(30), "i": round(i), "o": round(o), "i7": round(i7), "o7": round(o7),
+                    "eth": round(share.get(cid, 1) * 100)}
+    total = {}
+    for d in st["wallets"].values():
+        for k, x in d.items():
+            total[k] = total.get(k, 0) + x
+    own = {a for L in wl.values() for a in L}
+    buyers = sorted(([*k.split("|"), x * price.get(k.split("|")[0], 0)] for k, x in total.items()), key=lambda r: -r[2])
+    buyers = [[c, w, round(u)] for c, w, u in buyers if w not in own and u >= 250_000][:60]
+    code = is_contract([w for _, w, _ in buyers])
+    return {"at": ts * 1000, "block": head, "cov24": cover(24), "cov7": cover(168), "days": len(D), "t": out,
+            "whales": st["whales"][:600], "buyers": [[*b, code[i]] for i, b in enumerate(buyers)],
+            "hist": {cid: [[d, round(v[cid] * price.get(cid, 0))] for d, v in D if cid in v] for cid in ("tether", "usd-coin", "ethereum")},
+            "live": {a: list(info[a]) for a in A[:10]}, "ex": wl}
+
+
+def is_contract(addrs):
+    """1 nếu địa chỉ là hợp đồng (giao thức, quỹ, kho) chứ không phải ví thường."""
+    def one(a):
+        try:
+            c = rpc("eth_getCode", [a, "latest"])
+            return int(c not in ("0x", "") and not c.startswith("0xef0100"))
+        except Exception:
+            return None
+    with ThreadPoolExecutor(5) as ex:
+        return list(ex.map(one, addrs))
+
+
+def cycle(get):
+    """Chỉ số onchain của Bitcoin và Ethereum từ Coin Metrics (bản cộng đồng)."""
+    m = "CapMVRVCur,PriceUSD,FlowInExUSD,FlowOutExUSD,SplyExNtv,AdrActCnt,HashRate,SplyCur"
+    url = ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc,eth&metrics=" + m +
+           "&frequency=1d&page_size=10000&start_time=" + time.strftime("%Y-%m-%d", time.gmtime(time.time() - 1500 * 86400)))
+    out, num = {}, lambda x: float(x) if x is not None else None
+    rows = get(url)["data"]
+    for a in ("btc", "eth"):
+        R = [r for r in rows if r["asset"] == a and r.get("PriceUSD")]
+        sg = lambda x, n=5: None if x is None else float(f"{x:.{n}g}")
+        out[a] = {"t0": R[0]["time"][:10], "p": [sg(num(r["PriceUSD"])) for r in R],
+                  "mvrv": [sg(num(r.get("CapMVRVCur")), 4) for r in R],
+                  "net": [sg(num(r["FlowInExUSD"]) - num(r["FlowOutExUSD"])) if r.get("FlowInExUSD") and r.get("FlowOutExUSD") else None for r in R[-400:]],
+                  "ex": [sg(num(r.get("SplyExNtv")), 7) for r in R[-400:]],
+                  "adr": [sg(num(r.get("AdrActCnt"))) for r in R[-400:]],
+                  "hash": [sg(num(r.get("HashRate"))) for r in R[-400:]] if a == "btc" else None,
+                  "sup": num(R[-1].get("SplyCur"))}
+    return out
+
+
+def cex(get):
+    """Tài sản khách gửi trên từng sàn, mọi blockchain (DefiLlama). Dùng để đối chiếu với số nạp rút tự đếm."""
+    L = [x for x in get("https://api.llama.fi/cexs")["cexs"] if (x.get("currentTvl") or 0) > 5e8]
+    L.sort(key=lambda x: -x["currentTvl"])
+    return [[x["name"], *(round(x.get(k) or 0) for k in ("currentTvl", "inflows_24h", "inflows_1w", "inflows_1m"))] for x in L[:20]]
+
+
+CHAINS = ["Ethereum", "Tron", "Solana", "BSC", "Base", "Hyperliquid L1", "Arbitrum", "Polygon", "Avalanche", "Sui",
+          "Aptos", "OP Mainnet", "TON", "Near", "Stellar", "XRPL", "Cardano", "Sei", "Monad", "Plasma"]
+
+
+def chain_flows(get, warn):
+    """Stablecoin, TVL và khối lượng DEX của từng chain."""
+    gecko = {c["name"]: c.get("gecko_id") for c in get("https://api.llama.fi/v2/chains")}
+    q = lambda s: urllib.request.quote(s)
+
+    def one(n):
+        r = {"name": n, "id": gecko.get(n)}
+        try:
+            s = [sum((x.get("totalCirculatingUSD") or {}).values()) for x in get("https://stablecoins.llama.fi/stablecoincharts/" + q(n), 3)[-91:]]
+            r["st"] = [round(x) for x in s]
+        except Exception:
+            pass
+        try:
+            r["tvl"] = [round(x["tvl"]) for x in get("https://api.llama.fi/v2/historicalChainTvl/" + q(n), 3)[-91:]]
+        except Exception:
+            pass
+        try:
+            d = get(f"https://api.llama.fi/overview/dexs/{q(n)}?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true", 3)
+            r["dex"], r["dexc"] = round(d["total7d"] or 0), d.get("change_7dover7d")
+        except Exception:
+            pass
+        return r
+    with ThreadPoolExecutor(5) as ex:
+        out = [r for r in ex.map(one, CHAINS) if len(r.get("st") or []) > 30]
+    if len(out) < len(CHAINS) / 2:
+        warn.append("Dòng tiền chain: nhiều chain không tải được")
+    return out
+
+
+def fundamentals(get, tokens):
+    """Phí, doanh thu và TVL của dự án đứng sau từng token."""
+    u = "https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true"
+    fees, rev = get(u)["protocols"], get(u + "&dataType=dailyRevenue")["protocols"]
+    lite = get("https://api.llama.fi/lite/protocols2")
+    chains = {c["name"]: c.get("gecko_id") for c in get("https://api.llama.fi/v2/chains")}
+    par = {p["id"]: p.get("gecko_id") for p in lite["parentProtocols"]}
+    own = {str(p.get("defillamaId")): p.get("geckoId") for p in lite["protocols"]}
+    ids = {t["id"]: t for t in tokens}
+    who = lambda p: par.get(p.get("parentProtocol")) or own.get(str(p.get("defillamaId"))) or \
+        (chains.get(p["name"]) if p.get("protocolType") == "chain" else None) or p.get("gecko_id")
+    out = {}
+    for key, L in (("f", fees), ("r", rev)):
+        for p in L:
+            i = who(p)
+            if i in ids and p.get("total30d") is not None:
+                o = out.setdefault(i, {"f": 0, "f0": 0, "r": 0, "r0": 0, "r7": 0, "tvl": 0, "tvl0": 0})
+                o[key] += p["total30d"]
+                o[key + "0"] += p.get("total60dto30d") or 0
+                if key == "r":
+                    o["r7"] += p.get("total7d") or 0
+    for p in lite["protocols"]:
+        i = par.get(p.get("parentProtocol")) or p.get("geckoId")
+        if i in out and p.get("category") not in ("CEX", "Chain"):
+            out[i]["tvl"] += p.get("tvl") or 0
+            out[i]["tvl0"] += p.get("tvlPrevMonth") or 0
+    return {i: {k: round(v) for k, v in o.items()} for i, o in out.items() if o["f"] >= 10_000 or o["r"] >= 10_000}
+
+
+def max_pain(rows):
+    """Mức giá mà người mua quyền chọn nhận về ít nhất khi đáo hạn. rows: (strike, 'C'|'P', oi)."""
+    K = sorted({k for k, _, _ in rows})
+    pay = lambda p: sum(oi * (max(0, p - k) if s == "C" else max(0, k - p)) for k, s, oi in rows)
+    return min(K, key=pay) if K else None
+
+
+def options(get):
+    out = {}
+    for c in ("BTC", "ETH"):
+        rows = get(f"https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency={c}&kind=option")["result"]
+        by = {}
+        for r in rows:
+            _, exp, k, s = r["instrument_name"].split("-")
+            if r["open_interest"]:
+                by.setdefault(exp, []).append((float(k.replace("d", ".")), s, r["open_interest"]))
+        spot = rows[0].get("estimated_delivery_price") or rows[0]["underlying_price"]
+        ex = []
+        for e, L in by.items():
+            t = time.mktime(time.strptime(e, "%d%b%y"))
+            call, put = (sum(o for _, s, o in L if s == x) for x in "CP")
+            walls = lambda x: [k for k, _, _ in sorted((r for r in L if r[1] == x), key=lambda r: -r[2])[:3]]
+            ex.append({"t": int(t * 1000 + 8 * 3600e3), "call": round(call), "put": round(put), "mp": max_pain(L), "cw": walls("C"), "pw": walls("P")})
+        ex.sort(key=lambda r: r["t"])
+        out[c] = {"spot": spot, "call": sum(e["call"] for e in ex), "put": sum(e["put"] for e in ex), "ex": ex}
+    return out
+
+
+def hl_whales(get, say, top=120):
+    """Vị thế đang mở của các tài khoản lãi nhiều nhất tháng trên Hyperliquid."""
+    rows = get("https://stats-data.hyperliquid.xyz/Mainnet/leaderboard")["leaderboardRows"]
+    perf = lambda r, w: {k: float(v) for k, v in dict(map(tuple, r["windowPerformances"]))[w].items()}
+    L = [(r["ethAddress"], float(r["accountValue"]), perf(r, "month"), perf(r, "allTime")) for r in rows if float(r["accountValue"]) >= 1e6]
+    L = sorted((r for r in L if r[2]["vlm"] >= 1e6 and r[2]["pnl"] > 0), key=lambda r: -r[2]["pnl"])[:top]
+
+    def one(r):
+        try:
+            s = post(HL, {"type": "clearinghouseState", "user": r[0]})
+        except Exception:
+            return None
+        P = []
+        for x in s["assetPositions"]:
+            p = x["position"]
+            v = float(p["positionValue"])
+            if v >= 50_000:
+                P.append([p["coin"], round(v if float(p["szi"]) > 0 else -v), float(p["entryPx"] or 0), round(float(p["unrealizedPnl"])),
+                          float(p["leverage"]["value"]), float(p["liquidationPx"]) if p.get("liquidationPx") else None])
+        return {"a": r[0], "v": round(r[1]), "m": round(r[2]["pnl"]), "all": round(r[3]["pnl"]), "p": sorted(P, key=lambda p: -abs(p[1]))[:12]}
+    with ThreadPoolExecutor(5) as ex:
+        W = [w for w in ex.map(one, L) if w]
+    if len(W) < len(L) / 2:
+        raise RuntimeError("nguồn trả thiếu")
+    coins = {}
+    for w in W:
+        for c, v, *_ in w["p"]:
+            k = coins.setdefault(c, [0, 0, 0, 0])
+            k[0 if v > 0 else 1] += abs(v)
+            k[2 if v > 0 else 3] += 1
+    say(f"  {len(W)} tài khoản lớn")
+    return {"n": len(W), "w": [w for w in W if w["p"]][:60], "c": sorted(([c, *k] for c, k in coins.items()), key=lambda k: -(k[1] + k[2]))[:60]}
+
+
+BIG = {"WETH", "ETH", "SOL", "WSOL", "WBTC", "CBBTC", "BNB", "WBNB", "USDC", "USDT", "USDE", "DAI", "USDG", "USD1", "HYPE", "WHYPE", "WSTETH", "STETH"}
+
+
+def dex_hot(get):
+    """Token đang được giao dịch nhiều trên DEX, lọc bớt pool quá mới hoặc quá mỏng."""
+    out, seen, skip = [], set(), 0
+    for page in range(1, 6):
+        for x in get(f"https://api.geckoterminal.com/api/v2/networks/trending_pools?page={page}", 3)["data"]:
+            a = x["attributes"]
+            sym = a["name"].split(" / ")[0]
+            num = lambda v: float(v) if v is not None else None
+            age = (time.time() - time.mktime(time.strptime(a["pool_created_at"], "%Y-%m-%dT%H:%M:%SZ"))) / 86400 if a.get("pool_created_at") else 0
+            liq, h = num(a["reserve_in_usd"]) or 0, a["transactions"]["h24"]
+            tok = x["relationships"]["base_token"]["data"]["id"]
+            if sym.upper() in BIG or tok in seen:
+                continue
+            seen.add(tok)
+            if age < 7 or liq < 250_000 or h["sellers"] < 50:
+                skip += 1
+                continue
+            out.append({"s": sym[:16], "net": x["relationships"]["network"]["data"]["id"], "a": a["address"], "liq": round(liq),
+                        "v": round(num(a["volume_usd"]["h24"]) or 0), "fdv": num(a["fdv_usd"]), "age": round(age),
+                        "p": num(a["base_token_price_usd"]), "h1": num(a["price_change_percentage"]["h1"]),
+                        "d1": num(a["price_change_percentage"]["h24"]), "b": h["buyers"], "sl": h["sellers"]})
+        time.sleep(2.2)
+    return {"l": out, "skip": skip}
+
+
+def build(tokens, get, cache, out_dir, warn, say):
+    """Mỗi phần tự đứng được: phần nào lỗi thì dùng bản đã lưu trong 24 giờ, phần khác vẫn chạy."""
+    keep = cache / "onchain_parts"
+    keep.mkdir(parents=True, exist_ok=True)
+
+    def platforms():
+        f = cache / "platforms.json"
+        if not f.exists() or time.time() - f.stat().st_mtime > 5 * 86400:
+            L = get("https://api.coingecko.com/api/v3/coins/list?include_platform=true")
+            f.write_text(json.dumps({c["id"]: c["platforms"]["ethereum"] for c in L if (c.get("platforms") or {}).get("ethereum")}), "utf-8")
+        return json.loads(f.read_text("utf-8"))
+
+    parts = [("flow", "Nạp rút sàn", 0, lambda: exchange_flows(tokens, platforms(), cache, warn, say)),
+             ("cycle", "Chu kỳ Bitcoin", 3, lambda: cycle(get)),
+             ("chains", "Dòng tiền chain", 3, lambda: chain_flows(get, warn)),
+             ("fund", "Doanh thu dự án", 6, lambda: fundamentals(get, tokens)),
+             ("hl", "Cá voi Hyperliquid", 0, lambda: hl_whales(get, say)),
+             ("opt", "Quyền chọn", 0, lambda: options(get)),
+             ("cex", "Tài sản trên từng sàn", 1, lambda: cex(get)),
+             ("dexhot", "Token trên DEX", 0, lambda: dex_hot(get)),
+             ("fng", "Sợ hãi và tham lam", 1, lambda: [[int(x["timestamp"]) * 1000, int(x["value"])] for x in
+                                                      get("https://api.alternative.me/fng/?limit=90")["data"]][::-1]),
+             ("trend", "Token được tìm nhiều", 0, lambda: [[c["item"]["id"], c["item"]["symbol"], c["item"]["name"]] for c in
+                                                         get("https://api.coingecko.com/api/v3/search/trending")["coins"]][:12])]
+
+    def one(p):
+        key, name, hours, fn = p
+        f = keep / (key + ".json")
+        old = json.loads(f.read_text("utf-8")) if f.exists() else None
+        if old and time.time() - old["t"] < hours * HOUR:
+            return key, old
+        t0 = time.time()
+        try:
+            new = {"t": time.time(), "d": fn()}
+            f.write_text(json.dumps(new, separators=(",", ":"), allow_nan=False), "utf-8")
+            say(f"  {name}: {time.time() - t0:.0f}s")
+            return key, new
+        except Exception as e:
+            fresh = old and time.time() - old["t"] < 86400
+            warn.append(f"{name}: không tải được ({e})" + (", dùng bản cũ" if fresh else ""))
+            return key, old if fresh else None
+    # Nguồn khác nhau nên chạy song song được
+    with ThreadPoolExecutor(5) as ex:
+        got = dict(ex.map(one, parts))
+    data = {"built": int(time.time() * 1000), "at": {k: int(v["t"] * 1000) for k, v in got.items() if v},
+            **{k: v["d"] for k, v in got.items() if v}}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tmp = out_dir / "onchain.json.tmp"
+    tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
+    tmp.replace(out_dir / "onchain.json")
+    return data
