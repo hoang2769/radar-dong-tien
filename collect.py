@@ -106,14 +106,16 @@ def exchange_volumes(which, btc, last, warn):
     CACHE.mkdir(exist_ok=True)
     f = CACHE / "exchanges.json"
     old = json.loads(f.read_text("utf-8")) if f.exists() else {}
-    out = []
+    out, busy = [], False
     for eid, name in which:
-        if old.get(eid, {}).get("day") != last:
+        # Đang bị giới hạn tốc độ mà đã có bản cũ thì để lượt sau tải, không bắt cả trang chờ
+        if old.get(eid, {}).get("day") != last and not (busy and eid in old):
             try:
-                pts = get(f"{CG}/exchanges/{eid}/volume_chart?days=90")
+                pts = get(f"{CG}/exchanges/{eid}/volume_chart?days=90", 2 if eid in old else 7)
                 old[eid] = {"day": last, "pts": [[int(t), float(v)] for t, v in pts]}
                 f.write_text(json.dumps(old), "utf-8")
             except Exception as e:
+                busy = True
                 warn.append(f"Khối lượng sàn {name}: không tải được" + (", dùng bản cũ" if eid in old else ""))
         if eid in old:
             m = {t // M.DAY * M.DAY - M.DAY: v for t, v in old[eid]["pts"]}
@@ -168,8 +170,9 @@ def perp_summary(by_ex, min_oi=1e6):
 
 def derivatives(btc, last, warn):
     out = {"ex": exchange_volumes(FUTURES, btc, last, warn)}
+    saved = CACHE / "derivatives.json"
     try:
-        by_ex = {n: get(f"{CG}/derivatives/exchanges/{i}?include_tickers=all")["tickers"] for i, n in FUTURES}
+        by_ex = {n: get(f"{CG}/derivatives/exchanges/{i}?include_tickers=all", 3 if saved.exists() else 7)["tickers"] for i, n in FUTURES}
         out["oi"] = [{"name": n, "oi": round(sum(float(x.get("open_interest_usd") or 0) for x in rows))}
                      for n, rows in by_ex.items()]
         out["perps"] = perp_summary(by_ex)
@@ -179,8 +182,13 @@ def derivatives(btc, last, warn):
         h[time.strftime("%Y-%m-%d", time.gmtime())] = sum(x["oi"] for x in out["oi"])
         f.write_text(json.dumps(h), "utf-8")
         out["oih"] = sorted(h.items())[-180:]
+        saved.write_text(json.dumps({k: out[k] for k in ("oi", "perps", "oih")}), "utf-8")
     except Exception as e:
-        warn.append(f"Hợp đồng mở và funding: không tải được ({e})")
+        # Chỉ dùng bản cũ trong 6 giờ, cũ hơn thì thà để trống
+        ok = saved.exists() and time.time() - saved.stat().st_mtime < 6 * 3600
+        if ok:
+            out |= json.loads(saved.read_text("utf-8"))
+        warn.append(f"Hợp đồng mở và funding: không tải được ({e})" + (", dùng bản cũ" if ok else ""))
     return out
 
 
