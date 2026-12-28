@@ -33,7 +33,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `web/heat.js`: bản đồ thanh lý (giá cháy thật từ Hyperliquid, cộng phần ước tính), đám đông OKX, chênh giá Coinbase, giá vốn người nắm giữ
 - `alerts.py`: cảnh báo Telegram
 - `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
-- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain tests.test_view`
+- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe`
 
 ## Giới hạn
 - Khối lượng theo sàn gồm 5 sàn spot lớn: Binance, Bybit, Gate, OKX, Coinbase.

@@ -159,7 +159,7 @@ def quality(t, fund, sup, unlock, vol30):
         add(-1 if unlock[1] >= 2 else 0, "Mở khóa sắp tới", f"{unlock[1]:.1f}% trong {max(1, unlock[0])} ngày".replace(".", ","))
     if r and r.get("hk"):
         add(-1, "Từng bị hack", f"{usd(r['hk'][1])}, {time.strftime('%m/%Y', time.gmtime(r['hk'][0]))}")
-    add(1 if vol30 >= 2e7 else 0 if vol30 >= 2e6 else -1, "Thanh khoản", f"{usd(vol30)} mỗi ngày trên Binance")
+    add(1 if vol30 >= 2e7 else 0 if vol30 >= 2e6 else -1, "Thanh khoản", f"{usd(vol30)} mỗi ngày trên {t.get('x') or 'Binance'}")
     k = [x[0] for x in out if x[0] is not None]
     if len(k) < 4:
         return None, out

@@ -141,18 +141,25 @@ def exchange_flows(tokens, platforms, cache, warn, say):
         if share[t["id"]] >= .2:
             info[a] = (t["id"], t["s"], d)
     price = {t["id"]: t["p"] for t in tokens} | {"tether": 1, "usd-coin": 1}
+    # Token vừa thêm vào danh sách: đọc lại cả quãng node còn giữ, thay vì chỉ từ lần chạy trước
+    had = set().union(*list(st["days"].values())[-3:])
+    late = {v[0] for v in info.values()} - had if had else set()
     say(f"  {len(info)} token Ethereum, {len(keys)} ví của {len(wl)} sàn")
 
     start = max(st.get("last", 0) + 1, head - MAX_BACK)
     if st.get("last") and start > st["last"] + 1:
         warn.append("Nạp rút sàn: có khoảng trống vì lâu không cập nhật")
     A = list(info)
+    A[2:] = sorted(A[2:], key=lambda a: info[a][0] in late)      # hai stablecoin đứng đầu, token mới đứng cuối
     # Lần đầu có sổ ví: đọc lại cả quãng node còn giữ để lập hồ sơ, nhưng không cộng trùng số nạp rút
     seen, fresh = st.get("last", 0), "book" not in st
     begin = min(start, head - MAX_BACK) if fresh else start
+    old_n = 2 + sum(info[a][0] not in late for a in A[2:])
+    groups = [(A[:2], 1000, begin)] + [(L[i:i + 10], 3000, b0) for L, b0 in (
+        (A[2:old_n], begin), (A[old_n:], min(begin, head - MAX_BACK))) for i in range(0, len(L), 10)]
     jobs = []
-    for group, step in ((A[:2], 1000), *((A[i:i + 10], 3000) for i in range(2, len(A), 10))):
-        for b in range(begin, head + 1, step):
+    for group, step, b0 in groups:
+        for b in range(b0, head + 1, step):
             for way in ([TRANSFER, keys], [TRANSFER, None, keys]):
                 jobs.append((group, b, min(head, b + step - 1), way))
 
@@ -173,10 +180,10 @@ def exchange_flows(tokens, platforms, cache, warn, say):
             if r["in"] and r["x"] * price.get(r["id"], 0) >= W.MIN_TRACE:
                 need.setdefault(r["id"], set()).add(pad(r["w"]))
         back = []
-        for group, step in ((A[:2], 1000), *((A[i:i + 10], 3000) for i in range(2, len(A), 10))):
+        for group, step, b0 in groups:
             d = sorted(set().union(*(need.get(info[a][0], ()) for a in group)))
             back += [(group, b, min(head, b + step - 1), [TRANSFER, None, d[i:i + 700]])
-                     for i in range(0, len(d), 700) for b in range(max(begin - 600, head - 9900), head + 1, step)]
+                     for i in range(0, len(d), 700) for b in range(max(b0 - 600, head - 9900), head + 1, step)]
         W.trace(rows, [x for part in ex.map(logs, back) for x in part], owner, info)
     for r in rows:
         r["t"] = ts - (head - r["b"]) * 12
@@ -189,7 +196,7 @@ def exchange_flows(tokens, platforms, cache, warn, say):
         usd = r["x"] * price.get(r["id"], 0)
         if notable(r["id"], usd, vol.get(r["id"])):
             st["whales"].append([r["t"], r["id"], int(r["in"]), round(usd), r["ex"], r["w"], r["tx"], r.get("src", ""), r.get("from", "")])
-        if r["b"] <= seen:
+        if r["b"] <= seen and r["id"] not in late:
             continue
         h = st["hours"].setdefault(str(r["t"] // HOUR * HOUR), {}).setdefault(r["id"], [0, 0])
         h[0 if r["in"] else 1] += r["x"]

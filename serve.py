@@ -27,7 +27,7 @@ def refresh(tokens):
 
 
 class H(http.server.SimpleHTTPRequestHandler):
-    tokens, port = 200, 8787
+    tokens, port = 500, 8787
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
@@ -72,7 +72,7 @@ def age():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8787)
-    ap.add_argument("--tokens", type=int, default=200)
+    ap.add_argument("--tokens", type=int, default=500)
     ap.add_argument("--hours", type=float, default=4, help="chu kỳ tự cập nhật; 0 = tắt")
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()

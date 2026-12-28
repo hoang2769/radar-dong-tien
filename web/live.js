@@ -12,7 +12,7 @@ function onMsg(m){const d=m.data;if(!d)return;const t=RT.by.get(d.s);if(!t)retur
   const h=t.lh,n={at:liveAt,n:t.ln};if(h.length>1&&n.at-h.at(-2).at<1e4)h[h.length-1]=n;else h.push(n);while(h.length>2&&n.at-h[1].at>KEEP)h.shift()}
  RT.dirty.add(t)}
 function connect(){if(!D||RT.ws||document.hidden)return;clearTimeout(RT.timer);RT.by=new Map(D.tokens.filter(t=>t.pair&&t.mul).map(t=>[t.pair,t]));let w;try{w=new WebSocket(WSU)}catch{return}RT.ws=w;
- w.onopen=()=>{for(const t of RT.by.values())t.lh=[];const s=[...RT.by.keys()].flatMap(p=>[p.toLowerCase()+'@kline_1d',p.toLowerCase()+'@miniTicker']);
+ w.onopen=()=>{for(const t of RT.by.values())t.lh=[];const top=new Set([...RT.by.values()].sort((a,b)=>b.mc-a.mc).slice(0,200)),s=[...RT.by].flatMap(([p,t])=>[...(top.has(t)?[p.toLowerCase()+'@kline_1d']:[]),p.toLowerCase()+'@miniTicker']);
   for(let i=0;i*100<s.length;i++)setTimeout(()=>{if(RT.ws==w&&w.readyState==1)w.send(JSON.stringify({method:'SUBSCRIBE',params:s.slice(i*100,i*100+100),id:i+1}))},i*350)};
  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.data){RT.tries=0;RT.on=true;onMsg(m)}};
  w.onclose=()=>{if(RT.ws!=w)return;RT.ws=null;RT.on=false;stamp();if(!document.hidden)RT.timer=setTimeout(connect,Math.min(6e4,2e3*2**RT.tries++))}}
