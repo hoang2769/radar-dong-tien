@@ -25,6 +25,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `view.py`: gộp mọi số liệu thành kết luận cho từng coin, chấm lại các danh sách đã đưa ra, tin và bỏ phiếu của dự án
 - `web/onchain.js`: onchain, thanh lý, cá voi Hyperliquid, quyền chọn
 - `onchain.py`: tải dữ liệu onchain, quyền chọn, Hyperliquid
+- `majors.py`: chỉ số sâu của BTC (Bitview, CC BY 4.0), ETH, SOL và phần thử lại quá khứ
 - `exchange_wallets.json`: ví Ethereum của 17 sàn, phần lớn lấy từ danh sách các sàn tự công bố
 - `wallets.py`: lần ngược ví gốc, phân loại ví
 - `wallet_labels.json`: tên ví công khai, tổng hợp từ brianleect/etherscan-labels và dawsbot/eth-labels (giấy phép MIT)
@@ -33,7 +34,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `web/heat.js`: bản đồ thanh lý (giá cháy thật từ Hyperliquid, cộng phần ước tính), đám đông OKX, chênh giá Coinbase, giá vốn người nắm giữ
 - `alerts.py`: cảnh báo Telegram
 - `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
-- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe`
+- `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors`
 
 ## Giới hạn
 - Khối lượng theo sàn gồm 5 sàn spot lớn: Binance, Bybit, Gate, OKX, Coinbase.

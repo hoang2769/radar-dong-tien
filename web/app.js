@@ -26,15 +26,16 @@ const ro=new ResizeObserver(()=>redraw.forEach(f=>f()));
 // Trục đẹp: 1/2/5 × 10^n
 const nice=(lo,hi,n=4)=>{const r=(hi-lo)/n||1,m=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*m>=r)*m,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+s*1e-6;v+=s)o.push(Math.abs(v)<s*1e-6?0:v);return o};
 /* Biểu đồ theo ngày. panels:[{h,type:'line'|'bar'|'stack',y,fmt,marks,sets}] xếp chồng, chung trục thời gian */
-function chart(svg,t0,panels,tipf){const T=i=>Array.isArray(t0)?t0[i]:t0+i*DAY,draw=()=>{const w=svg.clientWidth;if(!w)return;const L=4,R=70,n=panels[0].y.length,X=i=>L+(i+.5)*(w-L-R)/n;let y0=10,o='';
- for(const p of panels){const ys=p.y.filter(v=>v!=null);let lo=Math.min(...ys),hi=Math.max(...ys);if(p.type!='line'){lo=Math.min(0,lo);hi=Math.max(0,hi)}if(p.min!=null){lo=p.min;hi=p.max}if(lo==hi)hi=lo+(Math.abs(lo)||1);
+function chart(svg,t0,panels,tipf){const T=i=>Array.isArray(t0)?t0[i]:t0+i*DAY,draw=()=>{const w=svg.clientWidth;if(!w)return;const L=4,R=70,n=(panels[0].y||panels[0].sets[0].y).length,X=i=>L+(i+.5)*(w-L-R)/n;let y0=10,o='';
+ for(const p of panels){const ys=(p.type=='multi'?p.sets.flatMap(s=>s.y):p.y).filter(v=>v!=null);let lo=Math.min(...ys),hi=Math.max(...ys);if(p.type!='line'&&p.type!='multi'){lo=Math.min(0,lo);hi=Math.max(0,hi)}if(p.min!=null){lo=p.min;hi=p.max}if(lo==hi)hi=lo+(Math.abs(lo)||1);
   const Y=v=>y0+p.h-(v-lo)/(hi-lo)*p.h;if(p.title){o+=`<text x="${L}" y="${y0+4}">${p.title}</text>`;y0+=16}
   for(const v of nice(lo,hi,p.h>120?4:2))o+=`<path d="M${L} ${Y(v)}H${w-R}" stroke="var(--line)"/><text x="${w-R+8}" y="${Y(v)+4}">${p.fmt(v)}</text>`;
   if(p.type=='stack'){const bw=Math.min(24,(w-L-R)/n*.72);for(let i=0;i<n;i++){let a=0;p.sets.forEach((s,k)=>{const v=s.v[i];if(!v)return;const y=Y(a+v),h=Y(a)-y;a+=v;o+=`<rect x="${X(i)-bw/2}" y="${y}" width="${bw}" height="${Math.max(1,h-(n>45?1:2))}" rx="${Math.min(3,bw/4)}" fill="${s.c}"/>`})}}
+  else if(p.type=='multi')for(const s of p.sets){let m='M';o+=`<path d="${s.y.map((v,i)=>{if(v==null){m='M';return''}const z=m+X(i).toFixed(1)+' '+Y(v).toFixed(1);m='L';return z}).join('')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2}" stroke-linejoin="round"/>`}
   else if(p.type=='bar'){const bw=Math.min(24,Math.max(1,(w-L-R)/n-(n>100?.8:2)));p.y.forEach((v,i)=>{if(!v)return;const a=Y(v),b=Y(0);o+=`<rect x="${X(i)-bw/2}" y="${Math.min(a,b)}" width="${bw}" height="${Math.max(1,Math.abs(a-b))}" rx="${Math.min(3,bw/4)}" fill="${p.col?p.col(i):`var(--${v>0?'up':'dn'})`}"/>`})}
   else{let m='M';const pa=p.y.map((v,i)=>{if(v==null)return'';const s=m+X(i).toFixed(1)+' '+Y(v).toFixed(1);m='L';return s}).join(''),f0=p.y.findIndex(v=>v!=null);o+=`<path d="${pa}V${y0+p.h}H${X(f0)}Z" fill="var(--acc)" opacity=".12"/><path d="${pa}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`;for(const i of p.marks||[])o+=`<circle cx="${X(i)}" cy="${Y(p.y[i])}" r="5" fill="var(--up)" stroke="var(--card)" stroke-width="2"/>`}
   y0+=p.h+22}
- const k=Math.max(1,Math.ceil(n/((w-L-R)/90)));for(let i=Math.floor(k/2);i<n;i+=k)o+=`<text x="${X(i)}" y="${y0}" text-anchor="middle">${n>500?(d=>d.getUTCMonth()+1+'/'+d.getUTCFullYear())(new Date(T(i))):day(T(i))}</text>`;
+ const k=Math.max(1,Math.ceil(n/((w-L-R)/90)));for(let i=Math.floor(k/2);i<n;i+=k)o+=`<text x="${X(i)}" y="${y0}" text-anchor="middle">${n>500||T(n-1)-T(0)>4e10?(d=>d.getUTCMonth()+1+'/'+d.getUTCFullYear())(new Date(T(i))):day(T(i))}</text>`;
  const H=y0+8;svg.setAttribute('height',H);svg.innerHTML=o+`<path class="cr" stroke="var(--mut)"/><rect data-x="1" x="${L}" width="${w-L-R}" height="${H}" fill="transparent"/>`;
  $('[data-x]',svg).onpointermove=e=>{const i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-svg.getBoundingClientRect().left-L)/(w-L-R)*n)));$('.cr',svg).setAttribute('d',`M${X(i)} 8V${H-22}`);show(e,day(T(i),1)+'\n'+tipf(i))};
  $('[data-x]',svg).onpointerleave=()=>{$('.cr',svg).removeAttribute('d');tip.hidden=true}};redraw.push(draw);ro.observe(svg);draw()}
@@ -138,9 +139,10 @@ function method(){const verdict=x=>Math.abs(x.t)<2?'Chưa thấy tác dụng':Ma
 // Khung ứng dụng
 // Mỗi mục: [trang, tên, tên ngắn trên điện thoại, biểu tượng, các trang con]. Trang con hiện thành thẻ ở đầu trang.
 const NAV=[['',[['today','Hôm nay','Hôm nay','<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],
+['cycle','BTC, ETH, SOL','BTC, ETH','<path d="M9 4v16M13 4v3M13 17v3M7 7h7a2.5 2.5 0 0 1 0 5H7m0 0h8a2.5 2.500 0 0 1 0 5H7"/>'],
 ['gom','Săn đáy','Săn đáy','<path d="M3 13c0-4 4-6 9-6 4 0 6 2 6 5 0 4-3 6-8 6-4 0-7-2-7-5z"/><path d="M18 12c2 0 3-2 3-4M7 12h.01"/>',[['gom','Ai đang gom'],['whales','Lệnh cá voi'],['funds','Quỹ và MM'],['exflow','Nạp rút sàn']]],
 ['money','Dòng tiền','Dòng tiền','<path d="M7 4v13M3.5 13.5 7 17l3.5-3.5M17 20V7M13.5 10.5 17 7l3.5 3.5"/>',[['money','Tổng hợp'],['etf','ETF'],['chains','Từng chain'],['sectors','Từng ngành'],['bubbles','Bong bóng']]],
-['hold','Giữ lâu','Giữ lâu','<path d="M12 3v18M16.5 7.5c-1-1.5-2.5-2-4.5-2-2.5 0-4 1.200-4 3 0 4 9 2 9 6.5 0 2-2 3.5-5 3.5-2.5 0-4-1-5-2.5"/>',[['hold','Bảng chấm'],['fund','Doanh thu'],['unlocks','Mở khóa'],['cycle','Chu kỳ Bitcoin']]],
+['hold','Giữ lâu','Giữ lâu','<path d="M12 3v18M16.5 7.5c-1-1.5-2.5-2-4.5-2-2.5 0-4 1.200-4 3 0 4 9 2 9 6.5 0 2-2 3.5-5 3.5-2.5 0-4-1-5-2.5"/>',[['hold','Bảng chấm'],['fund','Doanh thu'],['unlocks','Mở khóa']]],
 ['fx','Futures','Futures','<path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/>',[['fx','Tổng hợp'],['lab','Phòng thử'],['heat','Bản đồ thanh lý'],['hl','Cá voi Hyperliquid']]]]],
 ['Khi cần',[['tools','Kho công cụ','','<rect x="3" y="3" width="7" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="3" y="15" width="7" height="6" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/>'],['alerts','Cảnh báo Telegram','','<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>'],['check','Kiểm chứng','','<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>']]]];
 const ico=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,shell=$('#shell'),phone=matchMedia('(max-width:900px)');
@@ -179,7 +181,7 @@ async function load(){const [r,l,o,u,lb,vw]=await Promise.all([fetch('data/radar
 let liveAt=0,mode='';
 const hm=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
 // Trang nào tự nhảy số liên tục, và trang onchain nào dùng mốc thời gian riêng
-const LIVEP=new Set(['now','liq','hl','whales','bubbles']),OAT={exflow:'flow',whales:'flow',funds:'flow',chains:'chains',fund:'fund',cycle:'cycle',dexhot:'dexhot',hl:'hl',heat:'liq',options:'opt'};
+const LIVEP=new Set(['now','liq','hl','whales','bubbles']),OAT={exflow:'flow',whales:'flow',funds:'flow',chains:'chains',fund:'fund',dexhot:'dexhot',hl:'hl',heat:'liq',options:'opt'};
 function stamp(){if(!D)return;const pg=location.hash.slice(1).replace(/^wallet-.*/,'funds')||'today';const m=Math.round((Date.now()-D.built)/6e4),old=m<2?'vừa xong':m<60?m+' phút trước':m<2880?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước';
  $('#age').innerHTML=mode=='snap'?`Bản chụp ${hm(D.built)} ngày ${new Date(D.built).toLocaleDateString('vi-VN')}`:`${RT.on?`<span class="up">● ${LIVEP.has(pg)?'Trực tiếp':'Giá trực tiếp'}</span> · `:liveAt?`Giá lúc ${hm(liveAt)} · `:''}${OAT[pg]&&O.at?.[OAT[pg]]?`Số liệu ${ago(Math.max(O.at[OAT[pg]],pg=='hl'?HX.at:pg=='whales'?WL.at:0))}`:`Chỉ số ${old}`}`}
 // Giá qua REST: lúc mở trang, và mỗi phút khi luồng trực tiếp (live.js) không nối được.

@@ -612,6 +612,11 @@ def build(limit):
     except Exception as e:
         warn.append(f"Mở khóa token: không cập nhật được ({e})")
     try:
+        import majors
+        majors.update(get, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"BTC, ETH, SOL: không cập nhật được ({type(e).__name__}: {e})")
+    try:
         import lab
         lab.update(tokens, CACHE, OUT, warn, say)
     except Exception as e:

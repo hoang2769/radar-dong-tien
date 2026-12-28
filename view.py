@@ -17,6 +17,7 @@ SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
 MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
 LISTS = ("gom", "xa", "tien", "tot")
+RULE = 2                                                  # tăng lên mỗi khi đổi cách xét gom và xả
 
 
 def usd(x):
@@ -72,34 +73,40 @@ def btc_net(c):
 
 
 def accum(t, ps, oc, w, unlock):
-    """Dấu hiệu gom và xả. Trả về giai đoạn và các dấu hiệu [hướng, câu].
-    Chỉ hành động của ví (và kỳ mở khóa) mới có hướng; giá vốn và stablecoin trên chain là bối cảnh, hướng 0."""
-    i, ev, seen = t["id"], [], False
+    """Dấu hiệu gom và xả. Trả về giai đoạn và các dấu hiệu [hướng, câu, nặng].
+    Chỉ hành động của ví (và kỳ mở khóa) mới có hướng; giá vốn và stablecoin trên chain là bối cảnh, hướng 0.
+    Nặng 2 là lớn so với chính token đó, 1 là nhỏ. Phải đủ 2 điểm mới gọi là gom hoặc xả."""
+    i, ev, seen, net = t["id"], [], False, None
+    big_for = lambda n: 2 if abs(n) >= t["mc"] * .0025 else 1
     f = (oc.get("flow") or {}).get("t", {}).get(i)
     cyc = (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(i, ""))
     if cyc:
         seen, n = True, btc_net(cyc)
         if abs(n) >= 2e8:
-            ev.append([1 if n < 0 else -1, f"{usd(n)} {'rút khỏi' if n < 0 else 'nạp lên'} sàn trong 7 ngày"])
+            ex = next((x for x in reversed(cyc.get("ex") or []) if x), 0) * t["p"]
+            ev.append([1 if n < 0 else -1, f"{usd(n)} {'rút khỏi' if n < 0 else 'nạp lên'} sàn trong 7 ngày", 2 if ex and abs(n) >= ex * .01 else 1])
         m = next((x for x in reversed(cyc["mvrv"]) if x is not None), None)
         if m and (m < 1.1 or m > 2.4):
             ev.append([0, f"Giá {'sát hoặc dưới' if m < 1.1 else 'cao hơn nhiều so với'} giá vốn trung bình"])
     elif f and f["res"] > 1e6:
         seen, n, days = True, f["o7"] - f["i7"], max(1, round((oc["flow"].get("cov7") or 168) / 24))
-        p = n / f["res"] * 100
+        p = net = n / f["res"] * 100
         if abs(n) >= 25e4 and abs(p) >= 1:
-            ev.append([1 if n > 0 else -1, f"{usd(n)} {'rút khỏi' if n > 0 else 'nạp lên'} sàn trong {days} ngày ({pc(-p, 1)} lượng trên sàn)"])
+            ev.append([1 if n > 0 else -1, f"{usd(n)} {'rút khỏi' if n > 0 else 'nạp lên'} sàn trong {days} ngày ({pc(-p, 1)} lượng trên sàn)", 2 if abs(p) >= 3 and big_for(n) == 2 else 1])
     big, fund, hold = w
     floor = max(3e5, (t.get("vol") or 0) * .005)
+    # Lệnh của cá voi đã nằm trong tổng nạp rút. Tổng không nghiêng cùng phía thì lệnh đó đã bị người khác bù lại
+    way = lambda n: 0 if net is not None and (net * n <= 0 or abs(net) < .3) else 1 if n > 0 else -1
+    tail = lambda n: "" if way(n) else ", nhưng tổng nạp rút cân bằng"
     if abs(big.get(i, 0)) >= floor:
         n = big[i]
-        ev.append([1 if n > 0 else -1, f"Cá voi {'rút về ví' if n > 0 else 'nạp lên sàn'} {usd(n)}"])
+        ev.append([way(n), f"Cá voi {'rút về ví' if n > 0 else 'nạp lên sàn'} {usd(n)}{tail(n)}", big_for(n)])
     n = fund.get(i, 0)
     if abs(n) >= floor:
-        ev.append([1 if n > 0 else -1, f"Quỹ và MM {'rút về' if n > 0 else 'nạp lên sàn'} {usd(n)}"])
+        ev.append([way(n), f"Quỹ và MM {'rút về' if n > 0 else 'nạp lên sàn'} {usd(n)}{tail(n)}", big_for(n)])
     elif abs(hold.get(i, 0)) >= floor:
         n = hold[i]
-        ev.append([1 if n > 0 else -1, f"Quỹ và MM {'tăng' if n > 0 else 'giảm'} nắm giữ {usd(n)}"])
+        ev.append([1 if n > 0 else -1, f"Quỹ và MM {'tăng' if n > 0 else 'giảm'} nắm giữ {usd(n)}", 1])   # có thể chỉ là chuyển ví nội bộ
     ch = next((c for c in oc.get("chains") or [] if c.get("id") == i and (i != "ethereum" or c["name"] == "Ethereum")), None)
     if ch and len(ch["st"]) > 8 and ch["st"][-1] > 3e8:
         g = (ch["st"][-1] / ch["st"][-8] - 1) * 100
@@ -107,18 +114,22 @@ def accum(t, ps, oc, w, unlock):
         if abs(g) >= 3:
             ev.append([0, f"Stablecoin trên chain {pc(g, 1)} trong 7 ngày"])
     if unlock and unlock[0] <= 14 and unlock[1] >= 1:
-        ev.append([-1, f"Mở khóa {unlock[1]:.1f}% lượng lưu hành trong {max(1, unlock[0])} ngày tới".replace(".", ",")])
-    up, dn = sum(e[0] > 0 for e in ev), sum(e[0] < 0 for e in ev)
+        ev.append([-1, f"Mở khóa {unlock[1]:.1f}% lượng lưu hành trong {max(1, unlock[0])} ngày tới".replace(".", ","), 2 if unlock[1] >= 3 else 1])
+    up, dn = (sum(e[2] for e in ev if e[0] == k) for k in (1, -1))
     if not ps:
         ph = "moi"
     elif not seen and not ev:
         ph = "mu"                                         # không có số liệu ví
-    elif dn and not up:
-        ph = "xa"
     elif up and dn:
         ph = "tron"
+    elif up == 1 or dn == 1:
+        ph = "nhe"                                        # một dấu hiệu nhỏ, chưa đủ để kết luận
+    elif dn:
+        ph = "xa"
     elif up and ps["r7"] > 5 and (ps["sg"] >= 1.5 or t["p"] >= ps["hi"]):
         ph = "keo"
+    elif up and ps["new_lo"]:
+        ph = "roi"                                        # có gom nhưng giá vẫn thủng đáy
     elif up and ps["dd"] <= -30:
         ph = "gom"
     elif up:
@@ -152,7 +163,8 @@ def quality(t, fund, sup, unlock, vol30):
     c = (sup or {}).get("c") or []
     y = c[3] if len(c) > 3 else None
     if y is not None:
-        add(1 if y <= 3 else 0 if y <= 12 else -1, "Lạm phát", f"Nguồn cung {pc(y, 1)} trong 1 năm")
+        done = y > 12 and (t.get("circ") or 0) >= 95
+        add(1 if y <= 3 else 0 if y <= 12 or done else -1, "Lạm phát", f"Nguồn cung {pc(y, 1)} trong 1 năm" + (", nay đã lưu hành gần hết" if done else ""))
     if t.get("circ") is not None:
         add(1 if t["circ"] >= 80 else 0 if t["circ"] >= 50 else -1, "Đã lưu hành", f"{t['circ']:.0f}% tổng cung")
     if unlock and unlock[0] <= 30 and unlock[1] >= .5:
@@ -164,8 +176,21 @@ def quality(t, fund, sup, unlock, vol30):
     if len(k) < 4:
         return None, out
     q = round(sum((x + 1) / 2 for x in k) / len(k) * 100)
-    # Không có doanh thu thì dù nguồn cung đẹp tới đâu cũng không gọi là dự án khỏe
-    return (min(q, 50) if out[0][0] == -1 else q), out
+    # Không có doanh thu, hoặc đang pha loãng mạnh mà còn nhiều token chưa ra, thì không gọi là dự án khỏe
+    dilute = y is not None and y > 30 and (t.get("circ") or 0) < 80
+    return (min(q, 50) if out[0][0] == -1 or dilute else q), out
+
+
+def trust(ph, ev, days, led, checks):
+    """Độ tin cậy của từng kết luận: 3 cao, 2 vừa, 1 thấp.
+    Nhãn ví chỉ được 'cao' khi chính danh sách đó đã chấm đủ 20 lần sau 30 ngày và có tác dụng thật."""
+    a, L = None, (led.get(ph) or {}).get("30") or [0, None, None]
+    if ph in ("gom", "xa", "keo", "tron", "roi", "cao", "nhe"):
+        pts = sum(e[2] for e in ev if e[0])
+        proven = L[0] >= 20 and L[1] is not None and (L[1] > 0) == (ph == "gom") and (L[2] >= 55 if ph == "gom" else L[2] <= 45)
+        a = 1 if ph in ("nhe", "tron") or pts < 3 or days < 6 else 3 if proven else 2
+    n = sum(x[0] is not None for x in checks)
+    return [a, None if n < 4 else 3 if n >= 7 else 2 if n >= 5 else 1]
 
 
 def attention(ps, c, b, share):
@@ -332,7 +357,7 @@ def state(cache):
         return {"log": [], "from": int(time.time() // DAY)}
 
 
-def build(radar, S, oc, sup):
+def build(radar, S, oc, sup, led=None):
     """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json."""
     W, today, fund = wallets(oc.get("flow") or {}), int(time.time() // DAY), oc.get("fund") or {}
     b = S["bitcoin"]["c"]
@@ -354,12 +379,13 @@ def build(radar, S, oc, sup):
         if t["id"] == "bitcoin":                          # Bitcoin là mốc so sánh, xem bằng chu kỳ
             q, m, ml = None, None, []
         tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, "qd": quadrant(q, m), "ps": ps,
-                       "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x]}
+                       "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
+                       "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else ((oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
     sec, m7 = sectors(radar, S)
     liq = {t["id"] for t in radar["tokens"] if (t.get("vol") or 0) >= 3e6}
     key = {t["id"]: t["mc"] for t in radar["tokens"]}
     pick = lambda f, k: [i for i in sorted((i for i in tk if i in liq and f(tk[i])), key=k)]
-    net = lambda x: sum(e[0] for e in x["ev"])
+    net = lambda x: sum(e[0] * e[2] for e in x["ev"] if e[0])
     lists = {"gom": pick(lambda x: x["ph"] == "gom", lambda i: (-net(tk[i]), -key[i])),
              "xa": pick(lambda x: x["ph"] == "xa", lambda i: (net(tk[i]), -key[i])),
              "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
@@ -370,12 +396,15 @@ def build(radar, S, oc, sup):
 def update(radar, S, get, cache, out_dir, warn, say):
     read = lambda n: json.loads((out_dir / n).read_text("utf-8")) if (out_dir / n).exists() else {}
     oc, sup = read("onchain.json"), read("unlock.json")
-    V = build(radar, S, oc, sup)
     # Danh sách đưa ra hôm nay thì chấm từ giá đóng cửa hôm nay, là giá có thể mua được sau khi đã thấy danh sách
     today = int(time.time() // DAY)
     px = {i: {s["t0"] // (DAY * 1000) + k: c for k, c in enumerate(s["c"]) if c} for i, s in S.items()}
     st = state(cache)
-    V["led"], V["from"] = ledger(st, today, V["ls"], px), st["from"]
+    if st.get("rule") != RULE:                             # đổi luật thì sổ chấm của gom và xả phải tính lại từ đầu
+        st["log"], st["rule"] = [x for x in st["log"] if x[1] not in ("gom", "xa")], RULE
+        st["from2"] = today
+    V = build(radar, S, oc, sup, ledger(st, today, {}, px))
+    V["led"], V["from"], V["from2"] = ledger(st, today, V["ls"], px), st["from"], st["from2"]
     txt = json.dumps(st, separators=(",", ":"))
     (cache / "view_state.json").write_text(txt, "utf-8")
     (out_dir / "view_state.json").write_text(txt, "utf-8")

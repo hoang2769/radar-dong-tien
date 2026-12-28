@@ -26,6 +26,33 @@ class ViewTest(unittest.TestCase):
         self.assertEqual(V.accum(tok(), {**self.PS, "dd": -10}, self.flow(1e6, 5e6), w, None)[0], "cao")
         self.assertEqual(V.accum(tok(p=61), {**self.PS, "r7": 12}, self.flow(1e6, 5e6), w, None)[0], "keo")
 
+    def test_small_or_cancelled_signs_are_not_enough(self):
+        w = ({}, {}, {})
+        ph = lambda oc, w=w, ps=self.PS, u=None: V.accum(tok(), ps, oc, w, u)[0]
+        self.assertEqual(ph(self.flow(1e6, 2.5e6)), "nhe")                            # 1,5% lượng trên sàn, 0,15% vốn hóa
+        self.assertEqual(ph(self.flow(3.2e6, 3.2e6), ({"x": -45e5}, {}, {})), "im")     # cá voi nạp nhưng tổng cân bằng
+        self.assertEqual(ph(self.flow(3e6, 3e6), ({}, {}, {"x": 9e6})), "nhe")          # chỉ có quỹ tăng nắm giữ
+        self.assertEqual(ph(self.flow(1e6, 2.5e6), ({"x": 1e6}, {}, {})), "gom")        # hai dấu hiệu nhỏ cùng phía
+        self.assertEqual(ph(self.flow(1e6, 5e6), ps={**self.PS, "new_lo": True}), "roi")
+        self.assertEqual(ph({}, u=(3, 1.5)), "nhe")
+        self.assertEqual(ph({}, u=(3, 5.0)), "xa")
+
+    def test_trust(self):
+        e = [[1, "a", 2], [1, "b", 1], [0, "c"]]
+        good = {"gom": {"30": [25, 4.0, 60]}, "xa": {"30": [25, 4.0, 60]}}
+        self.assertEqual(V.trust("gom", e, 7, {}, [[1]] * 7), [2, 3])
+        self.assertEqual(V.trust("gom", e, 7, good, [[1]] * 5), [3, 2])
+        self.assertEqual(V.trust("xa", [[-1, "a", 2], [-1, "b", 1]], 7, good, [[None]] * 9), [2, None])   # xả mà giá vẫn hơn thị trường thì chưa được chứng minh
+        self.assertEqual(V.trust("gom", e, 2, good, [[1]] * 4), [1, 1])
+        self.assertEqual(V.trust("im", [], 7, {}, [])[0], None)
+
+    def test_dilution(self):
+        f = {"x": {"r": 5e6, "r0": 4e6, "hr": 4e6}}
+        self.assertEqual(V.quality(tok(circ=60), f, {"c": [0, 0, 0, 60]}, None, 5e7)[0], 50)
+        q, c = V.quality(tok(circ=100), f, {"c": [0, 0, 0, 53]}, None, 5e7)
+        self.assertGreater(q, 60)
+        self.assertIn("gần hết", next(x[2] for x in c if x[1] == "Lạm phát"))
+
     def test_context_is_not_accumulation(self):
         oc = {"chains": [{"id": "x", "name": "X", "st": [4e8] * 8 + [6e8]}]}
         ph, ev = V.accum(tok(), self.PS, oc, ({}, {}, {}), None)

@@ -17,7 +17,7 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/cache/restore@v4
         with: {path: cache, key: "radar-${{ github.run_id }}", restore-keys: radar-}
-      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe
+      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors
       # Lỗi nguồn dữ liệu thì dừng ở đây, trang đang chạy giữ nguyên bản trước
       - run: python collect.py
         env: {SOSOVALUE_KEY: "${{ secrets.SOSOVALUE_KEY }}"}

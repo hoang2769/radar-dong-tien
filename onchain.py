@@ -347,19 +347,6 @@ def cycle(get):
     return out
 
 
-def holders(get):
-    """Giá vốn người mua gần đây và người giữ lâu, SOPR. Bản miễn phí trễ 7 ngày và chỉ cho 15 lượt mỗi ngày."""
-    a = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 730 * 86400))
-    out, D = {}, {}
-    for k, path, f in (("sth", "sth-realized-price", "sthRealizedPrice"), ("lth", "lth-realized-price", "lthRealizedPrice"), ("sopr", "sth-sopr", "sthSopr")):
-        D[k] = {r["d"]: float(r[f]) for r in get(f"https://bitcoin-data.com/v1/{path}?startday={a}&endday={time.strftime('%Y-%m-%d', time.gmtime())}", 1) if r.get(f) is not None}
-        if len(D[k]) < 300:
-            raise RuntimeError("nguồn trả thiếu")
-    days = sorted(set.intersection(*map(set, D.values())))
-    out = {"d": days, **{k: [float(f"{D[k][d]:.6g}") for d in days] for k in D}}
-    return out
-
-
 def crowd(get):
     """Tỷ lệ tài khoản long so với short trên OKX: mọi người và nhóm trader hàng đầu."""
     out = []
@@ -612,7 +599,6 @@ def build(tokens, get, cache, out_dir, warn, say):
 
     parts = [("flow", "Nạp rút sàn", 0, lambda: exchange_flows(tokens, platforms(), cache, warn, say)),
              ("cycle", "Chu kỳ Bitcoin", 3, lambda: cycle(get)),
-             ("hold", "Giá vốn người nắm giữ", 23, lambda: holders(get)),
              ("crowd", "Đám đông trên OKX", .4, lambda: crowd(get)),
              ("chains", "Dòng tiền chain", 3, lambda: chain_flows(get, warn)),
              ("fund", "Doanh thu dự án", 6, lambda: fundamentals(get, tokens)),
