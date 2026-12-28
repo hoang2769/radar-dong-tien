@@ -58,6 +58,15 @@ class Universe(unittest.TestCase):
                 self.assertEqual(d[0][1:], (1, 2, .5, 1.5, 100, 50), name)
                 self.assertEqual(C.M.indicators(d)["n"], [0] * (n - 1))   # không bịa ra mua hay bán ròng
 
+    def test_bad_supply_entry_is_skipped(self):
+        import supply
+        day = int(C.time.time()) // 86400
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "supply.json").write_text(json.dumps({"CŨ": [[1, 2]], "a": {"f": day, "s": [[day - k, 5e7] for k in range(60, 0, -1)]}}))
+            supply.update([{"id": "a", "p": 1.0, "mc": 5e7}], None, d, d, [], lambda *_: None, budget=0)
+            self.assertEqual(list(json.loads((d / "unlock.json").read_text())["t"]), ["a"])
+
     def test_namesake_rejected(self):
         p = C.ticks([{"i": "CRO-USDT", "l": "0.03"}, {"i": "AI-USDT", "l": "9"}, {"i": "CRO-USD", "l": "1"}, {"i": "X-USDT", "l": ""}], "i", "l", "-")
         self.assertEqual(p, {"CROUSDT": .03, "AIUSDT": 9})

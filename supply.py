@@ -94,6 +94,7 @@ def update(tokens, get, cache, out_dir, warn, say, budget=60):
     st = json.loads(f.read_text("utf-8")) if f.exists() else {}
     if seed.exists():
         st = json.loads(gzip.decompress(seed.read_bytes())) | st
+    st = {k: v for k, v in st.items() if isinstance(v, dict) and v.get("s")}      # một mục hỏng không được làm hỏng cả phần này
     t0, today = time.time(), int(time.time() // 86400)
     need = sorted((t for t in tokens if t["id"] not in st or today - st[t["id"]]["f"] > 30),
                   key=lambda t: (t["id"] in st, -t["mc"]))
