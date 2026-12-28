@@ -20,33 +20,6 @@ function signals(t){const s=[],f=O.flow?.t?.[t.id],add=(g,k,x)=>s.push({g,k,x,w:
  const h=O.hl?.c?.find(c=>hlTok(c[0])==t);if(h){const a=h[1]+h[2],q=h[1]/a;if(a>=3e6&&h[3]+h[4]>=4&&(q>=.7||q<=.3))add('fut',q>.5?1:-1,`Cá voi Hyperliquid ${nf(Math.max(q,1-q)*100,0)}% ${q>.5?'long':'short'}`)}
  return s}
 const chip=s=>`<span class="sg ${s.k>0?'g':s.k<0?'b':''}">${esc(s.x)}</span>`;
-const scored=()=>D.tokens.filter(t=>t.mc>3e7).map(t=>{const s=signals(t),v=s.reduce((a,x)=>a+x.k*x.w,0);return{t,s,v}});
-
-/* Nhận định chung: từng dòng có hướng và lý do, cộng lại thành trạng thái */
-function verdict(){const L=[],b=O.cycle?.btc,F=O.flow?.t,add=(g,k,x,h)=>L.push({g,k,x,h});
- if(b){const m=b.mvrv.findLast(x=>x!=null),q=netOf(b,7),n=q.v,e=(m-1)*100;add('on',m<1.1?1:m>2.4?-1:0,`Bitcoin đang <b>${e<0?'thấp':'cao'} hơn ${nf(Math.abs(e),Math.abs(e)<10?1:0)}%</b> so với giá vốn trung bình của người nắm giữ${m<1.1?', vùng từng gần các đáy lớn':m>2.4?', vùng từng gần các đỉnh':''}`,'cycle');
-  if(q.bad>1)add('on',0,`Nạp rút Bitcoin tuần này <b>không kết luận được</b>, vì ${q.bad} ngày nghi là sàn đổi ví`,'cycle');else add('on',n<-2e8?1:n>2e8?-1:0,`7 ngày qua <b>${usd(Math.abs(n))}</b> Bitcoin ${n<0?'được rút khỏi sàn, bớt nguồn bán':'được nạp lên sàn, có thể để bán'}`,'cycle')}
- if(O.cex){const w=sum1(O.cex.map(x=>x[3])),t=sum1(O.cex.map(x=>x[1])),p=w/t*100;add('on',p<-1?1:p>1?-1:0,`${O.cex.length} sàn lớn: <b>${usd(Math.abs(w))}</b> tài sản ${w<0?'rời sàn':'vào sàn'} trong 7 ngày${Math.abs(p)<=1?', mức bình thường':''}`,'exflow')}
- if(D.stable){const x=D.stable.d30;add('on',x>1?1:x<-1?-1:0,`Tổng stablecoin <b>${pc(x)}</b> trong 30 ngày${x>1?', tiền mới đang vào':x<-1?', tiền đang rời thị trường':', gần như đứng yên'}`,'chains')}
- if(F?.tether){const n=['tether','usd-coin'].reduce((a,i)=>a+F[i].i-F[i].o,0);add('on',n>1e8?1:n<-1e8?-1:0,`USDT và USDC trên Ethereum: <b>${usd(Math.abs(n))}</b> ${n>0?'vào sàn, sẵn sàng để mua':'rời sàn'} trong 24 giờ`,'exflow')}
- const br=D.breadth.at(-1),h=D.heat.at(-1),r=sum(D.flow,7)/sum(D.vol,7)*100;
- add('sp',br>=55?1:br<=35?-1:0,`<b>${nf(br,0)}%</b> token còn giữ được trung bình 50 ngày${br<=35?', phần lớn đang yếu':br>=55?', phần lớn đang khỏe':''}`,'overview');
- add('sp',r>1?1:r<-1?-1:0,`Mua bán chủ động 7 ngày: <b>${r>0?'nghiêng mua':'nghiêng bán'} ${nf(Math.abs(r),1)}%</b> khối lượng`,'flow');
- if(O.fng?.length){const x=O.fng.at(-1)[1];add('sp',0,`Tâm lý: <b>${x}/100</b>, ${x<25?'sợ hãi cực độ':x<45?'sợ hãi':x<56?'trung tính':x<76?'tham lam':'tham lam cực độ'}`,'overview')}
- const p=perp('bitcoin'),H=O.hl?.c?.reduce((a,c)=>[a[0]+c[1],a[1]+c[2]],[0,0]);if(p?.f!=null)add('fu',p.f>.02?-1:0,`Funding Bitcoin <b>${pc(p.f,4)}</b>${p.f>.02?', phe long đang quá đông':p.f<-.005?', phe short đang trả phí':', chưa bên nào quá đông'}`,'futures');
- if(H){const q=H[0]/(H[0]+H[1])*100;add('fu',q>58?1:q<42?-1:0,`Cá voi Hyperliquid: <b>${nf(q,0)}% long</b>, ${nf(100-q,0)}% short`,'hl')}
- const o=O.opt?.BTC;if(o){const x=o.put/o.call;add('fu',x>1?-1:0,`Quyền chọn Bitcoin: <b>${nf(x,2)}</b> put trên mỗi call${x>1?', đang phòng thủ':''}`,'options')}
- return L}
-const VS={on:['Onchain','Quan trọng nhất'],sp:['Spot','Mua giữ'],fu:['Futures','Đòn bẩy']},mood=v=>v>=3?['Thuận lợi','g']:v>0?['Hơi thuận lợi','g']:v==0?['Trung tính','']:v>-3?['Hơi bất lợi','b']:['Bất lợi','b'];
-function today(){const L=verdict(),B=scored(),up=B.filter(x=>x.v>=2&&x.s.some(s=>s.g=='onchain'&&s.k>0)&&!x.s.some(s=>s.g=='onchain'&&s.k<0)).sort((a,b)=>b.v-a.v||b.t.mc-a.t.mc),dn=B.filter(x=>x.v<=-2&&x.s.some(s=>s.g=='onchain'&&s.k<0)&&!x.s.some(s=>s.g=='onchain'&&s.k>0)).sort((a,b)=>a.v-b.v||b.t.mc-a.t.mc),W=(O.flow?.whales?merge(O.flow.whales):[]),big1=topW(W);
- const g=k=>L.filter(x=>x.g==k),tot=Object.fromEntries(Object.keys(VS).map(k=>[k,g(k).reduce((a,x)=>a+x.k,0)])),on=mood(tot.on);const strip=['bitcoin','ethereum','solana','binancecoin',...watch].filter((x,i,a)=>a.indexOf(x)==i).map(TK).filter(Boolean).slice(0,8);head('Hôm nay',`Onchain ${on[0].toLowerCase()}, spot ${mood(tot.sp)[0].toLowerCase()}, futures ${mood(tot.fu)[0].toLowerCase()}`);
- const list=(L,e)=>L.length?L.slice(0,6).map(x=>`<a class="pk" href="#token-${x.t.id}">${logo(x.t)}<span class="pn"><b>${esc(x.t.s)}</b><small data-ld="${x.t.id}">${cp(x.t.d1)}</small></span><span class="ps">${x.s.slice(0,4).map(chip).join('')}</span></a>`).join(''):`<p class="mut">${e}</p>`;
- app.innerHTML=`<div class="lvs">${strip.map(t=>`<a href="#token-${t.id}">${logo(t,'s')}<b>${esc(t.s)}</b><span class="num" data-lp="${t.id}">${price(t.p)}</span><span class="num" data-ld="${t.id}">${cp(t.d1)}</span></a>`).join('')}</div><div class="vd">${Object.entries(VS).map(([k,v])=>{const m=mood(tot[k]);return`<section class="card${k=='on'?' main1':''}"><div class="hd"><h2>${v[0]} <small class="mut">${v[1]}</small></h2><span class="md ${m[1]}">${m[0]}</span></div>${g(k).map(x=>`<a class="vr" href="#${x.h}"><i class="${x.k>0?'g':x.k<0?'b':''}">${x.k>0?'▲':x.k<0?'▼':'●'}</i><span>${x.x}</span></a>`).join('')||'<p class="mut">Chưa có số.</p>'}</section>`}).join('')}</div>
- <div class="g2e"><section class="card"><div class="hd"><h2>Nên xem trước</h2><span class="mut">${up.length} token có tín hiệu onchain tốt</span></div><div>${list(up,'Hôm nay chưa có token nào đủ điều kiện.')}</div></section><section class="card"><div class="hd"><h2>Nên cẩn thận</h2><span class="mut">${dn.length} token có tín hiệu onchain xấu</span></div><div>${list(dn,'Hôm nay chưa có token nào bị cảnh báo.')}</div></section></div>
- ${big1.length?`<section class="card"><div class="hd"><h2>Cá voi vừa chuyển</h2><a href="#whales">Xem tất cả</a></div><div id="tw">${big1.map(wRow).join('')}</div></section>`:''}
- ${how('<p>▲ là yếu tố có lợi, ▼ là bất lợi, ● là chưa nghiêng về bên nào. Trạng thái mỗi thẻ là tổng các dòng trong thẻ đó.</p><p>Danh sách token xếp theo số tín hiệu, tín hiệu onchain được tính gấp đôi. Đây là danh sách để xem trước, không phải lệnh mua bán: mình chưa kiểm chứng rằng các tín hiệu này đoán được giá.</p>')}`;
- const go=async()=>{const n=await whaleLive(),b=$('#tw');if(b&&(n||WL.at)){const W=merge(O.flow.whales);b.innerHTML=topW(W).map(wRow).join('')}};go();const iv=setInterval(go,45e3);stopFx=()=>clearInterval(iv)}
-
 const TXL=h=>`https://etherscan.io/tx/${h}`,ADL=a=>`https://etherscan.io/address/${a}`;
 /* Hồ sơ ví. Chip liền là số đo được hoặc tên có trong kho nhãn; chip viền đứt là suy đoán */
 const WP=a=>O.flow?.wal?.[a],WZ=['','Cá voi','Siêu cá voi'],wName=w=>w?.n||'';

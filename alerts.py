@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 STATE = ROOT / "cache" / "alerts.json"
 SITE = "https://hoang2769.github.io/radar-dong-tien/"
 STABLE = {"tether": "USDT", "usd-coin": "USDC"}
+PHASE = {"gom": "ví lớn đang gom", "keo": "có gom và giá bắt đầu chạy", "xa": "có nguy cơ xả"}
 COOL = 12 * 3600          # mỗi sự kiện chỉ báo một lần trong 12 giờ
 BIG, BIG_STABLE = 5e6, 5e7
 
@@ -82,6 +83,12 @@ def events(radar, oc, watch, old, since):
             continue
         if t.get("d1") is not None and abs(t["d1"]) >= 8:
             out.append((f"p{t['id']}{t['d1'] > 0}", f"{'📈' if t['d1'] > 0 else '📉'} {t['s']} {pct(t['d1'])} trong 24 giờ"))
+        v = ((oc.get("view") or {}).get("tk") or {}).get(t["id"]) or {}
+        if v.get("ph") in ("gom", "keo", "xa"):
+            out.append((f"g{t['id']}{v['ph']}", f"{'🔴' if v['ph'] == 'xa' else '🟢'} {t['s']}: {PHASE[v['ph']]}\n" + "\n".join("• " + e[1] for e in v["ev"] if e[0]) + f"\n{SITE}#token-{t['id']}"))
+        for end, title, link, stt in (oc.get("view") or {}).get("vote", {}).get(t["id"], []):
+            if stt == "active":
+                out.append((f"v{link[-20:]}", f"🗳 {t['s']} đang bỏ phiếu: {title}\n{link}"))
         if old.get(t["id"]) and old[t["id"]] != t["st"]:
             out.append((f"s{t['id']}{t['st']}", f"🔔 {t['s']} đổi trạng thái: {old[t['id']]} → {t['st']}"))
     return out
@@ -106,6 +113,10 @@ def brief(radar, oc, watch):
     if N:
         L.append("Rút khỏi sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[:3] if n < 0) or "không có"))
         L.append("Nạp lên sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[::-1][:3] if n > 0) or "không có"))
+    ls = (oc.get("view") or {}).get("ls") or {}
+    for k, name in (("gom", "Ví lớn đang gom"), ("xa", "Nguy cơ xả"), ("tot", "Dự án tốt, đang có tiền")):
+        if ls.get(k):
+            L.append(f"{name}: " + ", ".join(T[i]["s"] for i in ls[k][:6] if i in T))
     lab = oc.get("lab") or {}
     if lab.get("days"):
         d, S = lab["days"][-1], lab["s"]
@@ -121,7 +132,7 @@ def brief(radar, oc, watch):
 
 def pick(ev, sent, now):
     """Bỏ sự kiện đã báo trong 12 giờ qua, mỗi lần gửi tối đa 12 việc."""
-    new = [(k, x) for k, x in ev if now - sent.get(k, 0) > (5 * 86400 if k[0] in "ulo" else COOL)]   # mỗi kỳ mở khóa chỉ báo một lần
+    new = [(k, x) for k, x in ev if now - sent.get(k, 0) > (5 * 86400 if k[0] in "ulogv" else COOL)]   # mỗi kỳ mở khóa chỉ báo một lần
     return new[:12]
 
 
@@ -152,6 +163,8 @@ def main():
         oc = json.loads(f.read_text("utf-8")) if f.exists() else {}
         b = ROOT / "web/data/lab.json"
         oc["lab"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
+        b = ROOT / "web/data/view.json"
+        oc["view"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
         oc["unlock"] = json.loads(u.read_text("utf-8")) if u.exists() else {}
         watch = set(re.findall(r"[^\s,;]+", os.environ.get("WATCH", "").upper()))
         first, vn = "at" not in st, time.gmtime(now + 7 * 3600)

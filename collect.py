@@ -517,6 +517,11 @@ def build(limit):
         tmp = OUT / (name + ".tmp")
         tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
         tmp.replace(OUT / name)
+    try:
+        import view
+        view.update(data, json.loads(json.dumps(series)), get, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"Kết luận từng token: không cập nhật được ({type(e).__name__}: {e})")
     for w in warn:
         say("Lưu ý:", w)
     say(f"Xong sau {time.time() - t0:.0f}s")

@@ -422,21 +422,33 @@ def fundamentals(get, tokens):
     who = lambda p: par.get(p.get("parentProtocol")) or own.get(str(p.get("defillamaId"))) or \
         (chains.get(p["name"]) if p.get("protocolType") == "chain" else None) or p.get("gecko_id")
     out = {}
+    hold = get(u + "&dataType=dailyHoldersRevenue")["protocols"]
     for key, L in (("f", fees), ("r", rev)):
         for p in L:
             i = who(p)
             if i in ids and p.get("total30d") is not None:
-                o = out.setdefault(i, {"f": 0, "f0": 0, "r": 0, "r0": 0, "r7": 0, "tvl": 0, "tvl0": 0})
+                o = out.setdefault(i, {"f": 0, "f0": 0, "r": 0, "r0": 0, "r7": 0, "tvl": 0, "tvl0": 0, "hr": 0})
                 o[key] += p["total30d"]
                 o[key + "0"] += p.get("total60dto30d") or 0
                 if key == "r":
                     o["r7"] += p.get("total7d") or 0
+    # Phần doanh thu về tay người giữ token: mua lại, đốt, chia lãi
+    for p in hold:
+        if who(p) in out:
+            out[who(p)]["hr"] += p.get("total30d") or 0
     for p in lite["protocols"]:
         i = par.get(p.get("parentProtocol")) or p.get("geckoId")
         if i in out and p.get("category") not in ("CEX", "Chain"):
             out[i]["tvl"] += p.get("tvl") or 0
             out[i]["tvl0"] += p.get("tvlPrevMonth") or 0
-    return {i: {k: round(v) for k, v in o.items()} for i, o in out.items() if o["f"] >= 10_000 or o["r"] >= 10_000}
+    out = {i: {k: round(v) for k, v in o.items()} for i, o in out.items() if o["f"] >= 10_000 or o["r"] >= 10_000}
+    # Vụ hack lớn nhất trong 2 năm qua, từ 1 triệu USD
+    for h in get("https://api.llama.fi/hacks"):
+        k, a = str(h.get("defillamaId") or ""), h.get("amount") or 0
+        i = par.get(k) or par.get("parent#" + k) or own.get(k)
+        if i in out and a >= 1e6 and time.time() - h["date"] < 730 * 86400 and a > out[i].get("hk", [0, 0])[1]:
+            out[i]["hk"] = [h["date"], round(a)]
+    return out
 
 
 def max_pain(rows):

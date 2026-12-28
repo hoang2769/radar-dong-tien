@@ -1,0 +1,399 @@
+"""Gộp mọi nguồn thành kết luận cho từng token, và tự chấm lại các danh sách đã đưa ra.
+
+Mỗi token có hai câu trả lời tách biệt:
+  a  lướt / bắt đáy: ví lớn đang gom hay xả, giá đang ở đoạn nào
+  h  giữ lâu: nội tại dự án (0–100) và tiền có đang quan tâm không
+Mỗi dấu hiệu ghi kèm lý do để trang chỉ việc hiện ra. Kết quả: web/data/view.json.
+"""
+import html
+import json
+import re
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+from statistics import mean, median
+
+SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
+DAY = 86400
+MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
+LISTS = ("gom", "xa", "tien", "tot")
+
+
+def usd(x):
+    a = abs(x)
+    for d, n in ((1e9, "tỷ"), (1e6, "tr"), (1e3, "nghìn")):
+        if a >= d:
+            return f"${a / d:.{0 if a / d >= 100 else 1}f} {n}".replace(".", ",")
+    return f"${a:.0f}"
+
+
+def pc(x, d=0):
+    return f"{x:+.{d}f}%".replace(".", ",").replace("-", "−")
+
+
+def price_state(c, v):
+    """Giá đang ở đoạn nào. Chỉ dùng nến ngày đã đóng."""
+    c = [x for x in c if x]
+    if len(c) < 60:
+        return None
+    w = c[-30:]
+    vol = v[-len(c):]
+    base = mean(vol[-67:-7]) if len(vol) >= 67 else mean(vol[:-7])
+    return {"dd": round((c[-1] / max(c) - 1) * 100, 1), "rng": round((max(w) / min(w) - 1) * 100, 1),
+            "lo": min(w), "hi": max(c[-21:-1]), "r7": round((c[-1] / c[-8] - 1) * 100, 1), "r30": round((c[-1] / c[-31] - 1) * 100, 1),
+            "ma": c[-1] > mean(c[-50:]), "sg": round(mean(vol[-7:]) / base, 2) if base else 1.0,
+            "new_lo": c[-1] <= min(c[-21:-1])}
+
+
+def wallets(flow):
+    """Cộng tiền rút trừ tiền nạp sàn của ví lớn và quỹ, theo từng token, trong khoảng 3 ngày."""
+    big, fund, wal = {}, {}, flow.get("wal", {})
+    for w in flow.get("whales", []):
+        src, frm = (list(w[7:]) + ["", ""])[:2]
+        p = {} if frm else wal.get(src or w[5], {})
+        # Sàn, hợp đồng và ví nghi của sàn không phải người mua bán
+        if p.get("ho") or p.get("k") == "other":
+            continue
+        d = fund if p.get("k") == "fund" or p.get("mm") else big if p.get("z") and not p.get("c") else None
+        if d is not None:
+            d[w[1]] = d.get(w[1], 0) + (-w[3] if w[2] else w[3])
+    hold = {}
+    for f in flow.get("funds", []):
+        for i, x in f.get("d") or []:
+            hold[i] = hold.get(i, 0) + x
+    return big, fund, hold
+
+
+def btc_net(c):
+    """Nạp trừ rút 7 ngày của BTC hoặc ETH, bỏ những ngày nghi là sàn đổi ví."""
+    a = sorted(abs(x) for x in c["net"] if x is not None)
+    lim = a[len(a) // 2] * 8
+    return sum(x for x in c["net"][-7:] if x is not None and abs(x) <= lim)
+
+
+def accum(t, ps, oc, w, unlock):
+    """Dấu hiệu gom và xả. Trả về giai đoạn và các dấu hiệu [hướng, câu].
+    Chỉ hành động của ví (và kỳ mở khóa) mới có hướng; giá vốn và stablecoin trên chain là bối cảnh, hướng 0."""
+    i, ev, seen = t["id"], [], False
+    f = (oc.get("flow") or {}).get("t", {}).get(i)
+    cyc = (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(i, ""))
+    if cyc:
+        seen, n = True, btc_net(cyc)
+        if abs(n) >= 2e8:
+            ev.append([1 if n < 0 else -1, f"{usd(n)} {'rút khỏi' if n < 0 else 'nạp lên'} sàn trong 7 ngày"])
+        m = next((x for x in reversed(cyc["mvrv"]) if x is not None), None)
+        if m and (m < 1.1 or m > 2.4):
+            ev.append([0, f"Giá {'sát hoặc dưới' if m < 1.1 else 'cao hơn nhiều so với'} giá vốn trung bình"])
+    elif f and f["res"] > 1e6:
+        seen, n, days = True, f["o7"] - f["i7"], max(1, round((oc["flow"].get("cov7") or 168) / 24))
+        p = n / f["res"] * 100
+        if abs(n) >= 25e4 and abs(p) >= 1:
+            ev.append([1 if n > 0 else -1, f"{usd(n)} {'rút khỏi' if n > 0 else 'nạp lên'} sàn trong {days} ngày ({pc(-p, 1)} lượng trên sàn)"])
+    big, fund, hold = w
+    floor = max(3e5, (t.get("vol") or 0) * .005)
+    if abs(big.get(i, 0)) >= floor:
+        n = big[i]
+        ev.append([1 if n > 0 else -1, f"Cá voi {'rút về ví' if n > 0 else 'nạp lên sàn'} {usd(n)}"])
+    n = fund.get(i, 0)
+    if abs(n) >= floor:
+        ev.append([1 if n > 0 else -1, f"Quỹ và MM {'rút về' if n > 0 else 'nạp lên sàn'} {usd(n)}"])
+    elif abs(hold.get(i, 0)) >= floor:
+        n = hold[i]
+        ev.append([1 if n > 0 else -1, f"Quỹ và MM {'tăng' if n > 0 else 'giảm'} nắm giữ {usd(n)}"])
+    ch = next((c for c in oc.get("chains") or [] if c.get("id") == i and (i != "ethereum" or c["name"] == "Ethereum")), None)
+    if ch and len(ch["st"]) > 8 and ch["st"][-1] > 3e8:
+        g = (ch["st"][-1] / ch["st"][-8] - 1) * 100
+        seen = True
+        if abs(g) >= 3:
+            ev.append([0, f"Stablecoin trên chain {pc(g, 1)} trong 7 ngày"])
+    if unlock and unlock[0] <= 14 and unlock[1] >= 1:
+        ev.append([-1, f"Mở khóa {unlock[1]:.1f}% lượng lưu hành trong {max(1, unlock[0])} ngày tới".replace(".", ",")])
+    up, dn = sum(e[0] > 0 for e in ev), sum(e[0] < 0 for e in ev)
+    if not ps:
+        ph = "moi"
+    elif not seen and not ev:
+        ph = "mu"                                         # không có số liệu ví
+    elif dn and not up:
+        ph = "xa"
+    elif up and dn:
+        ph = "tron"
+    elif up and ps["r7"] > 5 and (ps["sg"] >= 1.5 or t["p"] >= ps["hi"]):
+        ph = "keo"
+    elif up and ps["dd"] <= -30:
+        ph = "gom"
+    elif up:
+        ph = "cao"                                        # có rút sàn nhưng giá chưa rơi, không phải vùng đáy
+    else:
+        ph = "im"
+    return ph, ev
+
+
+def quality(t, fund, sup, unlock, vol30):
+    """Nội tại: từng mục 1 tốt, 0 trung bình, -1 xấu, None không áp dụng hoặc thiếu số."""
+    i, r, out = t["id"], fund.get(t["id"]), []
+    add = lambda k, name, txt: out.append([k, name, txt])
+    if i in MONEY:
+        add(None, "Doanh thu", "Là đồng tiền, không xét doanh thu")
+    elif not r or r["r"] < 2e4:
+        add(-1, "Doanh thu", "Không ghi nhận doanh thu đáng kể")
+    else:
+        y, p = r["r"] * 12, t["mc"] / (r["r"] * 12)
+        add(1 if r["r"] >= 1e6 else 0 if r["r"] >= 2e5 else -1, "Doanh thu", f"{usd(r['r'])} trong 30 ngày")
+        if r["r0"] >= 5e4:
+            g = (r["r"] / r["r0"] - 1) * 100
+            add(1 if g >= 15 else -1 if g <= -30 else 0, "Tăng trưởng", f"Doanh thu {pc(g)} so với tháng trước")
+        add(1 if p <= 25 else 0 if p <= 100 else -1, "Định giá", f"Vốn hóa gấp {p:,.0f} lần doanh thu năm".replace(",", "."))
+        if "hr" in r:
+            q = r["hr"] * 12 / t["mc"] * 100 if t["mc"] else 0
+            add(1 if q >= 3 else 0, "Trả cho người giữ", f"Mua lại và chia lãi {q:.1f}% vốn hóa mỗi năm".replace(".", ",") if q >= .1 else "Chưa ghi nhận doanh thu nào về người giữ token")
+    if r and r.get("tvl0", 0) > 1e7:
+        g = (r["tvl"] / r["tvl0"] - 1) * 100
+        add(1 if g >= 5 else -1 if g <= -20 else 0, "Tiền gửi vào dự án", f"TVL {usd(r['tvl'])}, {pc(g)} so với tháng trước")
+    c = (sup or {}).get("c") or []
+    y = c[3] if len(c) > 3 else None
+    if y is not None:
+        add(1 if y <= 3 else 0 if y <= 12 else -1, "Lạm phát", f"Nguồn cung {pc(y, 1)} trong 1 năm")
+    if t.get("circ") is not None:
+        add(1 if t["circ"] >= 80 else 0 if t["circ"] >= 50 else -1, "Đã lưu hành", f"{t['circ']:.0f}% tổng cung")
+    if unlock and unlock[0] <= 30 and unlock[1] >= .5:
+        add(-1 if unlock[1] >= 2 else 0, "Mở khóa sắp tới", f"{unlock[1]:.1f}% trong {max(1, unlock[0])} ngày".replace(".", ","))
+    if r and r.get("hk"):
+        add(-1, "Từng bị hack", f"{usd(r['hk'][1])}, {time.strftime('%m/%Y', time.gmtime(r['hk'][0]))}")
+    add(1 if vol30 >= 2e7 else 0 if vol30 >= 2e6 else -1, "Thanh khoản", f"{usd(vol30)} mỗi ngày trên Binance")
+    k = [x[0] for x in out if x[0] is not None]
+    if len(k) < 4:
+        return None, out
+    q = round(sum((x + 1) / 2 for x in k) / len(k) * 100)
+    # Không có doanh thu thì dù nguồn cung đẹp tới đâu cũng không gọi là dự án khỏe
+    return (min(q, 50) if out[0][0] == -1 else q), out
+
+
+def attention(ps, c, b, share):
+    """Tiền có đang quan tâm không: mạnh hơn Bitcoin, trên trung bình 50 ngày, thị phần khối lượng tăng."""
+    if not ps or len(c) < 91 or not c[-91]:
+        return None, []
+    r = lambda x, n: x[-1] / x[-1 - n] - 1
+    a, q = (r(c, 90) - r(b, 90)) * 100, (r(c, 30) - r(b, 30)) * 100
+    L = [[1 if a > 0 else -1, "90 ngày so với Bitcoin", pc(a)], [1 if q > 0 else -1, "30 ngày so với Bitcoin", pc(q)],
+         [1 if ps["ma"] else -1, "Giá so với trung bình 50 ngày", "ở trên" if ps["ma"] else "ở dưới"]]
+    if share:
+        L.append([1 if share > 1 else -1, "Phần khối lượng của thị trường", f"gấp {share:.1f} lần 3 tháng trước".replace(".", ",")])
+    return sum(x[0] > 0 for x in L), L
+
+
+def quadrant(q, m):
+    if q is None or m is None:
+        return "thieu"
+    return ("tot" if m >= 3 else "cho") if q >= 60 else ("luot" if m >= 3 else "tranh")
+
+
+def sectors(radar, S):
+    """Phần khối lượng của từng ngành, 7 ngày so với 30 ngày trước đó. Bỏ BTC và ETH vì át hết các token khác."""
+    T = [t for t in radar["tokens"] if t["id"] in S and t["id"] not in ("bitcoin", "ethereum")]
+    all7, all30 = (sum(sum(S[t["id"]]["v"][a:b]) for t in T) or 1 for a, b in ((-7, None), (-37, -7)))
+    ch = lambda t, n: (S[t["id"]]["c"][-1] / S[t["id"]]["c"][-1 - n] - 1) * 100 if len(S[t["id"]]["c"]) > n and S[t["id"]]["c"][-1 - n] else None
+    med = lambda L, n: median([x for x in (ch(t, n) for t in L) if x is not None] or [0])
+    m7, out = med(T, 7), []
+    for s in radar["sectors"]:
+        L = [t for t in T if s["id"] in t["sec"]]
+        if len(L) < 3:
+            continue
+        a, b = sum(sum(S[t["id"]]["v"][-7:]) for t in L) / all7, sum(sum(S[t["id"]]["v"][-37:-7]) for t in L) / all30
+        g, r7, r30 = (a / b - 1) * 100 if b else 0, med(L, 7), med(L, 30)
+        st = "nong" if g >= 15 and r30 >= 40 else "vao" if g >= 15 and r7 > max(0, m7) else "ket" if g >= 15 else "rut" if g <= -15 else "thuong"
+        lead = sorted(L, key=lambda t: -(sum(S[t["id"]]["v"][-7:]) / 7 / (mean(S[t["id"]]["v"][-37:-7]) or 1e18)))
+        lead = [t["id"] for t in lead if (ch(t, 7) or 0) > 0 and sum(S[t["id"]]["v"][-7:]) > 7e6][:4]
+        out.append({"id": s["id"], "n": s["name"], "a": round(a * 100, 1), "g": round(g), "r7": round(r7, 1), "r30": round(r30, 1), "st": st, "lead": lead})
+    return sorted(out, key=lambda x: -x["g"]), round(m7, 1)
+
+
+def ledger(st, today, lists, px):
+    """Ghi token mới vào danh sách, rồi chấm sau 7 và 30 ngày so với trung bình mọi token.
+    px: {token: {ngày: giá đóng}}. Token đang nằm trong danh sách thì 30 ngày mới ghi lại một lần."""
+    last = {}
+    for d, k, i in st["log"]:
+        last[k, i] = max(d, last.get((k, i), 0))
+    for k, L in lists.items():
+        st["log"] += [[today, k, i] for i in L if today - last.get((k, i), 0) >= 30]
+    st["log"] = [x for x in st["log"] if today - x[0] <= 150]
+    out = {}
+    for k in LISTS:
+        out[k] = {"n": sum(x[1] == k for x in st["log"])}
+        for h in (7, 30):
+            z = []
+            for d, q, i in st["log"]:
+                p = px.get(i, {})
+                if q == k and d in p and d + h in p:
+                    m = mean(x[d + h] / x[d] - 1 for x in px.values() if d in x and d + h in x)
+                    z.append((p[d + h] / p[d] - 1 - m) * 100)
+            out[k][str(h)] = [len(z), round(mean(z), 2), round(sum(x > 0 for x in z) / len(z) * 100)] if z else [0, None, None]
+    return out
+
+
+FEEDS = (("Cointelegraph", "https://cointelegraph.com/rss"), ("Decrypt", "https://decrypt.co/feed"), ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"))
+COMMON = {"near", "ton", "one", "gas", "flow", "sun", "ark", "sky", "just", "optimism", "harmony", "stellar", "story", "render", "maker", "space", "cap",
+          "movement", "sign", "the graph", "initia", "dash", "polygon", "ondo", "waves", "portal", "magic", "humanity", "plasma", "jito", "pump", "world"}
+
+
+def news(tokens, fetch, cache):
+    """Tin từ vài báo lớn có nhắc tên dự án ngay trên tiêu đề. Giữ 14 ngày."""
+    f = cache / "news.json"
+    old, now = json.loads(f.read_text("utf-8")) if f.exists() else [], time.time()
+    seen, bad = {x[2] for x in old}, 0
+    for name, url in FEEDS:
+        try:
+            for it in ET.fromstring(fetch(url)).iter("item"):
+                g = lambda k: (it.findtext(k) or "").strip()
+                link = g("link").split("?")[0]
+                if not link.startswith("https://") or link in seen:
+                    continue
+                try:
+                    from email.utils import parsedate_to_datetime
+                    ts = int(parsedate_to_datetime(g("pubDate")).timestamp())
+                except (TypeError, ValueError):
+                    continue
+                old.append([ts, html.unescape(g("title"))[:180], link, name])
+                seen.add(link)
+        except Exception:
+            bad += 1
+    old = sorted((x for x in old if now - x[0] < 14 * DAY), reverse=True)[:400]
+    f.write_text(json.dumps(old, ensure_ascii=False), "utf-8")
+    out = {}
+    for t in tokens:
+        # Tên là từ tiếng Anh thông dụng thì chỉ nhận mã viết hoa đứng riêng, để khỏi gán nhầm
+        ks = [re.escape(t["s"])] if len(t["s"]) >= 3 else []
+        rx = re.compile(r"(?<![\w$])\$?(?:" + "|".join(ks) + r")(?!\w)") if ks and (len(t["s"]) >= 4 or t["mc"] > 2e9) and t["s"].lower() not in COMMON else None
+        nm = re.compile(r"\b" + re.escape(t["name"]) + r"\b") if t["name"].lower() not in COMMON and len(t["name"]) >= 4 else None
+        L = [x for x in old if rx and rx.search(x[1]) or nm and nm.search(x[1])][:6]
+        if L:
+            out[t["id"]] = L
+    if bad == len(FEEDS) and not old:
+        raise RuntimeError("không nguồn tin nào trả lời")
+    return out
+
+
+def projects(tokens, get, cache, n=8):
+    """Trang chủ, X, diễn đàn bỏ phiếu và đỉnh giá lịch sử. Mỗi lần chạy lấy vài token, giữ 30 ngày."""
+    f = cache / "projects.json"
+    st, now = json.loads(f.read_text("utf-8")) if f.exists() else {}, time.time()
+    todo = sorted((t for t in tokens if now - st.get(t["id"], {}).get("t", 0) > 30 * DAY), key=lambda t: st.get(t["id"], {}).get("t", 0))[:n]
+    for t in todo:
+        try:
+            d = get(f"https://api.coingecko.com/api/v3/coins/{t['id']}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false", 1)
+        except Exception:
+            break                                          # hết lượt miễn phí thì để lần sau
+        L, g = d.get("links") or {}, lambda x: next((u for u in x or [] if str(u).startswith("https://")), "")
+        s = re.search(r"snapshot\.(?:org|box)/#/(?:s:)?([\w.\-]+)", L.get("snapshot_url") or "")
+        m = d.get("market_data") or {}
+        st[t["id"]] = {"t": round(now), "w": g(L.get("homepage")), "x": re.sub(r"\W", "", L.get("twitter_screen_name") or ""),
+                       "g": g((L.get("repos_url") or {}).get("github")), "sn": s.group(1) if s else "",
+                       "ath": (m.get("ath") or {}).get("usd"), "ad": ((m.get("ath_date") or {}).get("usd") or "")[:10]}
+        time.sleep(2.5)
+    f.write_text(json.dumps(st, ensure_ascii=False), "utf-8")
+    return st
+
+
+def votes(proj, post):
+    """Các cuộc bỏ phiếu của dự án trên Snapshot trong 21 ngày qua."""
+    sp = {p["sn"]: i for i, p in proj.items() if p.get("sn")}
+    if not sp:
+        return {}
+    q = ("query($s:[String],$t:Int){proposals(first:300,orderBy:\"created\",orderDirection:desc,where:{space_in:$s,created_gte:$t})"
+         "{id title state end space{id}}}")
+    r = post("https://hub.snapshot.org/graphql", {"query": q, "variables": {"s": list(sp), "t": int(time.time()) - 21 * DAY}})
+    out = {}
+    for p in r["data"]["proposals"]:
+        i = sp.get(p["space"]["id"])
+        if i and len(out.setdefault(i, [])) < 4:
+            out[i].append([p["end"], p["title"][:160], f"https://snapshot.box/#/s:{p['space']['id']}/proposal/{p['id']}", p["state"]])
+    return out
+
+
+def _open(req):
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read()
+
+
+def fetch(url):
+    return _open(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; rss-reader)"}))
+
+
+def post(url, body):
+    return json.loads(_open(urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})))
+
+
+def state(cache):
+    f = cache / "view_state.json"
+    if f.exists():
+        return json.loads(f.read_text("utf-8"))
+    try:
+        return json.loads(fetch(SITE))
+    except Exception:
+        return {"log": [], "from": int(time.time() // DAY)}
+
+
+def build(radar, S, oc, sup):
+    """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json."""
+    W, today, fund = wallets(oc.get("flow") or {}), int(time.time() // DAY), oc.get("fund") or {}
+    b = S["bitcoin"]["c"]
+    tot = lambda a, z: sum(sum(s["v"][a:z]) for s in S.values()) or 1
+    v30, v90, tk = tot(-30, None), tot(-120, -30), {}
+    for t in radar["tokens"]:
+        s = S.get(t["id"])
+        if not s or not t.get("mc"):
+            continue
+        u = (sup.get("t") or {}).get(t["id"]) or {}
+        N = sorted((d - today, a * t["p"] / t["mc"] * 100) for d, a, _ in u.get("n", []) if d >= today)
+        nx = next((x for x in N if x[1] >= .5), None)
+        ps = price_state(s["c"], s["v"])
+        old = sum(s["v"][-120:-30])
+        sh = (sum(s["v"][-30:]) / v30) / (old / v90) if len(s["v"]) >= 120 and old else None
+        ph, ev = accum(t, ps, oc, W, nx)
+        q, checks = quality(t, fund, u, nx, mean(s["v"][-30:]))
+        m, ml = attention(ps, s["c"], b, sh)
+        if t["id"] == "bitcoin":                          # Bitcoin là mốc so sánh, xem bằng chu kỳ
+            q, m, ml = None, None, []
+        tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, "qd": quadrant(q, m), "ps": ps,
+                       "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x]}
+    sec, m7 = sectors(radar, S)
+    liq = {t["id"] for t in radar["tokens"] if (t.get("vol") or 0) >= 3e6}
+    key = {t["id"]: t["mc"] for t in radar["tokens"]}
+    pick = lambda f, k: [i for i in sorted((i for i in tk if i in liq and f(tk[i])), key=k)]
+    net = lambda x: sum(e[0] for e in x["ev"])
+    lists = {"gom": pick(lambda x: x["ph"] == "gom", lambda i: (-net(tk[i]), -key[i])),
+             "xa": pick(lambda x: x["ph"] == "xa", lambda i: (net(tk[i]), -key[i])),
+             "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
+             "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
+    return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}
+
+
+def update(radar, S, get, cache, out_dir, warn, say):
+    read = lambda n: json.loads((out_dir / n).read_text("utf-8")) if (out_dir / n).exists() else {}
+    oc, sup = read("onchain.json"), read("unlock.json")
+    V = build(radar, S, oc, sup)
+    # Danh sách đưa ra hôm nay thì chấm từ giá đóng cửa hôm nay, là giá có thể mua được sau khi đã thấy danh sách
+    today = int(time.time() // DAY)
+    px = {i: {s["t0"] // (DAY * 1000) + k: c for k, c in enumerate(s["c"]) if c} for i, s in S.items()}
+    st = state(cache)
+    V["led"], V["from"] = ledger(st, today, V["ls"], px), st["from"]
+    txt = json.dumps(st, separators=(",", ":"))
+    (cache / "view_state.json").write_text(txt, "utf-8")
+    (out_dir / "view_state.json").write_text(txt, "utf-8")
+
+    def part(name, fn):
+        f = cache / f"view_{name}.json"
+        try:
+            r = fn()
+            f.write_text(json.dumps(r, ensure_ascii=False), "utf-8")
+            return r
+        except Exception as e:
+            warn.append(f"Tin dự án ({name}): không tải được ({type(e).__name__})")
+            return json.loads(f.read_text("utf-8")) if f.exists() else {}
+    V["proj"] = part("proj", lambda: projects(radar["tokens"], get, cache))
+    V["news"] = part("news", lambda: news(radar["tokens"], fetch, cache))
+    V["vote"] = part("vote", lambda: votes(V["proj"], post))
+    V["at"] = int(time.time() * 1000)
+    tmp = out_dir / "view.json.tmp"
+    tmp.write_text(json.dumps(V, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
+    tmp.replace(out_dir / "view.json")
+    say("  Kết luận: " + ", ".join(f"{k} {len(v)}" for k, v in V["ls"].items()) + f"; tin {len(V['news'])}, bỏ phiếu {len(V['vote'])}, hồ sơ {len(V['proj'])}")
