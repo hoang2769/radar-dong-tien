@@ -21,9 +21,10 @@ START, WARM, KEEP = 10_000, 330, 760                                    # vốn 
 NAMES = {
     "break": "Phá đỉnh 20 ngày", "pull": "Hồi theo xu hướng", "range": "Đảo chiều khi đi ngang",
     "fund": "Ngược đám đông funding", "rs": "Mua mạnh bán yếu", "unlock": "Short trước mở khóa",
-    "whale": "Theo cá voi Hyperliquid", "chain": "Theo nạp rút sàn", "meta": "Tổng hợp theo meta", "rand": "Đối chứng ngẫu nhiên"}
-RISK = {"rs": .005, "meta": .007}                                       # phần vốn chịu mất mỗi lệnh, mặc định 1%
-SLOTS = {"rs": 8, "meta": 10}
+    "whale": "Theo cá voi Hyperliquid", "chain": "Theo nạp rút sàn", "meta": "Tổng hợp theo meta", "rand": "Đối chứng ngẫu nhiên",
+    "trend": "Trend dài chỉ mua", "swing": "Swing chốt nửa", "gate": "Coin mạnh khi Bitcoin khỏe", "rev": "Đảo chiều 1 tuần", "carry": "Ăn phí funding"}
+RISK = {"rs": .005, "meta": .007, "gate": .005, "rev": .005, "carry": .005}                                       # phần vốn chịu mất mỗi lệnh, mặc định 1%
+SLOTS = {"rs": 8, "meta": 10, "rev": 8, "carry": 8}
 
 
 def ema(x, n):
@@ -126,6 +127,25 @@ def sig_unlock(I, i, ctx):
         return -1, c + 4 * a, None, (u[0] + 1) * 6, f"Dự kiến mở khóa {u[1]:.1f}% trong {u[0]} ngày".replace(".", ",")
 
 
+def sig_trend(I, i, ctx):
+    """Theo nghiên cứu Catching Crypto Trends: chỉ mua, vào khi giá đóng ngày cao nhất 20 ngày, thoát ở giữa kênh giá."""
+    if (I["t"][i] + H4) % DAY:
+        return
+    D = I["c"][i - 119:i + 1][5::6]                                      # giá đóng 20 ngày
+    if D[-1] == max(D):
+        return 1, (max(D) + min(D)) / 2, None, None, "Giá đóng ngày cao nhất 20 ngày"
+
+
+def sig_swing(I, i, ctx):
+    """Kiểu Qullamaggie: coin đang mạnh, đi ngang siết lại rồi phá lên; cắt lỗ sát, chốt nửa sau 4 ngày."""
+    if ctx["coin"] not in ctx.get("strong", ()):
+        return
+    c, a = I["c"][i], I["atr"][i]
+    hi, lo = max(I["h"][i - 60:i]), min(I["l"][i - 60:i])
+    if c > hi and hi - lo < max(I["h"][i - 180:i - 60]) - min(I["l"][i - 180:i - 60]):
+        return 1, max(min(I["l"][i - 5:i + 1]), c - 2.45 * a), None, None, "Coin mạnh phá vùng đi ngang"
+
+
 def sig_rand(I, i, ctx):
     x = (hash_(ctx["coin"], I["t"][i]) % 10_000) / 10_000
     if x < .012:
@@ -142,8 +162,8 @@ def hash_(s, t):
 
 
 SIG = {"break": sig_break, "pull": sig_pull, "range": sig_range, "fund": sig_fund, "unlock": sig_unlock,
-       "whale": sig_whale, "chain": sig_chain, "rand": sig_rand}
-ORDER = ["break", "pull", "range", "fund", "rs", "unlock", "whale", "chain", "rand", "meta"]
+       "whale": sig_whale, "chain": sig_chain, "rand": sig_rand, "trend": sig_trend, "swing": sig_swing}
+ORDER = ["break", "pull", "range", "fund", "rs", "unlock", "whale", "chain", "rand", "meta", "trend", "swing", "gate", "rev", "carry"]   # chỉ thêm vào cuối: đường vốn lưu theo thứ tự này
 
 
 def regime(I, i):
@@ -160,12 +180,19 @@ def fresh():
 def close(st, k, p, t, px, why):
     s = st["s"][k]
     x = px * (1 - p["s"] * SLIP.get(p["c"], .001))
-    pnl = p["q"] * (x - p["e"]) * p["s"] - p["fee"] - p["q"] * x * FEE - p["f"]
+    pnl = p["q"] * (x - p["e"]) * p["s"] - p["fee"] - p["q"] * x * FEE - p["f"] + p.get("got", 0)
     s["eq"] += pnl
     s["pos"].remove(p)
     s["cool"][p["c"]] = t
     st["trades"].append({"k": k, "c": p["c"], "s": p["s"], "t": p["t"], "t1": t, "e": p["e"], "x": round(x, 10), "sl": p["sl0"], "R": round(pnl / p["r"], 3),
-                         "p": round(pnl, 2), "f": round(p["f"], 2), "why": p["why"], "g": p["g"], "end": why, "live": p["live"], **({"src": p["src"]} if "src" in p else {})})
+                         "p": round(pnl, 2), "f": round(p["f"], 2), "why": p["why"], "g": p["g"], "end": "Về giá vào" if "got" in p and why == "Cắt lỗ" else why, "live": p["live"], **({"src": p["src"]} if "src" in p else {})})
+
+
+def half(p, px):
+    """Chốt một nửa và dời cắt lỗ về giá vào."""
+    x, q = px * (1 - p["s"] * SLIP.get(p["c"], .001)), p["q"] / 2
+    p["got"] = q * (x - p["e"]) * p["s"] - q * x * FEE - p["fee"] / 2 - p["f"] / 2
+    p["q"], p["fee"], p["f"], p["sl"] = q, p["fee"] / 2, p["f"] / 2, p["e"]
 
 
 def enter(st, k, coin, t, px, sg, reg, live, src=None):
@@ -191,13 +218,14 @@ def enter(st, k, coin, t, px, sg, reg, live, src=None):
 def step(st, I, ix, T, ctx, live, now_px=None):
     """Xử lý nến mở lúc T vừa đóng. ix[coin] là vị trí nến đó trong chỉ báo I[coin]."""
     end = T + H4
+    weak = "BTC" in ix and I["BTC"]["c"][ix["BTC"]] < statistics.fmean(I["BTC"]["c"][max(0, ix["BTC"] - 179):ix["BTC"] + 1])
     # 1. Lệnh đang mở
     for k in ORDER:
         for p in list(st["s"][k]["pos"]):
             c = p["c"]
             if c not in ix:
                 continue
-            D, i, d = I[c], ix[c], p["s"]
+            D, i, d, w = I[c], ix[c], p["s"], p.get("src") or k
             o, h, l, cl = D["c"][i - 1], D["h"][i], D["l"][i], D["c"][i]
             p["f"] += p["q"] * cl * d * (D["f"][i] or 0)
             if (l <= p["sl"]) if d > 0 else (h >= p["sl"]):              # chạm cả hai trong một nến thì tính là lỗ
@@ -206,7 +234,18 @@ def step(st, I, ix, T, ctx, live, now_px=None):
                 close(st, k, p, end, p["tp"], "Chốt lời")
             elif p["until"] and end >= p["until"]:
                 close(st, k, p, end, cl, "Hết hạn")
-            elif (p.get("src") or k) == "break" and ((cl < min(D["l"][i - 60:i])) if d > 0 else (cl > max(D["h"][i - 60:i]))):
+            elif w == "gate" and weak:
+                close(st, k, p, end, cl, "Bitcoin yếu đi")
+            elif w == "trend" and end % DAY == 0 and cl < (max(D["c"][i - 119:i + 1][5::6]) + min(D["c"][i - 119:i + 1][5::6])) / 2:
+                close(st, k, p, end, cl, "Hết xu hướng")
+            elif w == "swing" and "got" in p and cl < statistics.fmean(D["c"][i - 59:i + 1]):
+                close(st, k, p, end, cl, "Hết xu hướng")
+            elif w == "swing" and "got" not in p and end - p["t"] >= 4 * DAY:
+                if cl > p["e"]:
+                    half(p, cl)
+                else:
+                    close(st, k, p, end, cl, "4 ngày không chạy")
+            elif w == "break" and ((cl < min(D["l"][i - 60:i])) if d > 0 else (cl > max(D["h"][i - 60:i]))):
                 close(st, k, p, end, cl, "Hết xu hướng")
     if "BTC" not in ix:
         return
@@ -226,26 +265,38 @@ def step(st, I, ix, T, ctx, live, now_px=None):
         enter(st, k, c, end, fill(c, sg[0]), sg, reg, live)
         if k in st["on"] and any(p["c"] == c and p["t"] == end for p in st["s"][k]["pos"]):
             enter(st, "meta", c, end, fill(c, sg[0]), sg, reg, live, src=k)
-    for c in ix:
-        if ix[c] < WARM:
-            continue
+    ok = [c for c in ix if ix[c] >= WARM]
+    past = lambda c, n: I[c]["c"][ix[c]] / I[c]["c"][ix[c] - n]
+    ctx = {**ctx, "strong": sorted(ok, key=lambda c: -past(c, 168))[:max(1, len(ok) // 5)]}
+    for c in ok:
         for k, fn in SIG.items():
             sg = fn(I[c], ix[c], {**ctx, "coin": c})
             if sg:
                 go(k, c, sg)
     if end % DAY == 0 and time.gmtime(end / 1000).tm_wday == 0:          # mua mạnh bán yếu, đổi mỗi thứ Hai
-        rk = sorted((c for c in ix if ix[c] >= WARM), key=lambda c: I[c]["c"][ix[c]] / I[c]["c"][ix[c] - 168])
-        if len(rk) >= 16:
-            for d, L in ((-1, rk[:4]), (1, rk[-4:])):
-                for c in L:
-                    q, a = I[c]["c"][ix[c]], I[c]["atr"][ix[c]]
-                    go("rs", c, (d, q - d * 8 * a, None, 42, "Mạnh nhất 28 ngày" if d > 0 else "Yếu nhất 28 ngày"))
+        def week(k, rk, d, why):
+            for c in rk:
+                go(k, c, (d, I[c]["c"][ix[c]] - d * 8 * I[c]["atr"][ix[c]], None, 42, why))
+        if len(ok) >= 16:
+            rk = sorted(ok, key=lambda c: past(c, 168))
+            week("rs", rk[:4], -1, "Yếu nhất 28 ngày")
+            week("rs", rk[-4:], 1, "Mạnh nhất 28 ngày")
+            if not weak:                                                 # chỉ mua coin mạnh khi Bitcoin trên trung bình 30 ngày
+                week("gate", [c for c in rk[-4:] if past(c, 168) > 1], 1, "Coin mạnh, Bitcoin trên trung bình 30 ngày")
+            rk = sorted(ok, key=lambda c: past(c, 42))
+            week("rev", rk[:4], 1, "Giảm mạnh nhất 7 ngày")
+            week("rev", rk[-4:], -1, "Tăng mạnh nhất 7 ngày")
+            fr = {c: [x for x in I[c]["f"][ix[c] - 41:ix[c] + 1] if x is not None] for c in ok}
+            rk = sorted((c for c in ok if len(fr[c]) >= 36), key=lambda c: statistics.fmean(fr[c]))
+            if len(rk) >= 16:
+                week("carry", rk[:4], 1, "Phí funding thấp nhất 7 ngày")
+                week("carry", rk[-4:], -1, "Phí funding cao nhất 7 ngày")
     # 4. Cuối ngày ghi vốn, tính cả lãi lỗ của lệnh đang mở
     if end % DAY == 0:
         cur = {}
         for k in ORDER:
             s = st["s"][k]
-            cur[k] = round(s["eq"] + sum(p["q"] * (I[p["c"]]["c"][ix[p["c"]]] - p["e"]) * p["s"] - p["fee"] - p["f"] for p in s["pos"] if p["c"] in ix), 1)
+            cur[k] = round(s["eq"] + sum(p["q"] * (I[p["c"]]["c"][ix[p["c"]]] - p["e"]) * p["s"] - p["fee"] - p["f"] + p.get("got", 0) for p in s["pos"] if p["c"] in ix), 1)
         st["curve"][str(end // DAY)] = [cur[k] for k in ORDER]
         if live:
             X = [x for x in st["trades"] if x["live"] and x["t1"] > end - DAY]
@@ -253,6 +304,26 @@ def step(st, I, ix, T, ctx, live, now_px=None):
             st["days"] = (st["days"] + [{"d": end // DAY - 1, "g": reg, "btc": round((I["BTC"]["c"][ix["BTC"]] / I["BTC"]["c"][ix["BTC"] - 6] - 1) * 100, 2),
                                         "n": len(X), "o": sum(p["t"] > end - DAY for k in ORDER for p in st["s"][k]["pos"]) + sum(x["t"] > end - DAY for x in X),
                                         "p": [round((a / b - 1) * 100, 2) for a, b in zip(st["curve"][str(end // DAY)], prev)] if prev else None, "on": st["on"]}])[-365:]
+
+
+def upgrade(st, seed):
+    """Thêm cách đánh mới vào sổ đang chạy: lấy phần chạy lại quá khứ từ bản khởi đầu, bắt đầu chạy thật từ bây giờ."""
+    new = [k for k in ORDER if k not in st["s"]]
+    if not new:
+        return
+    n = len(ORDER) - len(new)
+    last = [START] * len(new)
+    for d in sorted(st["curve"], key=int):
+        if d in seed["curve"]:
+            last = seed["curve"][d][n:]
+        st["curve"][d] = st["curve"][d][:n] + last
+    for d in st["days"]:
+        if d["p"]:
+            d["p"] = d["p"][:n] + [0.0] * len(new)
+    for k in new:
+        st["s"][k] = {"eq": seed["s"][k]["eq"], "pos": [], "cool": {}}
+        st.setdefault("from", {})[k] = st["last"] + H4
+    st["trades"] = sorted(st["trades"] + [x for x in seed["trades"] if x["k"] in new], key=lambda x: x["t1"])
 
 
 def stats(X, curve=None):
@@ -293,19 +364,19 @@ def verdict(k, b, h, lv, rnd):
 
 def report(st, now):
     T, keys = st["trades"], sorted(st["curve"], key=int)
-    live0, out = st["live"], {}
-    mid = (T[0]["t"] + live0) / 2 if T else 0
+    out = {}
+    mid = (T[0]["t"] + st["live"]) / 2 if T else 0
     grp = lambda X, f, V: {v: stats([x for x in X if x[f] == v]) for v in V}
     rnd = stats([x for x in T if x["k"] == "rand" and not x["live"]]).get("R", 0)
     for j, k in enumerate(ORDER):
-        X = [x for x in T if x["k"] == k]
+        X, live0 = [x for x in T if x["k"] == k], st.get("from", {}).get(k, st["live"])
         B, L = [x for x in X if not x["live"]], [x for x in X if x["live"]]
         cb = [st["curve"][d][j] for d in keys if int(d) * DAY <= live0]
         cl = [st["curve"][d][j] for d in keys if int(d) * DAY >= live0 - DAY]
         b, h, lv = stats(B, cb), [stats([x for x in B if x["t"] < mid]), stats([x for x in B if x["t"] >= mid])], stats(L, cl)
-        out[k] = {"name": NAMES[k], "b": b, "h": h, "l": lv, "v": verdict(k, b, h, lv, rnd), "g": grp(X, "g", ("up", "side", "down")), "sd": {"1": stats([x for x in X if x["s"] > 0]), "-1": stats([x for x in X if x["s"] < 0])},
-                  "eq": round(st["s"][k]["eq"]), "pos": [{q: p.get(q) for q in ("c", "s", "t", "e", "q", "sl", "tp", "until", "r", "f", "fee", "why", "src", "live")} for p in st["s"][k]["pos"]]}
-    return {"at": now, "last": st["last"], "live0": live0, "k": ORDER, "s": out, "on": st["on"], "reg": st.get("reg"), "days": st["days"][-90:],
+        out[k] = {"name": NAMES[k], "from": live0, "b": b, "h": h, "l": lv, "v": verdict(k, b, h, lv, rnd), "g": grp(X, "g", ("up", "side", "down")), "sd": {"1": stats([x for x in X if x["s"] > 0]), "-1": stats([x for x in X if x["s"] < 0])},
+                  "eq": round(st["s"][k]["eq"]), "pos": [{q: p.get(q) for q in ("c", "s", "t", "e", "q", "sl", "tp", "until", "r", "f", "fee", "got", "why", "src", "live")} for p in st["s"][k]["pos"]]}
+    return {"at": now, "last": st["last"], "live0": st["live"], "k": ORDER, "s": out, "on": st["on"], "reg": st.get("reg"), "days": st["days"][-90:],
             "curve": [[int(d)] + st["curve"][d] for d in keys], "tr": [x for x in T if x["live"]][-400:]}
 
 
@@ -373,6 +444,8 @@ def update(tokens, cache, out_dir, warn, say):
     st = load(cache)
     if not st:
         return
+    if set(ORDER) - set(st["s"]):
+        upgrade(st, json.loads(gzip.decompress(SEED.read_bytes()))["st"])
     now = int(time.time() * 1000)
     done = now // H4 * H4 - H4                                           # nến mới nhất đã đóng
     if st["last"] < done:

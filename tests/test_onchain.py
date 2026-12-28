@@ -163,6 +163,36 @@ class Onchain(unittest.TestCase):
         cost = p["q"] * 100 * 2 * (L.FEE + L.SLIP["BTC"])
         self.assertAlmostEqual(st["trades"][0]["p"], -cost, delta=.02)   # giá đứng yên thì lỗ đúng phí và trượt giá
 
+    def test_lab_half_and_upgrade(self):
+        import lab as L
+        st = L.fresh()
+        L.enter(st, "swing", "BTC", 10 * L.H4, 100.0, (1, 90.0, None, None, "x"), "up", 1)
+        p = st["s"]["swing"]["pos"][0]
+        q, e = p["q"], p["e"]
+        L.half(p, 110.0)
+        L.close(st, "swing", p, 40 * L.H4, 120.0, "thử")
+        s = 1 - L.SLIP["BTC"]
+        want = q / 2 * (110 * s - e) + q / 2 * (120 * s - e) - L.FEE * (q * e + q / 2 * (110 + 120) * s)
+        self.assertAlmostEqual(st["trades"][0]["p"], want, delta=.02)
+        # Sổ cũ có 10 cách: nâng cấp giữ nguyên lệnh cũ, thêm đủ cách mới
+        seed, old = L.fresh(), L.fresh()
+        seed["curve"], old["curve"] = {"1": list(range(len(L.ORDER)))}, {"1": [5] * 10, "2": [6] * 10}
+        old["s"] = {k: old["s"][k] for k in L.ORDER[:10]}
+        old["days"] = [{"d": 1, "p": [1.0] * 10}]
+        L.upgrade(old, seed)
+        self.assertEqual(old["curve"], {"1": [5] * 10 + list(range(10, len(L.ORDER))), "2": [6] * 10 + list(range(10, len(L.ORDER)))})
+        self.assertEqual([len(old["days"][0]["p"]), list(old["s"])], [len(L.ORDER), L.ORDER])
+
+    def test_liq_bins(self):
+        """Long cháy phía dưới, short cháy phía trên; số nằm sai phía bị bỏ nhưng vẫn tính vào tổng."""
+        import onchain as O
+        r = O.liq_bins([["BTC", 2, 90.0], ["BTC", 1, 90.2], ["BTC", -3, 110.5], ["BTC", 5, 120.0], ["BTC", -1, None], ["XX", 1, 5.0]],
+                       {"BTC": (100.0, 5e6, 40)})
+        self.assertEqual(list(r), ["BTC"])
+        b = r["BTC"]
+        self.assertEqual((b["l"], b["s"], b["n"]), (800, 400, 5))
+        self.assertEqual(b["b"], {-10: round(2 * 90 + 90.2), 10: round(3 * 110.5)})
+
     def test_wallets_are_unique(self):
         L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
         self.assertEqual(len(L), len(set(L)))

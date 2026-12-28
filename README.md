@@ -27,7 +27,8 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `wallets.py`: lần ngược ví gốc, phân loại ví
 - `wallet_labels.json`: tên ví công khai, tổng hợp từ brianleect/etherscan-labels và dawsbot/eth-labels (giấy phép MIT)
 - `supply.py`: đo mở khóa token từ lượng lưu hành mỗi ngày, dự kiến kỳ sau; `supply_seed.json.gz` là lịch sử ban đầu
-- `lab.py`: phòng thử futures bằng tiền giả lập, 10 cách đánh chạy song song; `lab_seed.json.gz` là phần chạy lại quá khứ. Không đặt lệnh thật.
+- `lab.py`: phòng thử futures bằng tiền giả lập, 15 cách đánh chạy song song; `lab_seed.json.gz` là phần chạy lại quá khứ. Không đặt lệnh thật.
+- `web/heat.js`: bản đồ thanh lý (giá cháy thật từ Hyperliquid, cộng phần ước tính), đám đông OKX, chênh giá Coinbase, giá vốn người nắm giữ
 - `alerts.py`: cảnh báo Telegram
 - `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
 - `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain`

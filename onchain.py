@@ -4,7 +4,7 @@ Nạp và rút sàn: đọc thẳng nhật ký chuyển token trên Ethereum qua
 ví mà các sàn tự công bố (exchange_wallets.json, gom từ bằng chứng dự trữ và DefiLlama; riêng
 Coinbase không công bố nên dùng các ví được gắn nhãn công khai).
 """
-import json, re, time, urllib.error, urllib.request
+import json, math, re, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import wallets as W
@@ -321,7 +321,7 @@ def is_contract(addrs):
 
 def cycle(get):
     """Chỉ số onchain của Bitcoin và Ethereum từ Coin Metrics (bản cộng đồng)."""
-    m = "CapMVRVCur,PriceUSD,FlowInExUSD,FlowOutExUSD,SplyExNtv,AdrActCnt,HashRate,SplyCur"
+    m = "CapMVRVCur,PriceUSD,FlowInExUSD,FlowOutExUSD,SplyExNtv,AdrActCnt,HashRate,SplyCur,IssTotUSD"
     url = ("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc,eth&metrics=" + m +
            "&frequency=1d&page_size=10000&start_time=" + time.strftime("%Y-%m-%d", time.gmtime(time.time() - 1500 * 86400)))
     out, num = {}, lambda x: float(x) if x is not None else None
@@ -335,7 +335,38 @@ def cycle(get):
                   "ex": [sg(num(r.get("SplyExNtv")), 7) for r in R[-400:]],
                   "adr": [sg(num(r.get("AdrActCnt"))) for r in R[-400:]],
                   "hash": [sg(num(r.get("HashRate"))) for r in R[-400:]] if a == "btc" else None,
+                  "iss": [sg(num(r.get("IssTotUSD"))) for r in R] if a == "btc" else None,
                   "sup": num(R[-1].get("SplyCur"))}
+    return out
+
+
+def holders(get):
+    """Giá vốn người mua gần đây và người giữ lâu, SOPR. Bản miễn phí trễ 7 ngày và chỉ cho 15 lượt mỗi ngày."""
+    a = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 730 * 86400))
+    out, D = {}, {}
+    for k, path, f in (("sth", "sth-realized-price", "sthRealizedPrice"), ("lth", "lth-realized-price", "lthRealizedPrice"), ("sopr", "sth-sopr", "sthSopr")):
+        D[k] = {r["d"]: float(r[f]) for r in get(f"https://bitcoin-data.com/v1/{path}?startday={a}&endday={time.strftime('%Y-%m-%d', time.gmtime())}", 1) if r.get(f) is not None}
+        if len(D[k]) < 300:
+            raise RuntimeError("nguồn trả thiếu")
+    days = sorted(set.intersection(*map(set, D.values())))
+    out = {"d": days, **{k: [float(f"{D[k][d]:.6g}") for d in days] for k in D}}
+    return out
+
+
+def crowd(get):
+    """Tỷ lệ tài khoản long so với short trên OKX: mọi người và nhóm trader hàng đầu."""
+    out = []
+    for c in "BTC ETH SOL XRP DOGE BNB ADA LINK AVAX SUI LTC HYPE".split():
+        try:
+            u = "https://www.okx.com/api/v5/rubik/stat/contracts/"
+            a = get(f"{u}long-short-account-ratio?ccy={c}&period=1H", 2)["data"][:72]
+            b = get(f"{u}long-short-position-ratio-contract-top-trader?instId={c}-USDT-SWAP&period=1H&limit=72", 2)["data"]
+            out.append([c, [round(float(x[1]), 3) for x in a][::-1], [round(float(x[1]), 3) for x in b][::-1]])
+        except Exception:
+            continue
+        time.sleep(.5)
+    if len(out) < 5:
+        raise RuntimeError("nguồn trả thiếu")
     return out
 
 
@@ -470,6 +501,56 @@ def hl_whales(get, say, top=120):
     return {"n": len(W), "w": W, "c": sorted(([c, *k] for c, k in coins.items()), key=lambda k: -(k[1] + k[2]))[:60]}
 
 
+def liq_bins(pos, mark):
+    """Gộp vị thế thành từng bậc 1% quanh giá hiện tại. pos: [coin, khối lượng có dấu, giá cháy hoặc None]."""
+    out = {}
+    for c, z, q in pos:
+        p = mark.get(c)
+        if not p or not z:
+            continue
+        k = out.setdefault(c, {"p": p[0], "oi": round(p[1]), "x": p[2], "l": 0, "s": 0, "n": 0, "b": {}})
+        k["l" if z > 0 else "s"] += abs(z) * p[0]
+        k["n"] += 1
+        # Giá cháy nằm sai phía so với giá hiện tại là số đã cũ, bỏ
+        if q and q > 0 and (q < p[0]) == (z > 0):
+            i = math.floor((q / p[0] - 1) * 100)
+            if -50 <= i < 50:
+                k["b"][i] = k["b"].get(i, 0) + abs(z) * q
+    for k in out.values():
+        k["l"], k["s"], k["b"] = round(k["l"]), round(k["s"]), {i: round(v) for i, v in sorted(k["b"].items())}
+    return out
+
+
+def liq_map(get, say, top=900):
+    """Bản đồ thanh lý thật: giá cháy của các tài khoản nhiều vốn nhất trên Hyperliquid."""
+    rows = get("https://stats-data.hyperliquid.xyz/Mainnet/leaderboard")["leaderboardRows"]
+    vlm = lambda r: float(dict(map(tuple, r["windowPerformances"]))["month"]["vlm"])
+    A = [(float(r["accountValue"]), vlm(r), r) for r in rows if vlm(r) > 0]
+    # Ví nhiều vốn thường dùng đòn bẩy thấp, nên lấy thêm ví giao dịch nhiều so với vốn
+    L = [r for *_, r in sorted(A, key=lambda x: -x[0])[:top // 3]]
+    seen = {r["ethAddress"] for r in L}
+    L += [r for *_, r in sorted((x for x in A if x[0] >= 20_000 and x[2]["ethAddress"] not in seen), key=lambda x: -min(x[1], 40 * x[0]))[:top - len(L)]]
+    m, ctx = post(HL, {"type": "metaAndAssetCtxs"})
+    mark = {u["name"]: (float(x["markPx"]), float(x["openInterest"]) * float(x["markPx"]), u["maxLeverage"])
+            for u, x in zip(m["universe"], ctx) if x.get("markPx") and not u.get("isDelisted")}
+
+    def one(r):
+        t = time.time()
+        try:
+            s = post(HL, {"type": "clearinghouseState", "user": r["ethAddress"]})
+        except Exception:
+            return None
+        time.sleep(max(0, .45 - time.time() + t))                        # 4 luồng, khoảng 530 lần gọi mỗi phút
+        return [[x["position"]["coin"], float(x["position"]["szi"]), float(x["position"]["liquidationPx"] or 0) or None] for x in s["assetPositions"]]
+    with ThreadPoolExecutor(4) as ex:
+        W = [w for w in ex.map(one, L) if w is not None]
+    if len(W) < len(L) * .7:
+        raise RuntimeError("nguồn trả thiếu")
+    B = liq_bins([p for w in W for p in w], mark)
+    say(f"  Bản đồ thanh lý: {len(W)} tài khoản")
+    return {"n": len(W), "c": dict(sorted(((c, k) for c, k in B.items() if k["l"] + k["s"] > 1e6), key=lambda x: -x[1]["oi"])[:50])}
+
+
 BIG = {"WETH", "ETH", "SOL", "WSOL", "WBTC", "CBBTC", "BNB", "WBNB", "USDC", "USDT", "USDE", "DAI", "USDG", "USD1", "HYPE", "WHYPE", "WSTETH", "STETH"}
 
 
@@ -512,6 +593,8 @@ def build(tokens, get, cache, out_dir, warn, say):
 
     parts = [("flow", "Nạp rút sàn", 0, lambda: exchange_flows(tokens, platforms(), cache, warn, say)),
              ("cycle", "Chu kỳ Bitcoin", 3, lambda: cycle(get)),
+             ("hold", "Giá vốn người nắm giữ", 23, lambda: holders(get)),
+             ("crowd", "Đám đông trên OKX", .4, lambda: crowd(get)),
              ("chains", "Dòng tiền chain", 3, lambda: chain_flows(get, warn)),
              ("fund", "Doanh thu dự án", 6, lambda: fundamentals(get, tokens)),
              ("hl", "Cá voi Hyperliquid", 0, lambda: hl_whales(get, say)),
@@ -536,12 +619,13 @@ def build(tokens, get, cache, out_dir, warn, say):
             say(f"  {name}: {time.time() - t0:.0f}s")
             return key, new
         except Exception as e:
-            fresh = old and time.time() - old["t"] < 86400
+            fresh = old and time.time() - old["t"] < max(24, 4 * hours) * HOUR
             warn.append(f"{name}: không tải được ({e})" + (", dùng bản cũ" if fresh else ""))
             return key, old if fresh else None
     # Nguồn khác nhau nên chạy song song được
     with ThreadPoolExecutor(5) as ex:
         got = dict(ex.map(one, parts))
+    got |= dict([one(("liq", "Bản đồ thanh lý", .9, lambda: liq_map(get, say)))])   # chạy sau, để không giành lượt gọi với phần cá voi
     data = {"built": int(time.time() * 1000), "at": {k: int(v["t"] * 1000) for k, v in got.items() if v},
             **{k: v["d"] for k, v in got.items() if v}}
     out_dir.mkdir(parents=True, exist_ok=True)

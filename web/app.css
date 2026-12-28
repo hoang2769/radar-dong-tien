@@ -115,3 +115,5 @@ body.full .side{position:fixed;z-index:12;inset:0 auto 0 0;width:276px;visibilit
 .bt{position:fixed;inset:auto 0 0;z-index:3;height:56px;background:#141414;border-top:1px solid #2b2b2b;padding:0 8px}.bbar .bt{border-right:0}.bt .seg button{min-height:40px;padding:0 13px}
 #bd{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;margin:0}.bk{display:flex;flex-direction:column;overflow-y:auto}.bc1{display:contents}.bc2{order:-1;height:270px;flex:none;padding:8px 6px;border-bottom:1px solid #2b2b2b}.bst{order:-1;flex:none}.cv2{flex:none}}
 button.lk{background:none;border:0;padding:0;min-height:32px;color:#b3a8ff;text-align:left;white-space:nowrap}button.lk:hover{text-decoration:underline}button.lk[aria-pressed=true]{color:var(--upt)}
+.g3e{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:1000px){.g3e{grid-template-columns:minmax(0,1fr)}}.hm{position:relative;height:440px}.hm canvas{width:100%;height:100%;display:block}
+.ls{margin:12px 0 0;padding-left:20px;display:grid;gap:8px}
