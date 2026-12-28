@@ -40,7 +40,8 @@ SERIES_DAYS = 180
 PAGES = 5              # số trang bảng vốn hóa, mỗi trang 250 coin
 MIN_MC, MIN_VOL = 1e7, 5e5   # coin nhỏ hoặc ít người mua bán hơn mức này thì bỏ, vì khó mua bán thật
 CORE = 200             # logo của nhóm này nằm sẵn trong trang, còn lại tải khi cần
-OKX = "https://www.okx.com/api/v5/market"
+OKX, GATE = "https://www.okx.com/api/v5/market", "https://api.gateio.ws/api/v4/spot"
+BITGET, KUCOIN = "https://api.bitget.com/api/v2/spot/market", "https://api.kucoin.com/api/v1"
 
 
 def say(*a):
@@ -125,10 +126,14 @@ def sector_members(warn):
     CACHE.mkdir(exist_ok=True)
     f = CACHE / "sectors.json"
     old = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    fresh = 0
     for cid in [c for c, _ in SECTORS] + EXCLUDE:
         if cid in old and old[cid].get("p") and time.time() - old[cid]["t"] < 7 * 86400:
             continue
+        if old.get(cid, {}).get("p") and fresh >= 3:
+            continue                   # đã có bản cũ thì mỗi lượt chỉ làm mới 3 nhóm, khỏi chờ giới hạn tốc độ
         try:
+            fresh += 1
             rows = markets(category=cid)
             for p in (2, 3):           # nhóm đông thì đọc tiếp tới khi hết coin đủ lớn
                 if len(rows) < 250 * (p - 1) or (rows[-1].get("market_cap") or 0) < MIN_MC:
@@ -338,31 +343,65 @@ def klines(sym, interval, limit):
             for k in raw if k[6] < now]        # bỏ nến chưa đóng
 
 
-def okx_prices():
-    """Giá các cặp USDT trên OKX, viết theo kiểu tên cặp của Binance để ghép chung một cách."""
-    return {x["instId"].replace("-", ""): float(x["last"]) for x in get(f"{OKX}/tickers?instType=SPOT")["data"]
-            if x["instId"].endswith("-USDT") and x["last"]}
+def ticks(rows, name, last, cut):
+    """Giá các cặp USDT, viết theo kiểu tên cặp của Binance để ghép chung một cách."""
+    return {x[name].replace(cut, ""): float(x[last]) for x in rows
+            if x[name].endswith(cut + "USDT") and float(x[last] or 0) > 0}
 
 
-def okx_days(sym, n=500):
-    """Nến ngày trên OKX, cũ trước mới sau. OKX không tách mua và bán chủ động nên cột đó để đúng một nửa."""
+def candle(t, o, h, l, c, usd):
+    """Các sàn này không tách mua và bán chủ động nên cột mua để đúng một nửa khối lượng."""
+    return (int(t), float(o), float(h), float(l), float(c), float(usd), float(usd) / 2)
+
+
+def okx_days(sym):
     out, after = [], ""
-    while len(out) < n:
+    while len(out) < 500:
         r = get(f"{OKX}/candles?instId={sym}-USDT&bar=1Dutc&limit=300{after}")["data"]
         out += r
         if len(r) < 300:
             break
         after = f"&after={r[-1][0]}"
-    return [(int(k[0]), *(float(x) for x in k[1:5]), float(k[7]), float(k[7]) / 2) for k in reversed(out) if k[8] == "1"][-n:]
+    return [candle(*k[:5], k[7]) for k in reversed(out)]
 
 
-def match(coins, prices):
+def gate_days(sym):
+    return [candle(int(k[0]) * 1000, k[5], k[3], k[4], k[2], k[1])
+            for k in get(f"{GATE}/candlesticks?currency_pair={sym}_USDT&interval=1d&limit=501")]
+
+
+def bitget_days(sym):
+    return [candle(*k[:5], k[7]) for k in get(f"{BITGET}/candles?symbol={sym}USDT&granularity=1Dutc&limit=501")["data"]]
+
+
+def kucoin_days(sym):
+    t = int(time.time()) - 501 * 86400
+    return [candle(int(k[0]) * 1000, k[1], k[3], k[4], k[2], k[6])
+            for k in reversed(get(f"{KUCOIN}/market/candles?type=1day&symbol={sym}-USDT&startAt={t}")["data"])]
+
+
+# Sàn phụ theo thứ tự ưu tiên: (tên, vốn hóa tối thiểu, lấy giá mọi cặp, lấy nến ngày).
+# Coin nhỏ ở các sàn sau OKX hay có khối lượng ảo nên đòi vốn hóa cao hơn.
+MORE = [("OKX", MIN_MC, lambda: ticks(get(f"{OKX}/tickers?instType=SPOT")["data"], "instId", "last", "-"), okx_days),
+        ("Gate", 3e7, lambda: ticks(get(f"{GATE}/tickers"), "currency_pair", "last", "_"), gate_days),
+        ("Bitget", 3e7, lambda: ticks(get(f"{BITGET}/tickers")["data"], "symbol", "lastPr", ""), bitget_days),
+        ("KuCoin", 3e7, lambda: ticks(get(f"{KUCOIN}/market/allTickers")["data"]["ticker"], "symbol", "last", "-"), kucoin_days)]
+
+
+def other_days(name, sym):
+    """500 nến ngày đã đóng gần nhất từ một sàn phụ, cũ trước mới sau."""
+    d = next(m[3] for m in MORE if m[0] == name)(sym)
+    return [k for k in d if k[0] + M.DAY <= time.time() * 1000 and k[4] > 0][-500:]
+
+
+def match(coins, prices, scales=("", "1000", "1M")):
     """Ghép token CoinGecko với cặp USDT trên Binance. Trùng ticker nhưng giá lệch >6%
     nghĩa là hai token khác nhau, nên loại."""
     out, bad, used = [], [], set()
     for c in coins:
         s, p = c["symbol"].upper(), c.get("current_price") or 0
-        for pre, mul in (("", 1), ("1000", 1000), ("1M", 1_000_000)):
+        for pre in scales:
+            mul = {"": 1, "1000": 1000, "1M": 1_000_000}[pre]
             pair = f"{pre}{s}USDT"
             if pair in prices and pair not in used and p:
                 if abs(prices[pair] / mul / p - 1) <= .06:
@@ -394,28 +433,30 @@ def build(limit):
     prices = {x["symbol"]: float(x["price"]) for x in get(f"{BN}/ticker/price") if x["symbol"] in live}
     coins = [c for c in coins if c["id"] not in skip and big_enough(c)]
     pairs, bad = match(coins, prices)
-    # Coin không có trên Binance thì lấy giá từ OKX
-    try:
-        have = {c["id"] for c, _, _ in pairs}
-        ox, bad2 = match([c for c in coins if c["id"] not in have], okx_prices())
-        pairs += [(c, None, 1) for c, _, _ in ox]
-        bad += bad2
-    except Exception as e:
-        warn.append(f"OKX: không tải được danh sách ({e})")
+    pairs = [(*p, None) for p in pairs]
+    for name, floor, fetch, _ in MORE:           # coin không có trên Binance thì tìm ở các sàn khác
+        try:
+            have = {p[0]["id"] for p in pairs}
+            ox, _ = match([c for c in coins if c["id"] not in have and c["market_cap"] >= floor], fetch(), ("",))
+            pairs += [(c, None, 1, name) for c, _, _ in ox]
+        except Exception as e:
+            warn.append(f"{name}: không tải được danh sách ({e})")
     pairs = sorted(pairs, key=lambda p: -p[0]["market_cap"])[:limit]
-    say(f"Ghép được {len(pairs)} token, {sum(p[1] is None for p in pairs)} chỉ có trên OKX; loại {len(bad)} ticker trùng tên khác giá")
+    say(f"Ghép được {len(pairs)} token, {sum(p[1] is None for p in pairs)} không có trên Binance; loại {len(bad)} ticker trùng tên khác giá")
 
     def load(p):
         try:
             if p[1] is None:
-                return p, okx_days(p[0]["symbol"].upper()), []
+                return p, other_days(p[3], p[0]["symbol"].upper()), []
             return p, klines(p[1], "1d", 500), klines(p[1], "4h", 540)
         except Exception as e:
             return p, None, str(e)
 
-    # OKX giới hạn số lần gọi chặt hơn nhiều nên đi hàng riêng, từng coin một
-    with ThreadPoolExecutor(8) as ex, ThreadPoolExecutor(1) as slow:
-        got = [j.result() for j in [(ex if p[1] else slow).submit(load, p) for p in pairs]]
+    # Sàn phụ giới hạn số lần gọi chặt hơn nhiều nên mỗi sàn một hàng riêng, từng coin một
+    line = {None: ThreadPoolExecutor(8)} | {m[0]: ThreadPoolExecutor(1) for m in MORE}
+    got = [j.result() for j in [line[p[3]].submit(load, p) for p in pairs]]
+    for ex in line.values():
+        ex.shutdown()
     fails = [p[0]["symbol"].upper() for p, d, _ in got if d is None]
     if len(fails) > len(pairs) * .1:
         raise RuntimeError(f"Binance lỗi ở {len(fails)}/{len(pairs)} token, giữ nguyên dữ liệu cũ")
@@ -423,7 +464,7 @@ def build(limit):
         warn.append("Không tải được nến: " + ", ".join(fails))
     last = max(d[-1][0] for _, d, _ in got if d)
     tokens, series, panel, young = [], {}, {}, 0
-    for (c, pair, mul), d, k4 in got:
+    for (c, pair, mul, src), d, k4 in got:
         if not d or d[-1][0] != last:
             continue
         if mul != 1:
@@ -435,12 +476,11 @@ def build(limit):
         if not s:
             young += 1
             continue
-        okx = pair is None
-        nsum = lambda w: None if okx else sum(ind["n"][-w:])
+        nsum = lambda w: None if src else sum(ind["n"][-w:])
         vsum = lambda w: sum(ind["v"][-w:])
         fdv, mc = c.get("fully_diluted_valuation"), c.get("market_cap") or 0
         hist = {w: M.scores(ind, L - w) for w in (1, 7, 30)}
-        if okx:                                   # không có số mua bán chủ động thì không có điểm tích lũy
+        if src:                                   # không có số mua bán chủ động thì không có điểm tích lũy
             for x in (s, *hist.values()):
                 if x:
                     x["accum"] = None
@@ -452,12 +492,12 @@ def build(limit):
             "d30": c.get("price_change_percentage_30d_in_currency"),
             "y1": c.get("price_change_percentage_1y_in_currency"),
             "sec": [k for k, _ in SECTORS if c["id"] in sec.get(k, ())],
-            "n": {w: None if okx else round(nsum(w)) for w in (1, 7, 30)},
+            "n": {w: None if src else round(nsum(w)) for w in (1, 7, 30)},
             "v": {w: round(vsum(w)) for w in (1, 7, 30)},
             "sp": {w: sum(ind["sp"][-w:]) for w in (1, 7, 30, 90)},
             "sp0": {w: sum(ind["sp"][-w - 1:-1]) for w in (1, 7, 30, 90)},
             "fdv": fdv, "vw": sig(M.vwap(ind, L - 89, L)),
-            "sc": s, "h": hist, "st": M.state(s | {"accum": s["accum"] or 0}, nsum(30) or 0), **({"x": "OKX"} if okx else {}),
+            "sc": s, "h": hist, "st": M.state(s | {"accum": s["accum"] or 0}, nsum(30) or 0), **({"x": src} if src else {}),
             "circ": round(min(100, mc / fdv * 100), 1) if fdv and mc else None,
             "days": len(d)})
         cut = max(0, len(d) - SERIES_DAYS)
@@ -504,7 +544,7 @@ def build(limit):
     say("Phái sinh và ETF")
     perps = exchange_volumes(PERPS, btc_px, last, warn)
     fut, etf = derivatives(btc_px, last, warn), etf_flows(warn)
-    images = {c["id"]: c.get("image") or "" for c, _, _ in pairs}
+    images = {c["id"]: c.get("image") or "" for c, *_ in pairs}
     pics = logos(tokens, images)
     big = big_logos(tokens, images)
     for t in tokens:
