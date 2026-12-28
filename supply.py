@@ -59,6 +59,9 @@ def upcoming(st, today):
         # Ngày: trung vị ngày trong tháng của các kỳ gần đây; lượng: số nhỏ hơn của 2 kỳ gần nhất
         off = statistics.median([L[j][0] - month(L[i][0], -n) for n, j in enumerate(chain[:4])])
         nxt = month(L[i][0], 1) + round(off)
+        # Có dự án mở khóa mỗi 1, 2 hoặc 4 tuần chứ không theo ngày trong tháng
+        if all(abs(L[a][0] - L[b][0] - 28) <= 1 for a, b in zip(chain[:4], chain[1:4])):
+            nxt = L[i][0] + 28
         if nxt >= today - 1:
             out.append([max(nxt, today), min(L[j][1] for j in chain[:2] if L[j][2] < RECLASS), len(chain)])
     return sorted(out)

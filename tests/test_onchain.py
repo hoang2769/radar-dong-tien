@@ -103,6 +103,10 @@ class Onchain(unittest.TestCase):
         self.assertEqual((time.strftime("%d/%m", time.gmtime(day * 86400)), round(amt), n), ("14/12", 10, 11))
         bt = U.backtest([s])
         self.assertEqual((bt["n"], bt["err"]), (bt["hit"], 0))
+        # Mở khóa mỗi 14 ngày: kỳ kế tiếp phải cách đúng 14 ngày, không trôi theo tháng
+        w = [[d, 1000.0 + 5 * ((d - d0) // 14)] for d in range(d0, d0 + 200)]
+        last = U.steps(w)[-1][0]
+        self.assertEqual([x[0] for x in U.upcoming(U.steps(w), w[-1][0])], [last + 14, last + 28])
         # Số nhảy lên rồi về lại là nhiễu; nhảy một lần thì không dự kiến
         self.assertEqual(U.steps([[1, 100], [2, 110], [3, 100]]), [])
         self.assertEqual(U.upcoming(U.steps([[1, 100], [2, 110], [9, 110]]), 9), [])
