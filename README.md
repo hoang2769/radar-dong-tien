@@ -26,6 +26,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - `exchange_wallets.json`: ví Ethereum của 17 sàn, phần lớn lấy từ danh sách các sàn tự công bố
 - `wallets.py`: lần ngược ví gốc, phân loại ví
 - `wallet_labels.json`: tên ví công khai, tổng hợp từ brianleect/etherscan-labels và dawsbot/eth-labels (giấy phép MIT)
+- `supply.py`: đo mở khóa token từ lượng lưu hành mỗi ngày, dự kiến kỳ sau; `supply_seed.json.gz` là lịch sử ban đầu
 - `alerts.py`: cảnh báo Telegram
 - `cache/`: danh sách ngành, khối lượng sàn và logo đã tải, xóa được
 - `tests/`: chạy bằng `python3 -m unittest tests.test_metrics tests.test_onchain`

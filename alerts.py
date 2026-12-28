@@ -60,6 +60,14 @@ def events(radar, oc, watch, old, since):
         if abs(p) >= (1.5 if t["s"] in watch else 4):
             out.append((f"f{i}{net > 0}", f"{'🔴' if net > 0 else '🟢'} {t['s']}: {usd(net)} "
                                           f"{'nạp lên sàn, có thể để bán' if net > 0 else 'rút khỏi sàn'} trong 24 giờ ({pct(p)} lượng trên sàn)"))
+    ul = oc.get("unlock") or {}
+    for i, x in (ul.get("t") or {}).items():
+        for day, amt, n in x["n"] if i in T else []:
+            t = T[i]
+            left, v, p = day - int(time.time() // 86400), amt * t["p"], amt * t["p"] / t["mc"] * 100 if t["mc"] else 0
+            if 0 <= left <= 2 and v >= 5e5 and (p >= 1 or t["s"] in watch):
+                out.append((f"u{i}{day // 10}", f"🔓 {t['s']} dự kiến mở khóa khoảng ngày {time.strftime('%d/%m', time.gmtime(day * 86400))}: "
+                                               f"{usd(v)}, bằng {p:.1f}% lượng lưu hành (đã lặp {n} tháng liền)".replace(".", ",")))
     for t in T.values():
         if t["s"] not in watch:
             continue
@@ -97,7 +105,7 @@ def brief(radar, oc, watch):
 
 def pick(ev, sent, now):
     """Bỏ sự kiện đã báo trong 12 giờ qua, mỗi lần gửi tối đa 12 việc."""
-    new = [(k, x) for k, x in ev if now - sent.get(k, 0) > COOL]
+    new = [(k, x) for k, x in ev if now - sent.get(k, 0) > (5 * 86400 if k[0] == "u" else COOL)]   # mỗi kỳ mở khóa chỉ báo một lần
     return new[:12]
 
 
@@ -123,14 +131,16 @@ def main():
             print("Chưa thấy cuộc trò chuyện nào: hãy mở bot và bấm Start")
             return 0
         radar = json.loads((ROOT / "web/data/radar.json").read_text("utf-8"))
+        u = ROOT / "web/data/unlock.json"
         f = ROOT / "web/data/onchain.json"
         oc = json.loads(f.read_text("utf-8")) if f.exists() else {}
+        oc["unlock"] = json.loads(u.read_text("utf-8")) if u.exists() else {}
         watch = set(re.findall(r"[^\s,;]+", os.environ.get("WATCH", "").upper()))
         first, vn = "at" not in st, time.gmtime(now + 7 * 3600)
         msgs, today = [], time.strftime("%Y-%m-%d", vn)
         if first or (vn.tm_hour >= 7 and st.get("day") != today):
             msgs.append(("✅ Đã kết nối với Radar dòng tiền.\n\n" if first else "") + brief(radar, oc, watch))
-        sent = {k: t for k, t in st.get("sent", {}).items() if now - t < 2 * 86400}
+        sent = {k: t for k, t in st.get("sent", {}).items() if now - t < 6 * 86400}
         # Lần đầu chỉ xét 2 giờ gần nhất, tránh dội cả loạt tin cũ
         new = pick(events(radar, oc, watch, st.get("st", {}), max(st.get("at", now - 7200), now - 12 * 3600) - 1800), sent, now)
         if new:

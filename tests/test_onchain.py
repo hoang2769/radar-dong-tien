@@ -89,6 +89,32 @@ class Onchain(unittest.TestCase):
             C.HUNG.clear()
         self.assertEqual(n[0], 2)
 
+    def test_supply_unlocks(self):
+        import supply as U, calendar
+        d0 = calendar.timegm((2026, 1, 1, 0, 0, 0)) // 86400
+        s, v = [], 1000.0
+        for d in range(d0, d0 + 330):
+            if time.gmtime(d * 86400).tm_mday == 14:
+                v += 10
+            s.append([d, v])
+        k = U.steps(s)
+        self.assertEqual(len(k), 11)
+        day, amt, n = U.upcoming(k, s[-1][0])[0]
+        self.assertEqual((time.strftime("%d/%m", time.gmtime(day * 86400)), round(amt), n), ("14/12", 10, 11))
+        bt = U.backtest([s])
+        self.assertEqual((bt["n"], bt["err"]), (bt["hit"], 0))
+        # Số nhảy lên rồi về lại là nhiễu; nhảy một lần thì không dự kiến
+        self.assertEqual(U.steps([[1, 100], [2, 110], [3, 100]]), [])
+        self.assertEqual(U.upcoming(U.steps([[1, 100], [2, 110], [9, 110]]), 9), [])
+
+    def test_unlock_alert_once(self):
+        now = time.time()
+        r = {"tokens": [{"id": "a", "s": "AAA", "p": 1, "mc": 1e8, "st": "x"}]}
+        oc = {"unlock": {"t": {"a": {"n": [[int(now // 86400) + 1, 2e6, 5]]}}}}
+        e = A.events(r, oc, set(), {}, now)
+        self.assertIn("2,0% lượng lưu hành", e[0][1])
+        self.assertEqual(A.pick(e, {e[0][0]: now - 86400}, now), [])
+
     def test_wallets_are_unique(self):
         L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
         self.assertEqual(len(L), len(set(L)))

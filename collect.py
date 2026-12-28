@@ -490,6 +490,11 @@ def build(limit):
         onchain.build(tokens, get, CACHE, OUT, warn, say)
     except Exception as e:
         warn.append(f"Onchain: không cập nhật được ({e})")
+    try:
+        import supply
+        supply.update(tokens, get, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"Mở khóa token: không cập nhật được ({e})")
     say("Kiểm chứng điểm số trên dữ liệu quá khứ")
     all_days = [last - M.DAY * i for i in range(499, -1, -1)]
     bt = [M.backtest(panel, all_days, h) for h in (7, 30)]
