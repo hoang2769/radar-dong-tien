@@ -53,7 +53,7 @@ def upcoming(st, today):
             j = min(c, key=lambda j: abs(L[j][0] - want))
             chain.append(j)
             cur = L[j][0]
-        if len(chain) < 3:
+        if len(chain) < 4:     # mới lặp 3 tháng thì thử lại chỉ đúng khoảng một phần ba
             continue
         used |= set(chain)
         # Ngày: trung vị ngày trong tháng của các kỳ gần đây; lượng: số nhỏ hơn của 2 kỳ gần nhất
