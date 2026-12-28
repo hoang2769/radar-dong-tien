@@ -4,7 +4,7 @@ const tkCell=t=>`<td class="name"><span class="tk">${logo(t)}<span><a href="#tok
 const TB=(heads,rows,empty='Không có dữ liệu.',lim=0)=>`<div class="scroll"><table${lim?` data-lim="${lim}"`:''}><thead><tr>${heads.map(h=>`<th${h[0]=='<'?' class="name"':''}>${h.replace(/^</,'')}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td class="name" colspan="${heads.length}">${empty}</td></tr>`}</tbody></table></div>`;
 const row=(t,cells)=>`<tr class="go" data-go="token-${t.id}">${tkCell(t)}${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
 // Lựa chọn của từng trang: P.tên, đổi bằng nút có data-seg="p:tên"
-const P={fl:7,xm:'day',tr:30,mo:'sec',mw:1,ac:'score',ud:'',tt:'all',of:'net',od:90,zw:'90',fm:'all',uk:'all'};
+const P={fl:7,xm:'day',tr:30,mo:'sec',mw:1,ac:'score',ud:'',tt:'all',of:'net',od:90,zw:'90',fm:'all',uk:'all',lk:'meta',lf:'all'};
 const pseg=(k,opts,label)=>seg('p:'+k,opts,P[k],label),WN={1:'1 ngày',7:'7 ngày',30:'30 ngày',90:'90 ngày',180:'180 ngày'},wopt=a=>a.map(w=>[w,w+'N']);
 const allSeries=()=>seriesP??=fetch('data/series.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{seriesP=null;throw e});
 const onDraw=(svg,f)=>{const g=()=>{const w=svg.clientWidth;if(w)f(w)};redraw.push(g);ro.observe(svg);g()};

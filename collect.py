@@ -495,6 +495,11 @@ def build(limit):
         supply.update(tokens, get, CACHE, OUT, warn, say)
     except Exception as e:
         warn.append(f"Mở khóa token: không cập nhật được ({e})")
+    try:
+        import lab
+        lab.update(tokens, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"Phòng thử futures: không cập nhật được ({e})")
     say("Kiểm chứng điểm số trên dữ liệu quá khứ")
     all_days = [last - M.DAY * i for i in range(499, -1, -1)]
     bt = [M.backtest(panel, all_days, h) for h in (7, 30)]

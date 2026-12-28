@@ -68,6 +68,15 @@ def events(radar, oc, watch, old, since):
             if 0 <= left <= 2 and v >= 5e5 and (p >= 1 or t["s"] in watch):
                 out.append((f"u{i}{day // 10}", f"🔓 {t['s']} dự kiến mở khóa khoảng ngày {time.strftime('%d/%m', time.gmtime(day * 86400))}: "
                                                f"{usd(v)}, bằng {p:.1f}% lượng lưu hành (đã lặp {n} tháng liền)".replace(".", ",")))
+    lab = oc.get("lab") or {}
+    for k, x in (lab.get("s") or {}).items():
+        if x["v"] != "ok":
+            continue
+        out.append((f"l{k}", f"🧪 Phòng thử: cách \"{x['name']}\" đang có lãi cả quá khứ lẫn chạy thật ({x['l']['n']} lệnh), chờ bạn duyệt\n{SITE}#lab"))
+        for p in x["pos"]:
+            if p["t"] / 1000 > since - 4 * 3600 and p["live"]:
+                out.append((f"o{k}{p['c']}{p['t']}", f"🧪 {x['name']} (giả lập): {'LONG' if p['s'] > 0 else 'SHORT'} {p['c']} quanh {p['e']:g}, cắt lỗ {p['sl']:.4g}"
+                                                    + (f", chốt lời {p['tp']:.4g}" if p["tp"] else "") + f"\nLý do: {p['why']}"))
     for t in T.values():
         if t["s"] not in watch:
             continue
@@ -97,6 +106,13 @@ def brief(radar, oc, watch):
     if N:
         L.append("Rút khỏi sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[:3] if n < 0) or "không có"))
         L.append("Nạp lên sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[::-1][:3] if n > 0) or "không có"))
+    lab = oc.get("lab") or {}
+    if lab.get("days"):
+        d, S = lab["days"][-1], lab["s"]
+        L.append(f"Phòng thử futures (giả lập) hôm qua: đóng {d['n']} lệnh, đang mở {sum(len(x['pos']) for x in S.values())}")
+        if d.get("p"):
+            r = sorted(((p, S[k]["name"]) for p, k in zip(d["p"], lab["k"]) if k != "rand"), reverse=True)
+            L.append("Tốt nhất: " + f"{r[0][1]} {pct(r[0][0])}" + ". Kém nhất: " + f"{r[-1][1]} {pct(r[-1][0])}")
     W = [t for t in T.values() if t["s"] in watch]
     if W:
         L.append("Đang theo dõi: " + ", ".join(f"{t['s']} {pct(t['d1'] or 0)}" for t in W[:12]))
@@ -105,7 +121,7 @@ def brief(radar, oc, watch):
 
 def pick(ev, sent, now):
     """Bỏ sự kiện đã báo trong 12 giờ qua, mỗi lần gửi tối đa 12 việc."""
-    new = [(k, x) for k, x in ev if now - sent.get(k, 0) > (5 * 86400 if k[0] == "u" else COOL)]   # mỗi kỳ mở khóa chỉ báo một lần
+    new = [(k, x) for k, x in ev if now - sent.get(k, 0) > (5 * 86400 if k[0] in "ulo" else COOL)]   # mỗi kỳ mở khóa chỉ báo một lần
     return new[:12]
 
 
@@ -134,6 +150,8 @@ def main():
         u = ROOT / "web/data/unlock.json"
         f = ROOT / "web/data/onchain.json"
         oc = json.loads(f.read_text("utf-8")) if f.exists() else {}
+        b = ROOT / "web/data/lab.json"
+        oc["lab"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
         oc["unlock"] = json.loads(u.read_text("utf-8")) if u.exists() else {}
         watch = set(re.findall(r"[^\s,;]+", os.environ.get("WATCH", "").upper()))
         first, vn = "at" not in st, time.gmtime(now + 7 * 3600)

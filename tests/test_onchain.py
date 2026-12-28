@@ -119,6 +119,50 @@ class Onchain(unittest.TestCase):
         self.assertIn("2,0% lượng lưu hành", e[0][1])
         self.assertEqual(A.pick(e, {e[0][0]: now - 86400}, now), [])
 
+    def lab_run(self, n, coins=20):
+        """Dữ liệu ngẫu nhiên cố định, chạy phòng thử tới nến thứ n."""
+        import lab as L, random
+        g, D, t0 = random.Random(7), {}, 1767225600000        # 1/1/2026 UTC
+        for c in L.COINS[:coins]:
+            p, B = 100.0, []
+            for i in range(900):
+                o, p = p, p * (1 + g.gauss(0, .02))
+                B.append([t0 + i * L.H4, o, max(o, p) * 1.004, min(o, p) * .996, p, 1])
+            D[c] = B
+        I = {c: L.indicators(B[:n], {b[0]: .0001 for b in B}) for c, B in D.items()}
+        st = L.fresh()
+        for i in range(L.WARM, n):
+            L.step(st, I, {c: i for c in I}, t0 + i * L.H4, {}, 1)
+        return L, st
+
+    def test_lab_accounting(self):
+        L, st = self.lab_run(900)
+        self.assertGreater(len(st["trades"]), 50)
+        for k in L.ORDER:                                     # vốn = vốn đầu + tổng lãi lỗ từng lệnh
+            self.assertAlmostEqual(st["s"][k]["eq"], L.START + sum(x["p"] for x in st["trades"] if x["k"] == k), delta=2)
+        for x in st["trades"]:
+            if x["end"] == "Cắt lỗ" and "src" not in x:       # chạm cắt lỗ thì mất ít nhất 1R, cộng phí
+                self.assertLess(x["R"], -.9)
+            self.assertLess(x["t"], x["t1"])
+        r = L.report(st | {"live": 0}, 0)
+        self.assertEqual(r["s"]["rand"]["v"], "ctrl")
+
+    def test_lab_no_lookahead(self):
+        """Biết thêm tương lai không được làm đổi lệnh đã ghi."""
+        L, a = self.lab_run(700)
+        _, b = self.lab_run(900)
+        self.assertEqual(a["trades"], b["trades"][:len(a["trades"])])
+
+    def test_lab_costs(self):
+        import lab as L
+        st = L.fresh()
+        L.enter(st, "break", "BTC", 10 * L.H4, 100.0, (1, 90.0, None, None, "x"), "up", 1)
+        p = st["s"]["break"]["pos"][0]
+        self.assertAlmostEqual(p["r"], 100, delta=.5)                    # mất 1% vốn nếu chạm cắt lỗ
+        L.close(st, "break", p, 11 * L.H4, 100.0, "thử")
+        cost = p["q"] * 100 * 2 * (L.FEE + L.SLIP["BTC"])
+        self.assertAlmostEqual(st["trades"][0]["p"], -cost, delta=.02)   # giá đứng yên thì lỗ đúng phí và trượt giá
+
     def test_wallets_are_unique(self):
         L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
         self.assertEqual(len(L), len(set(L)))
