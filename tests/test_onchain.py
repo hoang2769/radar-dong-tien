@@ -66,6 +66,29 @@ class Onchain(unittest.TestCase):
         self.assertEqual(W.prune(book, 200), {})
         self.assertEqual([W.size(x) for x in (9e5, 1e6, 5e7)], [0, 1, 2])
 
+    def test_notable_scales_with_volume(self):
+        self.assertTrue(O.notable("ethereum", 3e5, 1e10))
+        self.assertFalse(O.notable("x", 1e5, 1e8))          # 0,1% khối lượng
+        self.assertTrue(O.notable("x", 1e5, 5e6))           # 2% khối lượng
+        self.assertFalse(O.notable("x", 4e4, 1e5))          # quá nhỏ
+        self.assertFalse(O.notable("x", 1e5, None))
+        self.assertFalse(O.notable("tether", 1e6, 1e6))
+
+    def test_hung_host_is_skipped(self):
+        import collect as C
+        n = [0]
+        def slow(*a, **k):
+            n[0] += 1
+            raise TimeoutError("treo")
+        keep, sleep, C.urllib.request.urlopen, C.time.sleep = C.urllib.request.urlopen, C.time.sleep, slow, lambda s: None
+        try:
+            for _ in range(3):
+                self.assertRaises(TimeoutError, C.get, "https://treo.test/x")
+        finally:
+            C.urllib.request.urlopen, C.time.sleep = keep, sleep
+            C.HUNG.clear()
+        self.assertEqual(n[0], 2)
+
     def test_wallets_are_unique(self):
         L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
         self.assertEqual(len(L), len(set(L)))

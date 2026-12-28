@@ -43,7 +43,13 @@ def say(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+HUNG = {}  # máy chủ nào đang treo trong lượt chạy này
+
+
 def get(url, tries=7):
+    host = url.split("/")[2]
+    if HUNG.get(host, 0) >= 2:
+        raise TimeoutError(f"{host} đang treo, bỏ qua ở lượt này")
     head = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
     if url.startswith(CG) and os.environ.get("COINGECKO_KEY"):
         head["x-cg-demo-api-key"] = os.environ["COINGECKO_KEY"]
@@ -51,7 +57,7 @@ def get(url, tries=7):
         head["x-soso-api-key"] = soso_key()
     for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=40) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=30) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             if e.code not in (418, 429) and e.code < 500 or n == tries - 1:
@@ -64,8 +70,10 @@ def get(url, tries=7):
             if e.code == 429:
                 say(f"  nguồn giới hạn tốc độ, chờ {wait:.0f}s")
             time.sleep(wait)
-        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError):
-            if n == tries - 1:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as e:
+            if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+                HUNG[host] = HUNG.get(host, 0) + 1
+            if n == tries - 1 or HUNG.get(host, 0) >= 2:
                 raise
             time.sleep(3 * (n + 1))
 
@@ -362,7 +370,7 @@ def build(limit):
         hist = {w: M.scores(ind, L - w) for w in (1, 7, 30)}
         tokens.append({
             "id": c["id"], "s": c["symbol"].upper(), "name": c["name"], "pair": pair, "mul": mul,
-            "p": c["current_price"], "mc": mc,
+            "p": c["current_price"], "mc": mc, "vol": round(c.get("total_volume") or 0),
             "d1": c.get("price_change_percentage_24h_in_currency"),
             "d7": c.get("price_change_percentage_7d_in_currency"),
             "d30": c.get("price_change_percentage_30d_in_currency"),
@@ -470,6 +478,12 @@ def build(limit):
         extra["dex"] = {"d1": dx["total24h"], "d7": dx["total7d"], "chg": dx.get("change_7dover7d")}
     except Exception as e:
         warn.append(f"DEX: không tải được ({e})")
+    # Nguồn hỏng thì dùng số đã lưu, tối đa 2 ngày tuổi
+    f = CACHE / "llama.json"
+    kept = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    kept |= {k: {"t": time.time(), "d": v} for k, v in extra.items()}
+    f.write_text(json.dumps(kept), "utf-8")
+    extra = {k: v["d"] for k, v in kept.items() if time.time() - v["t"] < 2 * 86400}
 
     say("Onchain, cá voi và quyền chọn")
     try:

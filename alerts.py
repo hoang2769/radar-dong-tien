@@ -42,10 +42,14 @@ def events(radar, oc, watch, old, since):
         a, w = src or dep, {} if frm else wal.get(src or dep, {})
         # Ví bạn theo dõi thì báo mọi lệnh lớn; quỹ và MM có tên thì báo từ 1 triệu
         low = a.upper() in watch or w.get("k") == "fund" and v >= 1e6
-        if ts > since and (low or v >= (BIG_STABLE if i in STABLE else BIG)):
+        # Lệnh so với tổng khối lượng mua bán 24 giờ của chính token đó
+        vol = 0 if i in STABLE else T.get(i, {}).get("vol") or 0
+        im = v / vol * 100 if vol else 0
+        if ts > since and (low or im >= 5 and v >= 1e5 or v >= (BIG_STABLE if i in STABLE else BIG)):
             kind = w.get("n") or (f"có thể là ví của {w['ho']}" if w.get("ho") else "ví nạp, chưa rõ chủ" if inn and not src else "" if w.get("c") else ["", "cá voi", "siêu cá voi"][w.get("z", 0)] + (f" giữ {usd(w['b'])}" if w.get("z") else ""))
             out.append(("w" + tx + i, f"🐋 {usd(v)} {STABLE.get(i) or T.get(i, {}).get('s', i)} "
                                       f"{'nạp lên' if inn else 'rút khỏi'} {ex}"
+                                      + (f"\nBằng {im:.1f}% khối lượng 24 giờ của token".replace(".", ",") if im >= 1 else "")
                                       + (f"\nTừ: {frm}" if frm else f"\nVí: {kind or 'chưa rõ'} ({a[:6]}…{a[-4:]})\nhttps://intel.arkm.com/explorer/address/{a}")
                                       + f"\nhttps://etherscan.io/tx/{tx}"))
     for i, f in flow.get("t", {}).items():

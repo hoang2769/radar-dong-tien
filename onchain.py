@@ -15,11 +15,19 @@ RPC = "https://ethereum-rpc.publicnode.com"
 HL = "https://api.hyperliquid.xyz/info"
 MULTICALL = "0xca11bde05977b3631167028862be2a173976ca11"
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+def notable(i, usd, vol):
+    """Lệnh đáng liệt kê: đủ lớn theo USD, hoặc nhỏ hơn nhưng đáng kể so với khối lượng 24 giờ của token."""
+    if i in ("tether", "usd-coin"):
+        return usd >= WHALE_STABLE
+    return usd >= WHALE or usd >= WHALE_SMALL and bool(vol) and usd / vol >= .01
+
+
 STABLES = {"0xdac17f958d2ee523a2206206994597c13d831ec7": ("tether", "USDT", 6),
            "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": ("usd-coin", "USDC", 6)}
 HOUR = 3600
 MAX_BACK = 9500          # node công cộng chỉ cho xem khoảng 33 giờ gần nhất
 WHALE = 250_000          # USD, lệnh chuyển token được liệt kê
+WHALE_SMALL = 50_000     # với token nhỏ: từ mức này nếu bằng ít nhất 1% khối lượng 24 giờ
 WHALE_STABLE = 2_000_000  # stablecoin chuyển nhiều hơn hẳn nên lấy ngưỡng cao hơn
 
 
@@ -172,13 +180,14 @@ def exchange_flows(tokens, platforms, cache, warn, say):
         W.trace(rows, [x for part in ex.map(logs, back) for x in part], owner, info)
     for r in rows:
         r["t"] = ts - (head - r["b"]) * 12
+    vol = {t["id"]: t.get("vol") for t in tokens}
     if fresh:
         st["whales"] = [w for w in st["whales"] if w[0] < ts - (head - begin) * 12]
     W.record(st.setdefault("book", {}), rows, price)
     st["book"] = W.prune(st["book"], ts // 86400)
     for r in rows:
         usd = r["x"] * price.get(r["id"], 0)
-        if usd >= (WHALE_STABLE if r["id"] in ("tether", "usd-coin") else WHALE):
+        if notable(r["id"], usd, vol.get(r["id"])):
             st["whales"].append([r["t"], r["id"], int(r["in"]), round(usd), r["ex"], r["w"], r["tx"], r.get("src", ""), r.get("from", "")])
         if r["b"] <= seen:
             continue

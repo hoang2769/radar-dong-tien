@@ -38,6 +38,7 @@ Trang mở tại http://localhost:8787 và tự cập nhật mỗi lần bạn m
 - ETF cần key SoSoValue: dán vào file `sosovalue_key.txt` cạnh `collect.py`. Không có key thì mọi phần khác vẫn chạy.
 - Nạp rút sàn chỉ đọc được trên Ethereum và chỉ với ví sàn đã biết. Node công khai giữ khoảng 33 giờ nhật ký, nên nếu ngừng cập nhật lâu hơn thì có khoảng trống.
 - Nạp rút Bitcoin và Ethereum lấy từ Coin Metrics; ngày lệch quá 8 lần mức thường ngày bị bỏ vì thường là sàn đổi ví.
+- Lệnh lớn hay nhỏ được so với tổng khối lượng 24 giờ của token (CoinGecko, mọi sàn); khối lượng này có thể bị một số sàn thổi phồng.
 - Tên và loại ví: tên lấy từ kho nhãn công khai nên thiếu nhiều; nhãn có dấu hỏi (Giống MM?, Ví của sàn?) là suy đoán từ hành vi.
 - Các tín hiệu ở trang Hôm nay chưa được kiểm chứng là đoán được giá.
 - Chưa có lịch mở khóa token (nguồn trả phí).
