@@ -1,4 +1,4 @@
-"""Các phép tính của Radar dòng tiền. Chỉ dùng nến NGÀY đã đóng.
+"""Các phép tính của KBA Crypto. Chỉ dùng nến NGÀY đã đóng.
 
 Mỗi nến: (ngày, mở, cao, thấp, đóng, khối lượng USD, khối lượng mua chủ động USD)
 Quy tắc: giá trị ngày d chỉ dùng dữ liệu tới hết ngày d (không nhìn trước tương lai).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mở Radar dòng tiền trên máy bạn:  python3 serve.py  ->  http://localhost:8787
+"""Mở KBA Crypto trên máy bạn:  python3 serve.py  ->  http://localhost:8787
 Mỗi lần mở trang: giá lấy ngay, chỉ số cũ hơn 10 phút được tính lại ở nền (1-2 phút).
 Khi không ai mở trang vẫn tự cập nhật mỗi 4 giờ. Chỉ máy này truy cập được."""
 import argparse, functools, http.server, json, threading, time, webbrowser
@@ -81,7 +81,7 @@ def main():
                                           functools.partial(H, directory=str(collect.ROOT / "web")))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://localhost:{a.port}"
-    print(f"Radar dòng tiền: {url}   (Ctrl+C để dừng)")
+    print(f"KBA Crypto: {url}   (Ctrl+C để dừng)")
     if not a.no_browser:
         webbrowser.open(url)
     try:

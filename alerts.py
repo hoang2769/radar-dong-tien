@@ -247,7 +247,7 @@ def main():
             msgs.append(f"✅ Đã nhận {len(pos)} lệnh" + (f" và {len(got[1])} coin theo dõi" if got[1] else "") + ". Mỗi 30 phút mình kiểm tra một lần, nên vẫn cần đặt cắt lỗ thật trên sàn."
                         + ("\nKhông đọc được: " + "; ".join(got[2]) if got[2] else ""))
         if first or (vn.tm_hour >= 7 and st.get("day") != today):
-            msgs.append(("✅ Đã kết nối với Radar dòng tiền.\n\n" if first else "") + brief(radar, oc, watch))
+            msgs.append(("✅ Đã kết nối với KBA Crypto.\n\n" if first else "") + brief(radar, oc, watch))
         sent = {k: t for k, t in st.get("sent", {}).items() if now - t < 6 * 86400}
         # Lần đầu chỉ xét 2 giờ gần nhất, tránh dội cả loạt tin cũ
         new = pick(held(pos, radar) + events(radar, oc, watch, st.get("st", {}), max(st.get("at", now - 7200), now - 12 * 3600) - 1800), sent, now)

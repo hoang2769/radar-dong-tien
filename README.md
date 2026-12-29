@@ -1,4 +1,4 @@
-# Radar dòng tiền
+# KBA Crypto
 
 Bảng theo dõi dòng tiền crypto cho cá nhân, chạy trên máy bạn, dùng dữ liệu công khai miễn phí.
 

@@ -20,7 +20,7 @@ async function hour1(){if(h1Busy||Date.now()-h1At<55e3)return;h1Busy=true;try{co
 
 function bubbles(){const[a,z]=P.bg.split('-').map(Number),R=[...D.tokens].sort((x,y)=>y.mc-x.mc),set=P.bg=='w'?R.filter(t=>watch.has(t.id)):R.slice(a,z),val=BMS[P.bm][1],isMc=P.bm=='mc',col=t=>isMc?t.d1:val(t);
  head('Bong bóng','');document.body.classList.add('full');
- app.innerHTML=`<div class="bb" id="bb"><div class="bbar"><button class="bi" id="bmn" aria-label="Mở danh mục"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="bl" href="#today">${$('.brand svg').outerHTML}<span>Radar dòng tiền</span></a><small id="blv"></small>
+ app.innerHTML=`<div class="bb" id="bb"><div class="bbar"><button class="bi" id="bmn" aria-label="Mở danh mục"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="bl" href="#today"><b>KBA</b><span>Crypto</span></a><small id="blv"></small>
  <div class="bt">${pseg('bm',Object.entries(BMS).map(([k,v])=>[k,v[0]]),'Khung thời gian')}</div>
  <label class="bs"><span class="vh">Nhóm token theo hạng vốn hóa</span><select id="bg">${BG.map(([k,n])=>`<option value="${k}"${k==P.bg?' selected':''}>${n}</option>`).join('')}</select></label>
  <label class="bq"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="bq" type="search" placeholder="Tìm token" aria-label="Tìm trong bong bóng" autocomplete="off" value="${esc(bq)}"></label>

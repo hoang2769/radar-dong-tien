@@ -46,7 +46,7 @@ function chart(svg,t0,panels,tipf){const T=i=>Array.isArray(t0)?t0[i]:t0+i*DAY,d
 const sum=(a,n)=>a.slice(-n).reduce((x,y)=>x+y,0);
 const seg=(name,opts,cur,label)=>`<div class="seg" role="group" aria-label="${label}">${opts.map(([v,t])=>`<button data-seg="${name}" data-v="${v}" aria-pressed="${String(v)==String(cur)}">${t}</button>`).join('')}</div>`;
 const winSeg=()=>seg('win',[[1,'1N'],[7,'7N'],[30,'30N']],win,'Khung thời gian');
-const head=(t,s)=>{$('#h1').textContent=t;$('#sub').textContent=s;document.title=t+' · Radar dòng tiền'};
+const head=(t,s)=>{$('#h1').textContent=t;$('#sub').textContent=s;document.title=t+' · KBA Crypto'};
 const key='<div class="key"><span><i style="--c:var(--up)"></i>Mua chủ động nhiều hơn</span><span><i style="--c:var(--dn)"></i>Bán chủ động nhiều hơn</span></div>';
 // Thanh hai phía quanh mốc 0
 const bars=rows=>{const m=Math.max(...rows.map(r=>Math.abs(r.x)),1e-9);return'<div>'+rows.map(r=>`<a class="br" href="${r.href}" data-t="${esc(r.t)}"><span>${r.ic||''}${esc(r.name)}</span><span class="ax"><i style="${r.x<0?'right:50%;border-radius:5px 0 0 5px;background:var(--dn)':'left:50%;border-radius:0 5px 5px 0;background:var(--up)'};width:${Math.abs(r.x)/m*50}%"></i></span><span class="num">${r.v??cp(r.x)}</span></a>`).join('')+'</div>'};
