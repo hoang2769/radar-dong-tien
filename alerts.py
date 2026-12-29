@@ -98,6 +98,67 @@ def events(radar, oc, watch, old, since):
     return out
 
 
+def number(s):
+    """1.234,5 hay 1,234.5 hay 2,1 đều đọc được."""
+    s = s.replace("$", "")
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".") if s.rfind(",") > s.rfind(".") else s.replace(",", "")
+    try:
+        x = float(s.replace(",", "."))
+    except ValueError:
+        return None
+    return x if 0 < x < 1e12 else None
+
+
+def orders(text, symbols):
+    """Đọc tin /lenh: mỗi dòng một lệnh 'NEAR mua 2.1 cat 1.85', dòng 'theo BTC ETH' là danh sách theo dõi.
+    Trả về (lệnh, theo dõi, các dòng không hiểu)."""
+    P, W, bad = [], [], []
+    for ln in re.sub(r"^/lenh\S*", "", text.strip(), flags=re.I).splitlines():
+        w = ln.split()
+        if not w:
+            continue
+        if w[0].lower() == "theo":
+            W += [x.upper().strip(",") for x in w[1:] if x.upper().strip(",") in symbols]
+            continue
+        m = re.fullmatch(r"(\S+)\s+(mua|long|short)\s+(\S+)\s+(?:cat|cắt)\s+(\S+)", ln.strip(), re.I)
+        e, sl = (number(m[3]), number(m[4])) if m else (None, None)
+        d = -1 if m and m[2].lower() == "short" else 1
+        if not m or m[1].upper() not in symbols or not e or not sl:
+            bad.append(ln.strip()[:40])
+            continue
+        P.append({"s": m[1].upper(), "d": d, "e": e, "sl": sl})
+    return P[:30], W[:60], bad
+
+
+def inbox(updates, chat, symbols):
+    """Tin /lenh mới nhất của đúng chủ bot. Người lạ nhắn cho bot thì bỏ qua."""
+    out = None
+    for u in updates:
+        m = u.get("message") or {}
+        if str((m.get("chat") or {}).get("id")) == str(chat) and str(m.get("text", "")).lower().startswith("/lenh"):
+            out = orders(m["text"], symbols)
+    return out
+
+
+def held(P, radar):
+    """Cảnh báo cho lệnh thật: thủng cắt lỗ và lời gấp 2 lần rủi ro. Lệnh đã dời cắt lỗ về giá vào thì chỉ canh cắt lỗ."""
+    T, out = {}, []
+    for t in radar["tokens"]:
+        T.setdefault(t["s"].upper(), t)
+    for p in P:
+        t = T.get(p["s"])
+        if not t or not t.get("p"):
+            continue
+        x, d, n = t["p"], p["d"], f"{p['s']} {'short ' if p['d'] < 0 else ''}vào {p['e']:g}"
+        r, key = (p["e"] - p["sl"]) * d, f"{p['s']}{p['e']:g}{p['sl']:g}"
+        if (x - p["sl"]) * d <= 0:
+            out.append((f"xs{key}", f"🛑 {n}: giá {x:.4g} đã thủng cắt lỗ {p['sl']:g} ({pct((x / p['e'] - 1) * 100 * d)}). Kiểm tra và đóng lệnh\n{SITE}#mine"))
+        elif r > 0 and (x - p["e"]) * d >= 2 * r:
+            out.append((f"xt{key}", f"🎯 {n}: giá {x:.4g}, lời gấp 2 lần số chịu mất ({pct((x / p['e'] - 1) * 100 * d)}). Có thể chốt một nửa và dời cắt lỗ về giá vào\n{SITE}#mine"))
+    return out
+
+
 def brief(radar, oc, watch):
     """Bản tóm tắt buổi sáng."""
     T, L = {t["id"]: t for t in radar["tokens"]}, ["☀️ Tóm tắt buổi sáng"]
@@ -155,9 +216,10 @@ def main():
     st = json.loads(STATE.read_text("utf-8")) if STATE.exists() else {}
     now = time.time()
     try:
+        ups = call("getUpdates", offset=st.get("upd", 0))
         chat = os.environ.get("TELEGRAM_CHAT", "").strip() or st.get("chat")
         if not chat:
-            chat = next((u["message"]["chat"]["id"] for u in call("getUpdates") if u.get("message", {}).get("chat", {}).get("type") == "private"), None)
+            chat = next((u["message"]["chat"]["id"] for u in ups if u.get("message", {}).get("chat", {}).get("type") == "private"), None)
         if not chat:
             print("Chưa thấy cuộc trò chuyện nào: hãy mở bot và bấm Start")
             return 0
@@ -171,13 +233,24 @@ def main():
         oc["view"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
         oc["unlock"] = json.loads(u.read_text("utf-8")) if u.exists() else {}
         watch = set(re.findall(r"[^\s,;]+", os.environ.get("WATCH", "").upper()))
+        # Đọc tin /lenh của chủ bot: danh sách lệnh đang giữ và coin theo dõi, chỉ lưu trong bộ nhớ đệm, không lên trang
+        got = inbox(ups, chat, {t["s"].upper() for t in radar["tokens"]})
+        if ups:
+            st["upd"] = ups[-1].get("update_id", -1) + 1
+        if got:
+            st["pos"], st["fav"] = got[0], got[1]
+        pos = st.get("pos") or []
+        watch |= set(st.get("fav") or []) | {p["s"] for p in pos}
         first, vn = "at" not in st, time.gmtime(now + 7 * 3600)
         msgs, today = [], time.strftime("%Y-%m-%d", vn)
+        if got:
+            msgs.append(f"✅ Đã nhận {len(pos)} lệnh" + (f" và {len(got[1])} coin theo dõi" if got[1] else "") + ". Mỗi 30 phút mình kiểm tra một lần, nên vẫn cần đặt cắt lỗ thật trên sàn."
+                        + ("\nKhông đọc được: " + "; ".join(got[2]) if got[2] else ""))
         if first or (vn.tm_hour >= 7 and st.get("day") != today):
             msgs.append(("✅ Đã kết nối với Radar dòng tiền.\n\n" if first else "") + brief(radar, oc, watch))
         sent = {k: t for k, t in st.get("sent", {}).items() if now - t < 6 * 86400}
         # Lần đầu chỉ xét 2 giờ gần nhất, tránh dội cả loạt tin cũ
-        new = pick(events(radar, oc, watch, st.get("st", {}), max(st.get("at", now - 7200), now - 12 * 3600) - 1800), sent, now)
+        new = pick(held(pos, radar) + events(radar, oc, watch, st.get("st", {}), max(st.get("at", now - 7200), now - 12 * 3600) - 1800), sent, now)
         if new:
             msgs.append("\n\n".join(x for _, x in new))
         for m in msgs:
@@ -186,7 +259,7 @@ def main():
         # Không in chi tiết lỗi: địa chỉ gọi có chứa token
         print("Không gửi được Telegram:", type(e).__name__, getattr(e, "code", ""))
         return 1
-    st = {"chat": chat, "at": now, "day": today if vn.tm_hour >= 7 else st.get("day"),
+    st = {"chat": chat, "upd": st.get("upd", 0), "pos": pos, "fav": st.get("fav") or [], "at": now, "day": today if vn.tm_hour >= 7 else st.get("day"),
           "sent": {**sent, **{k: now for k, _ in new}}, "st": {t["id"]: t["st"] for t in radar["tokens"] if t["s"] in watch}}
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(st), "utf-8")

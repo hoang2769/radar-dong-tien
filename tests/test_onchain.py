@@ -153,6 +153,16 @@ class Onchain(unittest.TestCase):
         _, b = self.lab_run(900)
         self.assertEqual(a["trades"], b["trades"][:len(a["trades"])])
 
+    def test_lab_verdict(self):
+        import lab as L
+        g, z = {"n": 50, "R": .2}, {"n": 0}
+        v = lambda b, lv, old: L.verdict("break", b, [g, g], lv, 0, old)
+        self.assertEqual(v(g, z, {"n": 500, "R": .3, "ci": .2}), "hope")
+        self.assertEqual(v(g, z, {"n": 500, "R": .1, "ci": .2}), "watch")      # lãi chưa vượt sai số
+        self.assertEqual(v(g, z, {"n": 500, "R": -.1, "ci": .2}), "drop")
+        self.assertEqual(v(g, z, None), "watch")                               # chưa thử được trên giai đoạn cũ
+        self.assertEqual(v(g, {"n": 25, "R": .1}, {"n": 500, "R": .3, "ci": .2}), "ok")
+
     def test_lab_costs(self):
         import lab as L
         st = L.fresh()

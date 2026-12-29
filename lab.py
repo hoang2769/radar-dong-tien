@@ -349,20 +349,23 @@ def stats(X, curve=None):
     return out
 
 
-def verdict(k, b, h, lv, rnd):
-    """Xếp hạng để người dùng duyệt. Chạy lại quá khứ đẹp chưa đủ; phải ăn cả khi chạy thật."""
+def verdict(k, b, h, lv, rnd, old=None):
+    """Xếp hạng để người dùng duyệt. Chạy lại quá khứ đẹp chưa đủ; phải ăn cả khi chạy thật.
+    `old`: kết quả đúng luật này trên 2020-2025, giai đoạn không dùng để chọn luật (lab_old.json).
+    Muốn được gọi là có triển vọng thì phần lãi ở đó phải vượt sai số thống kê."""
     if k == "rand":
         return "ctrl"
-    if b["n"] >= 30 and b["R"] <= 0 and (lv["n"] < 20 or lv["R"] <= 0) or lv["n"] >= 40 and lv["R"] <= 0:
+    if b["n"] >= 30 and b["R"] <= 0 and (lv["n"] < 20 or lv["R"] <= 0) or lv["n"] >= 40 and lv["R"] <= 0 or old and old["R"] <= 0 and lv["n"] < 20:
         return "drop"
-    if lv["n"] >= 20 and lv["R"] > 0 and (b["n"] < 30 or b["R"] > max(0, rnd)):
+    if lv["n"] >= 20 and lv["R"] > 0 and (b["n"] < 30 or b["R"] > max(0, rnd)) and (not old or old["R"] > old["ci"]):
         return "ok"
-    if b["n"] >= 30 and b["R"] > max(0, rnd) and all(x.get("R", 0) > 0 for x in h):
+    if b["n"] >= 30 and b["R"] > max(0, rnd) and old and old["R"] > old["ci"]:   # 6 năm vượt sai số là bằng chứng mạnh hơn việc hai nửa của một năm cùng dương
         return "hope"
     return "watch"
 
 
 def report(st, now):
+    old = json.loads((ROOT / "lab_old.json").read_text("utf-8"))
     T, keys = st["trades"], sorted(st["curve"], key=int)
     out = {}
     mid = (T[0]["t"] + st["live"]) / 2 if T else 0
@@ -374,9 +377,9 @@ def report(st, now):
         cb = [st["curve"][d][j] for d in keys if int(d) * DAY <= live0]
         cl = [st["curve"][d][j] for d in keys if int(d) * DAY >= live0 - DAY]
         b, h, lv = stats(B, cb), [stats([x for x in B if x["t"] < mid]), stats([x for x in B if x["t"] >= mid])], stats(L, cl)
-        out[k] = {"name": NAMES[k], "from": live0, "b": b, "h": h, "l": lv, "v": verdict(k, b, h, lv, rnd), "g": grp(X, "g", ("up", "side", "down")), "sd": {"1": stats([x for x in X if x["s"] > 0]), "-1": stats([x for x in X if x["s"] < 0])},
+        out[k] = {"name": NAMES[k], "from": live0, "b": b, "h": h, "l": lv, "old": old.get(k), "v": verdict(k, b, h, lv, rnd, old.get(k)), "g": grp(X, "g", ("up", "side", "down")), "sd": {"1": stats([x for x in X if x["s"] > 0]), "-1": stats([x for x in X if x["s"] < 0])},
                   "eq": round(st["s"][k]["eq"]), "pos": [{q: p.get(q) for q in ("c", "s", "t", "e", "q", "sl", "tp", "until", "r", "f", "fee", "got", "why", "src", "live")} for p in st["s"][k]["pos"]]}
-    return {"at": now, "last": st["last"], "live0": st["live"], "k": ORDER, "s": out, "on": st["on"], "reg": st.get("reg"), "days": st["days"][-90:],
+    return {"at": now, "mix": old["mix"]["y"], "last": st["last"], "live0": st["live"], "k": ORDER, "s": out, "on": st["on"], "reg": st.get("reg"), "days": st["days"][-90:],
             "curve": [[int(d)] + st["curve"][d] for d in keys], "tr": [x for x in T if x["live"]][-400:]}
 
 

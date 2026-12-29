@@ -5,10 +5,13 @@ Mỗi token có hai câu trả lời tách biệt:
   h  giữ lâu: nội tại dự án (0–100) và tiền có đang quan tâm không
 Mỗi dấu hiệu ghi kèm lý do để trang chỉ việc hiện ra. Kết quả: web/data/view.json.
 """
+import calendar
 import html
 import json
+import os
 import re
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from statistics import mean, median
@@ -156,7 +159,7 @@ def accum(t, ps, oc, w, unlock):
     return ph, ev
 
 
-def quality(t, fund, sup, unlock, vol30):
+def quality(t, fund, sup, unlock, vol30, dev=None):
     """Nội tại: từng mục 1 tốt, 0 trung bình, -1 xấu, None không áp dụng hoặc thiếu số."""
     i, r, out = t["id"], fund.get(t["id"]), []
     add = lambda k, name, txt: out.append([k, name, txt])
@@ -188,6 +191,9 @@ def quality(t, fund, sup, unlock, vol30):
         add(-1 if unlock[1] >= 2 else 0, "Mở khóa sắp tới", f"{unlock[1]:.1f}% trong {max(1, unlock[0])} ngày".replace(".", ","))
     if r and r.get("hk"):
         add(-1, "Từng bị hack", f"{usd(r['hk'][1])}, {time.strftime('%m/%Y', time.gmtime(r['hk'][0]))}")
+    if dev:
+        ago = int((time.time() - dev["l"]) // DAY)
+        add(1 if dev["n"] >= 3 else 0 if ago <= 90 else -1, "Đội ngũ lập trình", f"{dev['n']} kho mã nguồn cập nhật trong 30 ngày" if dev["n"] else f"Mã nguồn công khai đã {ago} ngày không cập nhật")
     add(1 if vol30 >= 2e7 else 0 if vol30 >= 2e6 else -1, "Thanh khoản", f"{usd(vol30)} mỗi ngày trên {t.get('x') or 'Binance'}")
     k = [x[0] for x in out if x[0] is not None]
     if len(k) < 4:
@@ -335,6 +341,32 @@ def projects(tokens, get, cache, n=8):
     return st
 
 
+def coders(proj, cache, get, n=60):
+    """Đội ngũ còn làm việc không: số kho mã nguồn công khai có cập nhật trong 30 ngày, và lần cập nhật gần nhất. Giữ 7 ngày."""
+    f = cache / "coders.json"
+    st, now = json.loads(f.read_text("utf-8")) if f.exists() else {}, time.time()
+    org = {i: m[1] for i, p in proj.items() if (m := re.match(r"https://github\.com/([\w.\-]+)", p.get("g") or ""))}
+    for i in sorted((i for i in org if now - st.get(i, {}).get("t", 0) > 7 * DAY), key=lambda i: st.get(i, {}).get("t", 0))[:n]:
+        try:
+            L = [r for r in get(f"https://api.github.com/users/{org[i]}/repos?sort=pushed&per_page=50") if not r.get("fork")]
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                st[i] = {"t": round(now), "n": None}
+                continue
+            break
+        P = [calendar.timegm(time.strptime(r["pushed_at"], "%Y-%m-%dT%H:%M:%SZ")) for r in L if r.get("pushed_at")]
+        st[i] = {"t": round(now), "n": sum(now - x < 30 * DAY for x in P), "l": max(P, default=0) or None}
+    f.write_text(json.dumps(st), "utf-8")
+    return {i: x for i, x in st.items() if i in org and x.get("n") is not None and x.get("l")}
+
+
+def github(url):
+    h = {"User-Agent": "radar", "Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        h["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    return json.loads(_open(urllib.request.Request(url, headers=h)))
+
+
 def votes(proj, post):
     """Các cuộc bỏ phiếu của dự án trên Snapshot trong 21 ngày qua."""
     sp = {p["sn"]: i for i, p in proj.items() if p.get("sn")}
@@ -374,7 +406,7 @@ def state(cache):
         return {"log": [], "from": int(time.time() // DAY)}
 
 
-def build(radar, S, oc, sup, led=None):
+def build(radar, S, oc, sup, led=None, dev=None):
     """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json."""
     W, today, fund = wallets(oc.get("flow") or {}), int(time.time() // DAY), oc.get("fund") or {}
     b = S["bitcoin"]["c"]
@@ -391,7 +423,7 @@ def build(radar, S, oc, sup, led=None):
         old = sum(s["v"][-120:-30])
         sh = (sum(s["v"][-30:]) / v30) / (old / v90) if len(s["v"]) >= 120 and old else None
         ph, ev = accum(t, ps, oc, W, nx)
-        q, checks = quality(t, fund, u, nx, mean(s["v"][-30:]))
+        q, checks = quality(t, fund, u, nx, mean(s["v"][-30:]), (dev or {}).get(t["id"]))
         m, ml = attention(ps, s["c"], b, sh)
         if t["id"] == "bitcoin":                          # Bitcoin là mốc so sánh, xem bằng chu kỳ
             q, m, ml = None, None, []
@@ -421,13 +453,6 @@ def update(radar, S, get, cache, out_dir, warn, say):
     if st.get("rule") != RULE:                             # đổi luật thì sổ chấm của gom và xả phải tính lại từ đầu
         st["log"], st["rule"] = [x for x in st["log"] if x[1] not in ("gom", "xa")], RULE
         st["from2"] = today
-    V = build(radar, S, oc, sup, ledger(st, today, {}, px))
-    st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
-    V["led"], V["from"], V["from2"], V["from3"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"]
-    txt = json.dumps(st, separators=(",", ":"))
-    (cache / "view_state.json").write_text(txt, "utf-8")
-    (out_dir / "view_state.json").write_text(txt, "utf-8")
-
     def part(name, fn):
         f = cache / f"view_{name}.json"
         try:
@@ -437,11 +462,20 @@ def update(radar, S, get, cache, out_dir, warn, say):
         except Exception as e:
             warn.append(f"Tin dự án ({name}): không tải được ({type(e).__name__})")
             return json.loads(f.read_text("utf-8")) if f.exists() else {}
-    V["proj"] = part("proj", lambda: projects(radar["tokens"], get, cache))
+    proj = part("proj", lambda: projects(radar["tokens"], get, cache))
+    dev = part("dev", lambda: coders(proj, cache, github))
+    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev)
+    st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
+    V["led"], V["from"], V["from2"], V["from3"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"]
+    txt = json.dumps(st, separators=(",", ":"))
+    (cache / "view_state.json").write_text(txt, "utf-8")
+    (out_dir / "view_state.json").write_text(txt, "utf-8")
+
+    V["proj"] = proj
     V["news"] = part("news", lambda: news(radar["tokens"], fetch, cache))
     V["vote"] = part("vote", lambda: votes(V["proj"], post))
     V["at"] = int(time.time() * 1000)
     tmp = out_dir / "view.json.tmp"
     tmp.write_text(json.dumps(V, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
     tmp.replace(out_dir / "view.json")
-    say("  Kết luận: " + ", ".join(f"{k} {len(v)}" for k, v in V["ls"].items()) + f"; tin {len(V['news'])}, bỏ phiếu {len(V['vote'])}, hồ sơ {len(V['proj'])}")
+    say("  Kết luận: " + ", ".join(f"{k} {len(v)}" for k, v in V["ls"].items()) + f"; tin {len(V['news'])}, bỏ phiếu {len(V['vote'])}, hồ sơ {len(V['proj'])}, mã nguồn {len(dev)}")
