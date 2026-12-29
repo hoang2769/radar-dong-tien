@@ -16,7 +16,7 @@ from statistics import mean, median
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
 MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
-LISTS = ("gom", "xa", "tien", "tot")
+LISTS = ("gom", "xa", "tien", "tot", "bp", "du")
 RULE = 2                                                  # tăng lên mỗi khi đổi cách xét gom và xả
 
 
@@ -44,6 +44,23 @@ def price_state(c, v):
             "lo": min(w), "hi": max(c[-21:-1]), "r7": round((c[-1] / c[-8] - 1) * 100, 1), "r30": round((c[-1] / c[-31] - 1) * 100, 1),
             "ma": c[-1] > mean(c[-50:]), "sg": round(mean(vol[-7:]) / base, 2) if base else 1.0,
             "new_lo": c[-1] <= min(c[-21:-1])}
+
+
+def burst(c, v, p):
+    """Bứt phá và tăng quá nhanh, chỉ từ giá và khối lượng ngày. Trả về {"bp": [mấy ngày trước, khối lượng gấp mấy]} hoặc {"du": tăng gấp mấy}.
+    Đừng đuổi: từng gấp đôi trong 3 ngày, tính trong 14 ngày qua (kể cả giá đang chạy hôm nay).
+    Bứt phá: 3 ngày qua có ngày đóng cửa trên đỉnh 20 ngày với khối lượng từ 3 lần trung bình 30 ngày, và giá vẫn giữ trên đỉnh đó."""
+    if len(c) < 60 or len(v) != len(c) or not all(c[-60:]):
+        return {}
+    a, k = [*c, p], len(c)
+    top = max(a[j] / a[j - 3] for j in range(k - 13, k + 1))
+    if top >= 2:
+        return {"du": round(top, 1)}
+    for i in range(k - 1, k - 4, -1):
+        base, hi = mean(v[i - 30:i]), max(c[i - 20:i])
+        if base and c[i] > hi and v[i] >= 3 * base and p > hi:
+            return {"bp": [k - 1 - i, round(v[i] / base, 1)]}
+    return {}
 
 
 def wallets(flow):
@@ -378,7 +395,7 @@ def build(radar, S, oc, sup, led=None):
         m, ml = attention(ps, s["c"], b, sh)
         if t["id"] == "bitcoin":                          # Bitcoin là mốc so sánh, xem bằng chu kỳ
             q, m, ml = None, None, []
-        tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, "qd": quadrant(q, m), "ps": ps,
+        tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, **burst(s["c"], s["v"], t["p"]), "qd": quadrant(q, m), "ps": ps,
                        "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
                        "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else ((oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
     sec, m7 = sectors(radar, S)
@@ -389,6 +406,7 @@ def build(radar, S, oc, sup, led=None):
     lists = {"gom": pick(lambda x: x["ph"] == "gom", lambda i: (-net(tk[i]), -key[i])),
              "xa": pick(lambda x: x["ph"] == "xa", lambda i: (net(tk[i]), -key[i])),
              "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
+             "bp": pick(lambda x: "bp" in x, lambda i: -key[i]), "du": pick(lambda x: "du" in x, lambda i: -tk[i]["du"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
     return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}
 
@@ -404,7 +422,8 @@ def update(radar, S, get, cache, out_dir, warn, say):
         st["log"], st["rule"] = [x for x in st["log"] if x[1] not in ("gom", "xa")], RULE
         st["from2"] = today
     V = build(radar, S, oc, sup, ledger(st, today, {}, px))
-    V["led"], V["from"], V["from2"] = ledger(st, today, V["ls"], px), st["from"], st["from2"]
+    st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
+    V["led"], V["from"], V["from2"], V["from3"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"]
     txt = json.dumps(st, separators=(",", ":"))
     (cache / "view_state.json").write_text(txt, "utf-8")
     (out_dir / "view_state.json").write_text(txt, "utf-8")

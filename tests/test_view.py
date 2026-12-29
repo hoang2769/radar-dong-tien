@@ -37,6 +37,17 @@ class ViewTest(unittest.TestCase):
         self.assertEqual(ph({}, u=(3, 1.5)), "nhe")
         self.assertEqual(ph({}, u=(3, 5.0)), "xa")
 
+    def test_burst(self):
+        c, v = [10.0] * 80, [1e6] * 80
+        self.assertEqual(V.burst(c, v, 10), {})
+        self.assertEqual(V.burst(c[:-1] + [12.0], v[:-1] + [4e6], 12.5), {"bp": [0, 4.0]})
+        self.assertEqual(V.burst(c[:-1] + [12.0], v[:-1] + [2e6], 12.5), {})             # khối lượng chưa đủ
+        self.assertEqual(V.burst(c[:-1] + [12.0], v[:-1] + [4e6], 9.9), {})              # đã rơi lại dưới đỉnh cũ
+        self.assertEqual(V.burst(c[:-1] + [12.0], v[:-1] + [4e6], 25), {"du": 2.5})      # vọt trong ngày thì đừng đuổi
+        self.assertEqual(V.burst(c[:-10] + [21.0] * 10, v, 21), {"du": 2.1})
+        self.assertEqual(V.burst(c[:-30] + [21.0] * 30, v, 21), {})
+        self.assertEqual(V.burst([10.0] * 30, [1.0] * 30, 50), {})
+
     def test_trust(self):
         e = [[1, "a", 2], [1, "b", 1], [0, "c"]]
         good = {"gom": {"30": [25, 4.0, 60]}, "xa": {"30": [25, 4.0, 60]}}

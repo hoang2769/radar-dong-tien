@@ -86,6 +86,10 @@ def events(radar, oc, watch, old, since):
         v = ((oc.get("view") or {}).get("tk") or {}).get(t["id"]) or {}
         if v.get("ph") in ("gom", "keo", "xa"):
             out.append((f"g{t['id']}{v['ph']}", f"{'🔴' if v['ph'] == 'xa' else '🟢'} {t['s']}: {PHASE[v['ph']]}\n" + "\n".join("• " + e[1] for e in v["ev"] if e[0]) + f"\n{SITE}#token-{t['id']}"))
+        if v.get("bp"):
+            out.append((f"b{t['id']}", f"🚀 {t['s']} vừa vượt đỉnh 20 ngày, khối lượng gấp {v['bp'][1]:g} lần. Thử lại quá khứ: vẫn trượt nhiều hơn trúng, nhớ đặt cắt lỗ\n{SITE}#token-{t['id']}"))
+        if v.get("du"):
+            out.append((f"d{t['id']}", f"⛔ {t['s']} đã tăng gấp {v['du']:g} lần trong 3 ngày. Đừng mua đuổi: trước đây chỉ 16% còn lời sau 30 ngày\n{SITE}#token-{t['id']}"))
         for end, title, link, stt in (oc.get("view") or {}).get("vote", {}).get(t["id"], []):
             if stt == "active":
                 out.append((f"v{link[-20:]}", f"🗳 {t['s']} đang bỏ phiếu: {title}\n{link}"))
