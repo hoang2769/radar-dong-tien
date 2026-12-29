@@ -241,7 +241,7 @@ def gem(t, x, nx):
     if not 2e7 <= (t["mc"] or 0) <= 5e8 or x["q"] is None:
         return None
     rev = next((c[0] for c in x["qc"] if c[1] == "Doanh thu"), 0)
-    return [int(bool(k)) for k in (x["q"] >= 60, rev > 0, (x["m"] or 0) >= 2, (t.get("circ") or 0) >= 60, not nx or nx[0] > 30 or nx[1] < 1,
+    return [int(bool(k)) for k in (x["q"] >= 60, (rev or 0) > 0, (x["m"] or 0) >= 2, (t.get("circ") or 0) >= 60, not nx or nx[0] > 30 or nx[1] < 1,
                                    (t.get("vol") or 0) >= max(1e6, t["mc"] * .02), x["ph"] != "xa", (t.get("d30") or 0) < 60 and "du" not in x)]
 
 
@@ -517,4 +517,5 @@ def update(radar, S, get, cache, out_dir, warn, say):
     tmp = out_dir / "view.json.tmp"
     tmp.write_text(json.dumps(V, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
     tmp.replace(out_dir / "view.json")
+    (cache / "view_last.json").write_bytes((out_dir / "view.json").read_bytes())
     say("  Kết luận: " + ", ".join(f"{k} {len(v)}" for k, v in V["ls"].items()) + f"; tin {len(V['news'])}, bỏ phiếu {len(V['vote'])}, hồ sơ {len(V['proj'])}, mã nguồn {len(dev)}")

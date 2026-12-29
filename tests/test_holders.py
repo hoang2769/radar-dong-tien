@@ -87,6 +87,7 @@ class HoldersTest(unittest.TestCase):
         self.assertEqual(V.gem(t, x, None), [1] * 8)
         self.assertEqual(V.gem(t | {"d30": 90}, x | {"ph": "xa"}, (10, 5))[4:], [0, 1, 0, 0])
         self.assertIsNone(V.gem(t | {"mc": 1e9}, x, None))
+        self.assertEqual(V.gem(t, x | {"qc": [[None, "Doanh thu", "Là đồng tiền"]]}, None)[1], 0)   # DASH, ETC không xét doanh thu
 
 
 if __name__ == "__main__":

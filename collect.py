@@ -5,6 +5,7 @@
   python3 collect.py --tokens 100
 Tùy chọn: đặt biến môi trường COINGECKO_KEY (key Demo miễn phí) để tải nhanh hơn.
 """
+import traceback
 import argparse, base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -643,7 +644,11 @@ def build(limit):
         import view
         view.update(data, json.loads(json.dumps(series)), get, CACHE, OUT, warn, say)
     except Exception as e:
-        warn.append(f"Kết luận từng token: không cập nhật được ({type(e).__name__}: {e})")
+        warn.append(f"Kết luận từng token: không cập nhật được ({type(e).__name__}: {e}), dùng bản gần nhất")
+        traceback.print_exc()
+        old = CACHE / "view_last.json"                     # thà cũ vài giờ còn hơn trang trống
+        if old.exists() and time.time() - old.stat().st_mtime < 2 * 86400:
+            (OUT / "view.json").write_bytes(old.read_bytes())
     for w in warn:
         say("Lưu ý:", w)
     say(f"Xong sau {time.time() - t0:.0f}s")
