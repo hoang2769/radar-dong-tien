@@ -108,8 +108,8 @@ def accum(t, ps, oc, w, unlock):
         m = next((x for x in reversed(cyc["mvrv"]) if x is not None), None)
         if m and (m < 1.1 or m > 2.4):
             ev.append([0, f"Giá {'sát hoặc dưới' if m < 1.1 else 'cao hơn nhiều so với'} giá vốn trung bình"])
-    elif f and f["res"] > 1e6:
-        seen, n, days = True, f["o7"] - f["i7"], max(1, round((oc["flow"].get("cov7") or 168) / 24))
+    elif f and f["res"] > 1e6 and f.get("cov", 99) >= 24:     # chain khác: chưa đủ một ngày thì chưa kết luận
+        seen, n, days = True, f["o7"] - f["i7"], max(1, round((f.get("cov") or oc["flow"].get("cov7") or 168) / 24))
         p = net = n / f["res"] * 100
         if abs(n) >= 25e4 and abs(p) >= 1:
             ev.append([1 if n > 0 else -1, f"{usd(n)} {'rút khỏi' if n > 0 else 'nạp lên'} sàn trong {days} ngày ({pc(-p, 1)} lượng trên sàn)", 2 if abs(p) >= 3 and big_for(n) == 2 else 1])
@@ -193,7 +193,8 @@ def quality(t, fund, sup, unlock, vol30, dev=None):
         add(-1, "Từng bị hack", f"{usd(r['hk'][1])}, {time.strftime('%m/%Y', time.gmtime(r['hk'][0]))}")
     if dev:
         ago = int((time.time() - dev["l"]) // DAY)
-        add(1 if dev["n"] >= 3 else 0 if ago <= 90 else -1, "Đội ngũ lập trình", f"{dev['n']} kho mã nguồn cập nhật trong 30 ngày" if dev["n"] else f"Mã nguồn công khai đã {ago} ngày không cập nhật")
+        # Kho im lặng lâu có thể chỉ vì dự án đã chuyển sang kho khác, nên không trừ điểm
+        add(1 if dev["n"] >= 3 else 0 if ago <= 90 else None, "Đội ngũ lập trình", f"{dev['n']} kho mã nguồn cập nhật trong 30 ngày" if dev["n"] else f"Mã nguồn công khai đã {ago} ngày không cập nhật, có thể đã chuyển kho")
     add(1 if vol30 >= 2e7 else 0 if vol30 >= 2e6 else -1, "Thanh khoản", f"{usd(vol30)} mỗi ngày trên {t.get('x') or 'Binance'}")
     k = [x[0] for x in out if x[0] is not None]
     if len(k) < 4:
@@ -345,17 +346,18 @@ def coders(proj, cache, get, n=60):
     """Đội ngũ còn làm việc không: số kho mã nguồn công khai có cập nhật trong 30 ngày, và lần cập nhật gần nhất. Giữ 7 ngày."""
     f = cache / "coders.json"
     st, now = json.loads(f.read_text("utf-8")) if f.exists() else {}, time.time()
-    org = {i: m[1] for i, p in proj.items() if (m := re.match(r"https://github\.com/([\w.\-]+)", p.get("g") or ""))}
-    for i in sorted((i for i in org if now - st.get(i, {}).get("t", 0) > 7 * DAY), key=lambda i: st.get(i, {}).get("t", 0))[:n]:
+    moved = {"solana": "anza-xyz"}                         # CoinGecko còn ghi kho cũ đã đóng
+    org = {i: moved.get(i, m[1]) for i, p in proj.items() if (m := re.match(r"https://github\.com/([\w.\-]+)", p.get("g") or ""))}
+    for i in sorted((i for i in org if now - st.get(i, {}).get("t", 0) > 7 * DAY or st[i].get("o") != org[i]), key=lambda i: st.get(i, {}).get("t", 0))[:n]:
         try:
             L = [r for r in get(f"https://api.github.com/users/{org[i]}/repos?sort=pushed&per_page=50") if not r.get("fork")]
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                st[i] = {"t": round(now), "n": None}
+                st[i] = {"t": round(now), "o": org[i], "n": None}
                 continue
             break
         P = [calendar.timegm(time.strptime(r["pushed_at"], "%Y-%m-%dT%H:%M:%SZ")) for r in L if r.get("pushed_at")]
-        st[i] = {"t": round(now), "n": sum(now - x < 30 * DAY for x in P), "l": max(P, default=0) or None}
+        st[i] = {"t": round(now), "o": org[i], "n": sum(now - x < 30 * DAY for x in P), "l": max(P, default=0) or None}
     f.write_text(json.dumps(st), "utf-8")
     return {i: x for i, x in st.items() if i in org and x.get("n") is not None and x.get("l")}
 
@@ -429,7 +431,7 @@ def build(radar, S, oc, sup, led=None, dev=None):
             q, m, ml = None, None, []
         tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, **burst(s["c"], s["v"], t["p"]), "qd": quadrant(q, m), "ps": ps,
                        "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
-                       "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else ((oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
+                       "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else (((oc.get("flow") or {}).get("t", {}).get(t["id"]) or {}).get("cov") or (oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
     sec, m7 = sectors(radar, S)
     liq = {t["id"] for t in radar["tokens"] if (t.get("vol") or 0) >= 3e6}
     key = {t["id"]: t["mc"] for t in radar["tokens"]}

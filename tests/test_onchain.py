@@ -216,6 +216,40 @@ def sample():
     return r, o
 
 
+class Chains(unittest.TestCase):
+    def test_net_and_reset(self):
+        import chains as C
+        now, S = 1e6 * 1.0, []
+        for h, x in enumerate([100, 110, 104, 50, 52]):         # quãng 104 -> 50 là sàn đổi ví
+            S = C.add(S, now + h * 3600, {"a": "k"}, {"a": x})
+        i, o, cov = C.net(S, "a", now + 4 * 3600, 24)
+        self.assertEqual((i, o, cov), (12, 6, 4))
+        S = C.add(S, now + 5 * 3600, {"a": "khac"}, {"a": 900})  # đổi danh sách ví: không so với số cũ
+        self.assertEqual(C.net(S, "a", now + 5 * 3600, 24), (0, 0, 0))
+
+    def test_flows(self):
+        import chains as C, tempfile
+        from pathlib import Path
+        T = [{"id": "a", "p": 1, "mc": 1000}, {"id": "b", "p": 1, "mc": 1000}, {"id": "c", "p": 1, "mc": 1e6}]
+        A = lambda n: "0x" + str(n) * 40
+        plat = {"a": {"base": A(1)}, "b": {"base": A(2), "arbitrum-one": A(3)}, "c": {"base": A(4)}}
+        dead = set()
+
+        def post(url, body):
+            if any(d in url for d in dead):
+                raise OSError("hỏng")
+            return {"result": body["params"][0]["data"]}
+        dec = lambda calls: [0 if d == "313ce567" else 100 for _, d in calls]
+        with tempfile.TemporaryDirectory() as d:
+            run = lambda w: C.flows(T, plat, set(), [A(8), A(9)], post, lambda b: b, dec, "m", Path(d), w, lambda s: 0)
+            r = run([])
+            self.assertEqual({k: (x["sh"], x["ch"]) for k, x in r.items()}, {"a": (20, "Base"), "b": (40, "Base")})   # c quá ít trên sàn
+            dead.add("arbitrum")
+            w = []
+            self.assertEqual(set(run(w)), {"a"})                # một chain hỏng: token nằm ở đó không bị tính là rút
+            self.assertEqual(len(w), 1)
+
+
 class Alerts(unittest.TestCase):
     def test_events(self):
         r, o = sample()

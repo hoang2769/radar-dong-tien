@@ -61,7 +61,7 @@ class ViewTest(unittest.TestCase):
         self.assertEqual({k: x["n"] for k, x in r.items()}, {"a": 1, "b": 0})
         t = {"id": "z", "mc": 1e8, "circ": 90}
         k = lambda dv: {x[1]: x[0] for x in V.quality(t, {}, {}, None, 1e6, dv)[1]}.get("Đội ngũ lập trình")
-        self.assertEqual([k(r["a"]), k(r["b"]), k({"n": 5, "l": time.time()}), k(None)], [0, -1, 1, None])
+        self.assertEqual([k(r["a"]), k(r["b"]), k({"n": 5, "l": time.time()}), k(None)], [0, None, 1, None])
 
     def test_trust(self):
         e = [[1, "a", 2], [1, "b", 1], [0, "c"]]

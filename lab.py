@@ -423,7 +423,7 @@ def context(oc, tokens):
     sym = {t["id"]: t["s"] for t in tokens}
     flow = {}
     for i, f in ((oc.get("flow") or {}).get("t") or {}).items():
-        if sym.get(i) in COINS and f.get("res", 0) > 1e7 and abs(f["o"] - f["i"]) >= 5e5:
+        if "ch" not in f and sym.get(i) in COINS and f.get("res", 0) > 1e7 and abs(f["o"] - f["i"]) >= 5e5:
             flow[sym[i]] = (f["o"] - f["i"]) / f["res"]
     return {"whale": {c[0]: c[1:5] for c in ((oc.get("hl") or {}).get("c") or [])}, "chain": flow}
 

@@ -7,6 +7,7 @@ Coinbase không công bố nên dùng các ví được gắn nhãn công khai).
 import json, math, re, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import chains as C
 import wallets as W
 from pathlib import Path
 
@@ -115,8 +116,9 @@ def summarize(hours, now, price, w):
     return out
 
 
-def exchange_flows(tokens, platforms, cache, warn, say):
+def exchange_flows(tokens, plat, cache, warn, say):
     """Token nào đang được nạp lên hay rút khỏi sàn trên Ethereum."""
+    platforms = {i: p["ethereum"] for i, p in plat.items() if "ethereum" in p}
     wl = json.loads((ROOT / "exchange_wallets.json").read_text("utf-8"))
     owner = {pad(a): n for n, L in wl.items() for a in L}
     keys = list(owner)
@@ -245,6 +247,10 @@ def exchange_flows(tokens, platforms, cache, warn, say):
         out[cid] = {"res": round(x * price.get(cid, 0)), "sh": round(x / circ[cid] * 100, 2) if circ.get(cid) else None,
                     "c7": c(7), "c30": c(30), "i": round(i), "o": round(o), "i7": round(i7), "o7": round(o7),
                     "eth": round(share.get(cid, 1) * 100)}
+    try:
+        out |= C.flows(tokens, plat, set(out), keys, post, encode_calls, decode_calls, MULTICALL, cache, warn, say)
+    except Exception as e:
+        warn.append(f"Nạp rút sàn trên chain khác: không tải được ({type(e).__name__})")
     total = {}
     for d in st["wallets"].values():
         for k, x in d.items():
@@ -591,10 +597,11 @@ def build(tokens, get, cache, out_dir, warn, say):
     keep.mkdir(parents=True, exist_ok=True)
 
     def platforms():
-        f = cache / "platforms.json"
+        f = cache / "platforms2.json"
         if not f.exists() or time.time() - f.stat().st_mtime > 5 * 86400:
             L = get("https://api.coingecko.com/api/v3/coins/list?include_platform=true")
-            f.write_text(json.dumps({c["id"]: c["platforms"]["ethereum"] for c in L if (c.get("platforms") or {}).get("ethereum")}), "utf-8")
+            keep = {"ethereum", *C.RPC}
+            f.write_text(json.dumps({c["id"]: p for c in L if (p := {k: a for k, a in (c.get("platforms") or {}).items() if k in keep and a})}), "utf-8")
         return json.loads(f.read_text("utf-8"))
 
     parts = [("flow", "Nạp rút sàn", 0, lambda: exchange_flows(tokens, platforms(), cache, warn, say)),
