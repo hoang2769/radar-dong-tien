@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radar dòng tiền</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0a12">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#12100e">
 <meta name="claude:search" content="Ứng dụng web theo dõi dòng tiền crypto, nền tối, có thanh bên: khối lượng theo sàn, mua bán ròng, phái sinh, nhiệt và đột biến ngành, bản đồ tích lũy, so sánh token, bảng điều khiển với nhiệt thị trường và khối lượng theo sàn, bản đồ bong bóng, nhóm ngành, bảng lọc khoảng 200 token, trang chi tiết từng token và phần kiểm chứng điểm số. Crypto money flow dashboard, bubble map, token screener.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="app.css"></head><body>
 <div class="app" id="shell">
 <aside class="side" id="side" aria-label="Thanh bên">
- <a class="brand" href="#today"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#5b45e0"/><path d="M5 20c4 0 4-9 8-9s4 11 8 11 3-7 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="11" r="2.6" fill="#3fdc9c"/></svg>Radar dòng tiền</a>
+ <a class="brand" href="#today"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#f0b64a"/><path d="M5 20c4 0 4-9 8-9s4 11 8 11 3-7 6-7" fill="none" stroke="#1d1606" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="11" r="2.8" fill="#0b6f69"/></svg>Radar dòng tiền</a>
  <nav class="nav" id="nav" aria-label="Trang chính"></nav>
  <div class="jump"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="jump" type="search" placeholder="Tìm token" aria-label="Tìm nhanh token" autocomplete="off"><kbd>/</kbd><div id="res" hidden></div></div>
  <div class="grp" id="fav"></div><div class="grp" id="rec"></div>
@@ -17,7 +17,7 @@
  <div class="tt"><h1 id="h1">Radar dòng tiền</h1><small class="mut" id="sub">Đang tải dữ liệu…</small></div><small class="mut" id="age"></small><button id="ref" hidden>Cập nhật</button></header>
  <nav id="subs" aria-label="Trang con" hidden></nav>
  <main id="app"></main>
- <footer class="foot">Nguồn: Binance, CoinGecko, DefiLlama, Coin Metrics, Hyperliquid, Deribit, GeckoTerminal và blockchain Ethereum. Công cụ cá nhân để tham khảo, không phải lời khuyên đầu tư.</footer>
+ <footer class="foot">Nguồn: Binance, CoinGecko, DefiLlama, Coin Metrics, Hyperliquid, Deribit, GeckoTerminal, Ethplorer và blockchain Ethereum. Công cụ cá nhân để tham khảo, không phải lời khuyên đầu tư.</footer>
 </div></div>
 <nav class="tabs" id="tabs" aria-label="Trang chính trên điện thoại"></nav>
 <div id="tip" hidden></div>
@@ -28,6 +28,7 @@
 <script src="heat.js"></script>
 <script src="majors.js"></script>
 <script src="home.js"></script>
+<script src="extra.js"></script>
 <script src="live.js"></script>
 <script src="bubbles.js"></script>
 <script src="app.js"></script>

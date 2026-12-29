@@ -8,6 +8,7 @@ import json, math, re, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import chains as C
+import holders as HD
 import wallets as W
 from pathlib import Path
 
@@ -595,6 +596,7 @@ def build(tokens, get, cache, out_dir, warn, say):
     """Mỗi phần tự đứng được: phần nào lỗi thì dùng bản đã lưu trong 24 giờ, phần khác vẫn chạy."""
     keep = cache / "onchain_parts"
     keep.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     def platforms():
         f = cache / "platforms2.json"
@@ -637,7 +639,13 @@ def build(tokens, get, cache, out_dir, warn, say):
     # Nguồn khác nhau nên chạy song song được
     with ThreadPoolExecutor(5) as ex:
         got = dict(ex.map(one, parts))
-    got |= dict([one(("liq", "Bản đồ thanh lý", .9, lambda: liq_map(get, say)))])   # chạy sau, để không giành lượt gọi với phần cá voi
+    # Chạy sau: bản đồ thanh lý khỏi giành lượt gọi với phần cá voi, người nắm giữ cần sẵn địa chỉ hợp đồng
+    node = {"ethereum": RPC} | {c: u for c, (_, u) in C.RPC.items()}
+    late = [("liq", "Bản đồ thanh lý", .9, lambda: liq_map(get, say)),
+            ("hold", "Người nắm giữ", 0, lambda: HD.update(tokens, platforms(), post, node, cache, out_dir, say))]
+    with ThreadPoolExecutor(2) as ex:
+        got |= dict(ex.map(one, late))
+    got.pop("hold", None)                                  # có tệp riêng holders.json
     data = {"built": int(time.time() * 1000), "at": {k: int(v["t"] * 1000) for k, v in got.items() if v},
             **{k: v["d"] for k, v in got.items() if v}}
     out_dir.mkdir(parents=True, exist_ok=True)

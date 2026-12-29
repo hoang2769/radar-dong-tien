@@ -19,7 +19,7 @@ from statistics import mean, median
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
 MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
-LISTS = ("gom", "xa", "tien", "tot", "bp", "du")
+LISTS = ("gom", "xa", "tien", "tot", "bp", "du", "gem", "vi")
 RULE = 2                                                  # tăng lên mỗi khi đổi cách xét gom và xả
 
 
@@ -236,6 +236,15 @@ def quadrant(q, m):
     return ("tot" if m >= 3 else "cho") if q >= 60 else ("luot" if m >= 3 else "tranh")
 
 
+def gem(t, x, nx):
+    """Tám điều kiện độc lập cho token nhỏ (20–500 triệu USD). Đặt theo lẽ thường, không chỉnh theo giá quá khứ."""
+    if not 2e7 <= (t["mc"] or 0) <= 5e8 or x["q"] is None:
+        return None
+    rev = next((c[0] for c in x["qc"] if c[1] == "Doanh thu"), 0)
+    return [int(bool(k)) for k in (x["q"] >= 60, rev > 0, (x["m"] or 0) >= 2, (t.get("circ") or 0) >= 60, not nx or nx[0] > 30 or nx[1] < 1,
+                                   (t.get("vol") or 0) >= max(1e6, t["mc"] * .02), x["ph"] != "xa", (t.get("d30") or 0) < 60 and "du" not in x)]
+
+
 def sectors(radar, S):
     """Phần khối lượng của từng ngành, 7 ngày so với 30 ngày trước đó. Bỏ BTC và ETH vì át hết các token khác."""
     T = [t for t in radar["tokens"] if t["id"] in S and t["id"] not in ("bitcoin", "ethereum")]
@@ -408,7 +417,7 @@ def state(cache):
         return {"log": [], "from": int(time.time() // DAY)}
 
 
-def build(radar, S, oc, sup, led=None, dev=None):
+def build(radar, S, oc, sup, led=None, dev=None, own=None):
     """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json."""
     W, today, fund = wallets(oc.get("flow") or {}), int(time.time() // DAY), oc.get("fund") or {}
     b = S["bitcoin"]["c"]
@@ -429,9 +438,14 @@ def build(radar, S, oc, sup, led=None, dev=None):
         m, ml = attention(ps, s["c"], b, sh)
         if t["id"] == "bitcoin":                          # Bitcoin là mốc so sánh, xem bằng chu kỳ
             q, m, ml = None, None, []
-        tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, **burst(s["c"], s["v"], t["p"]), "qd": quadrant(q, m), "ps": ps,
+        x = tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, **burst(s["c"], s["v"], t["p"]), "qd": quadrant(q, m), "ps": ps,
                        "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
                        "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else (((oc.get("flow") or {}).get("t", {}).get(t["id"]) or {}).get("cov") or (oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
+        w = ((own or {}).get(t["id"]) or {}).get("w")
+        if w and w["n"] >= 5:                              # đủ 5 ngày mới tính là ví lớn đang gom thêm
+            x["vi"] = w["d"]
+        if (g := gem(t, x, nx)):
+            x["gem"] = g
     sec, m7 = sectors(radar, S)
     liq = {t["id"] for t in radar["tokens"] if (t.get("vol") or 0) >= 3e6}
     key = {t["id"]: t["mc"] for t in radar["tokens"]}
@@ -441,6 +455,8 @@ def build(radar, S, oc, sup, led=None, dev=None):
              "xa": pick(lambda x: x["ph"] == "xa", lambda i: (net(tk[i]), -key[i])),
              "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
              "bp": pick(lambda x: "bp" in x, lambda i: -key[i]), "du": pick(lambda x: "du" in x, lambda i: -tk[i]["du"]),
+             "gem": sorted((i for i, x in tk.items() if x.get("gem") and x["gem"][0] and sum(x["gem"]) >= 7), key=lambda i: (-sum(tk[i]["gem"]), -tk[i]["q"])),
+             "vi": pick(lambda x: x.get("vi", 0) >= .5, lambda i: -tk[i]["vi"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
     return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}
 
@@ -466,9 +482,10 @@ def update(radar, S, get, cache, out_dir, warn, say):
             return json.loads(f.read_text("utf-8")) if f.exists() else {}
     proj = part("proj", lambda: projects(radar["tokens"], get, cache))
     dev = part("dev", lambda: coders(proj, cache, github))
-    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev)
+    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"))
+    st.setdefault("from4", today)                          # ngày bắt đầu ghi gem và ví lớn gom thêm
     st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
-    V["led"], V["from"], V["from2"], V["from3"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"]
+    V["led"], V["from"], V["from2"], V["from3"], V["from4"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"], st["from4"]
     txt = json.dumps(st, separators=(",", ":"))
     (cache / "view_state.json").write_text(txt, "utf-8")
     (out_dir / "view_state.json").write_text(txt, "utf-8")
