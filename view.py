@@ -19,7 +19,7 @@ from statistics import mean, median
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
 MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
-LISTS = ("gom", "xa", "tien", "tot", "bp", "du", "gem", "vi")
+LISTS = ("gom", "xa", "tien", "tot", "bp", "du", "gem", "vi", "dg")
 RULE = 2                                                  # tăng lên mỗi khi đổi cách xét gom và xả
 
 
@@ -245,6 +245,22 @@ def gem(t, x, nx):
                                    (t.get("vol") or 0) >= max(1e6, t["mc"] * .02), x["ph"] != "xa", (t.get("d30") or 0) < 60 and "du" not in x)]
 
 
+def score(t, oc, own):
+    """Điểm gom 0–100 (50 là cân bằng), trung bình của tối đa ba phần độc lập: lệnh mua bán chủ động 30 ngày,
+    tiền rút khỏi sàn 7 ngày so với vốn hóa, và phần nguồn cung ví lớn nắm thêm. Dưới hai phần thì không chấm."""
+    lin = lambda x, a: round(max(0, min(100, 50 + x / a * 50)))
+    i, cyc = t["id"], (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(t["id"], ""))
+    f, w, out = (oc.get("flow") or {}).get("t", {}).get(i), (own.get(i) or {}).get("w"), None
+    if cyc:
+        out = -btc_net(cyc)
+    elif f and f["res"] > 1e6 and f.get("cov", 99) >= 24:
+        out = f["o7"] - f["i7"]
+    p = [None if (t.get("sc") or {}).get("accum") is None else round(t["sc"]["accum"]), None if out is None else lin(out / t["mc"] * 100, .5),
+         lin(w["d"], .5) if w and w["n"] >= 3 else None]
+    L = [x for x in p if x is not None]
+    return [round(mean(L)), *p] if len(L) > 1 else None
+
+
 def sectors(radar, S):
     """Phần khối lượng của từng ngành, 7 ngày so với 30 ngày trước đó. Bỏ BTC và ETH vì át hết các token khác."""
     T = [t for t in radar["tokens"] if t["id"] in S and t["id"] not in ("bitcoin", "ethereum")]
@@ -444,6 +460,8 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None):
         w = ((own or {}).get(t["id"]) or {}).get("w")
         if w and w["n"] >= 5:                              # đủ 5 ngày mới tính là ví lớn đang gom thêm
             x["vi"] = w["d"]
+        if (g := score(t, oc, own or {})):
+            x["dg"] = g
         if (g := gem(t, x, nx)):
             x["gem"] = g
     sec, m7 = sectors(radar, S)
@@ -456,6 +474,7 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None):
              "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
              "bp": pick(lambda x: "bp" in x, lambda i: -key[i]), "du": pick(lambda x: "du" in x, lambda i: -tk[i]["du"]),
              "gem": sorted((i for i, x in tk.items() if x.get("gem") and x["gem"][0] and sum(x["gem"]) >= 7), key=lambda i: (-sum(tk[i]["gem"]), -tk[i]["q"])),
+             "dg": pick(lambda x: x.get("dg", [0])[0] >= 65, lambda i: -tk[i]["dg"][0]),
              "vi": pick(lambda x: x.get("vi", 0) >= .5, lambda i: -tk[i]["vi"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
     return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}
@@ -483,9 +502,10 @@ def update(radar, S, get, cache, out_dir, warn, say):
     proj = part("proj", lambda: projects(radar["tokens"], get, cache))
     dev = part("dev", lambda: coders(proj, cache, github))
     V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"))
+    st.setdefault("from5", today)                          # ngày bắt đầu ghi điểm gom
     st.setdefault("from4", today)                          # ngày bắt đầu ghi gem và ví lớn gom thêm
     st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
-    V["led"], V["from"], V["from2"], V["from3"], V["from4"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"], st["from4"]
+    V["led"], V["from"], V["from2"], V["from3"], V["from4"], V["from5"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"], st["from4"], st["from5"]
     txt = json.dumps(st, separators=(",", ":"))
     (cache / "view_state.json").write_text(txt, "utf-8")
     (out_dir / "view_state.json").write_text(txt, "utf-8")

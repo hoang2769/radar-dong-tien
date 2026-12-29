@@ -22,7 +22,12 @@ WEEK = {"p": "price_close", "mvrv": "mvrv", "nupl": "nupl", "rp": "realized_pric
 DAYS = {"p": "price_close", "rp": "realized_price", "tmm": "true_market_mean", "sthp": "sth_realized_price", "lthp": "lth_realized_price", "ma200": "price_sma_200w",
         "sopr": "adjusted_sopr_24h", "ssopr": "sth_sopr_24h", "lsopr": "lth_sopr_24h", "lths": "lth_supply", "sths": "sth_supply", "prof": "supply_in_profit_share",
         "gain": "realized_profit_sum_24h", "loss": "realized_loss_sum_24h", "cap": "realized_cap", "cdd": "coindays_destroyed", "hash": "hashrate_sma_1m",
-        "mvrv": "mvrv", "nupl": "nupl", "sthm": "sth_mvrv", "puell": "puell_multiple", "rr": "reserve_risk", "rhodl": "rhodl_ratio", "mayer": "mayer_multiple"}
+        "mvrv": "mvrv", "nupl": "nupl", "sthm": "sth_mvrv", "puell": "puell_multiple", "rr": "reserve_risk", "rhodl": "rhodl_ratio", "mayer": "mayer_multiple",
+        "bal": "balanced_price", "dlt": "delta_price"}
+# Tuổi coin: từ lần chuyển gần nhất tới nay
+AGE = [["Dưới 1 ngày", ["1h_to_1d"]], ["1–7 ngày", ["1d_to_1w"]], ["1–4 tuần", ["1w_to_1m"]], ["1–3 tháng", ["1m_to_2m", "2m_to_3m"]],
+       ["3–6 tháng", ["3m_to_4m", "4m_to_5m", "5m_to_6m"]], ["6–12 tháng", ["6m_to_9m", "9m_to_1y"]], ["1–2 năm", ["1y_to_18m", "18m_to_2y"]], ["2–3 năm", ["2y_to_3y"]],
+       ["3–5 năm", ["3y_to_4y", "4y_to_5y"]], ["5–7 năm", ["5y_to_6y", "6y_to_7y"]], ["7–10 năm", ["7y_to_8y", "8y_to_10y"]], ["Trên 10 năm", ["10y_to_12y", "12y_to_15y", "over_15y"]]]
 CB = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]
 # Nhóm ví theo số BTC đang giữ. Nhóm trên 10.000 BTC phần lớn là ví lạnh của sàn và quỹ
 COH = [["Dưới 1 BTC", ["balance_1m_to_10m_sats_supply", "balance_10m_to_100m_sats_supply"]], ["1–10 BTC", ["balance_1_to_10_btc_supply"]],
@@ -123,6 +128,42 @@ def bitview(get, names, index, start):
     return dates, {s: v[:len(dates)] for s, v in out.items()}
 
 
+def ahead(p, rp, x=.15, n=30, ma=50):
+    """Trong những ngày trước đây giống hôm nay, giá đóng cửa chạm +x hay −x trước trong n ngày tới.
+    Giống nhau xét bằng hai thứ: giá trên hay dưới trung bình `ma` ngày, và giá so với giá vốn chung (dưới 1,1; 1,1–2,4; trên 2,4)."""
+    def state(i):
+        m = p[i] / rp[i]
+        return p[i] > mean(p[i - ma + 1:i + 1]), 0 if m < 1.1 else 1 if m <= 2.4 else 2
+
+    def first(i):
+        for y in p[i + 1:i + n + 1]:
+            if y >= p[i] * (1 + x):
+                return "u"
+            if y <= p[i] * (1 - x):
+                return "d"
+        return "f"
+
+    def count(I):
+        if not I:
+            return None
+        F, r = [first(i) for i in I], sorted((p[i + n] / p[i] - 1) * 100 for i in I)
+        ep = 1 + sum(b - a > n for a, b in zip(I, I[1:]))   # các ngày cách nhau dưới n ngày là cùng một đợt
+        return {**{k: round(F.count(k) / len(F) * 100) for k in "udf"}, "n": len(I), "ep": ep, "med": rnd(r[len(r) // 2], 3), "lo": rnd(r[len(r) // 10], 3), "hi": rnd(r[-1 - len(r) // 10], 3)}
+    I, now = range(ma, len(p) - n), state(len(p) - 1)
+    S = {i: state(i) for i in I}
+    return {"x": x * 100, "days": n, "p": p[-1], "tr": int(now[0]), "mv": now[1], "all": count(list(I)),
+            "both": count([i for i in I if S[i] == now]), "one": count([i for i in I if S[i][0] == now[0]])}
+
+
+def ages(X):
+    """Mỗi nhóm tuổi: [tên, số BTC, giá vốn trung bình]. Gộp nhiều chuỗi thì cân theo số coin."""
+    out, v = [], lambda a, k: next((y for y in reversed(X[f"age_{a}_{k}"]) if y is not None), 0)
+    for n, L in AGE:
+        s = sum(v(a, "supply") for a in L)
+        out.append([n, rnd(s), rnd(sum(v(a, "supply") * v(a, "realized_price") for a in L) / s) if s else None])
+    return out
+
+
 def btc(get):
     coh = [x for _, L in COH for x in L]
     wd, W = bitview(get, list(dict.fromkeys([*WEEK.values(), *coh])), "week1", "2012-01-01")
@@ -140,6 +181,11 @@ def btc(get):
     s = blend(list(R.values()), 4)
     out |= {"score": [rnd(x, 3) for x in s], "now": round(min(100, mean(min(100, x) for x in cur.values()))), "rk": {k: round(min(100, x)) for k, x in cur.items()},
             "bt": table(s, w["p"], 52, 8, wd), "ibt": {k: table(r, w["p"], 52, 8, wd) for k, r in R.items()}, "cb": [[k, rnd(v[-1])] for k, v in zip(CB, C.values())]}
+    _, L = bitview(get, [DAYS["p"], DAYS["rp"]], "day1", "2014-10-01")
+    Q = [(a, b) for a, b in zip(L[DAYS["p"]], L[DAYS["rp"]]) if a and b][:done]
+    out["sc"] = {"from": "2014-10-01", **ahead([a for a, _ in Q], [b for _, b in Q])}
+    _, A = bitview(get, [f"age_{a}_{k}" for _, L in AGE for a in L for k in ("realized_price", "supply")], "day1", (date.today() - timedelta(days=2)).isoformat())
+    out["age"] = ages(A)
     # Nhóm ví
     add = lambda D, L: [sum(z) for z in zip(*(D[x] for x in L))]
     G, T, wt = [], [], []

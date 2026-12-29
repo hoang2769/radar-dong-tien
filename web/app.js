@@ -138,9 +138,9 @@ function method(){const verdict=x=>Math.abs(x.t)<2?'Chưa thấy tác dụng':Ma
 
 // Khung ứng dụng
 // Mỗi mục: [trang, tên, tên ngắn trên điện thoại, biểu tượng, các trang con]. Trang con hiện thành thẻ ở đầu trang.
-const NAV=[['',[['today','Hôm nay','Hôm nay','<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',[['today','Hôm nay'],['mine','Lệnh của tôi']]],
+const NAV=[['',[['today','Hôm nay','Hôm nay','<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',[['today','Hôm nay'],['port','Danh mục'],['mine','Lệnh của tôi']]],
 ['cycle','BTC, ETH, SOL','BTC, ETH','<path d="M9 4v16M13 4v3M13 17v3M7 7h7a2.5 2.5 0 0 1 0 5H7m0 0h8a2.5 2.500 0 0 1 0 5H7"/>'],
-['gom','Săn đáy','Săn đáy','<path d="M3 13c0-4 4-6 9-6 4 0 6 2 6 5 0 4-3 6-8 6-4 0-7-2-7-5z"/><path d="M18 12c2 0 3-2 3-4M7 12h.01"/>',[['gom','Ai đang gom'],['whales','Lệnh cá voi'],['funds','Quỹ và MM'],['exflow','Nạp rút sàn'],['holders','Người nắm giữ']]],
+['gom','Săn đáy','Săn đáy','<path d="M3 13c0-4 4-6 9-6 4 0 6 2 6 5 0 4-3 6-8 6-4 0-7-2-7-5z"/><path d="M18 12c2 0 3-2 3-4M7 12h.01"/>',[['gom','Ai đang gom'],['score','Điểm gom'],['whales','Lệnh cá voi'],['funds','Quỹ và MM'],['exflow','Nạp rút sàn'],['holders','Người nắm giữ']]],
 ['money','Dòng tiền','Dòng tiền','<path d="M7 4v13M3.5 13.5 7 17l3.5-3.5M17 20V7M13.5 10.5 17 7l3.5 3.5"/>',[['money','Tổng hợp'],['etf','ETF'],['chains','Từng chain'],['sectors','Từng ngành'],['bubbles','Bong bóng']]],
 ['hold','Giữ lâu','Giữ lâu','<path d="M12 3v18M16.5 7.5c-1-1.5-2.5-2-4.5-2-2.5 0-4 1.200-4 3 0 4 9 2 9 6.5 0 2-2 3.5-5 3.5-2.5 0-4-1-5-2.5"/>',[['hold','Bảng chấm'],['gem','Coin nhỏ'],['fund','Doanh thu'],['unlocks','Mở khóa']]],
 ['fx','Futures','Futures','<path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/>',[['fx','Tổng hợp'],['lab','Phòng thử'],['heat','Bản đồ thanh lý'],['hl','Cá voi Hyperliquid']]]]],
@@ -159,7 +159,7 @@ document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.
 
 const OLD={flow:'money',accmap:'gom'};
 function route(){if(!D)return;stopFx();stopFx=()=>{};redraw=[];ro.disconnect();tip.hidden=true;shell.classList.remove('open');let h=location.hash.slice(1);h=OLD[h]||h;let p=h;
- if(h.startsWith('token-')){p='token';token(h.slice(6))}else if(h.startsWith('wallet-')){p='whales';wallet(h.slice(7))}else if(h.startsWith('sector-')){p='sectors';sectors(h.slice(7))}else{const V={today:home,gom:gomP,money:moneyP,hold:holdP,fx:fxP,tools:toolsP,check:checkP,movers,netmap,volume:volumeP,holders:holdersP,gem:gemP,ta:taP,exflow,whales,funds,unlocks,lab:labPage,heat:heatPage,chains,fund:revenue,cycle,dexhot,liq,hl,options:opts,alerts,overview,now:realtime,bubbles,futures,etf,sectors,tokens,method,mine,trend,momentum,narrative,counter,unlock,compare};if(V[h])V[h]();else{p='today';home()}}
+ if(h.startsWith('token-')){p='token';token(h.slice(6))}else if(h.startsWith('wallet-')){p='whales';wallet(h.slice(7))}else if(h.startsWith('sector-')){p='sectors';sectors(h.slice(7))}else{const V={today:home,gom:gomP,money:moneyP,hold:holdP,fx:fxP,tools:toolsP,check:checkP,movers,netmap,port:portP,score:scoreP,volume:volumeP,holders:holdersP,gem:gemP,ta:taP,exflow,whales,funds,unlocks,lab:labPage,heat:heatPage,chains,fund:revenue,cycle,dexhot,liq,hl,options:opts,alerts,overview,now:realtime,bubbles,futures,etf,sectors,tokens,method,mine,trend,momentum,narrative,counter,unlock,compare};if(V[h])V[h]();else{p='today';home()}}
  const ALL=NAV.flatMap(g=>g[1]),tool=TOOL.find(g=>g[1].some(x=>x[0]==p)),hub=ALL.find(n=>n[0]==p||n[4]?.some(c=>c[0]==p))||(p=='token'?['']:ALL.find(n=>n[0]=='tools')),tabs=hub[4]||(tool&&hub[0]=='tools'?[['tools','← Kho công cụ'],...tool[1]]:null),sub=$('#subs');
  // Trang con thành thẻ; trang trong kho công cụ hiện các trang cùng nhóm và đường về kho
  sub.hidden=!tabs||h.startsWith('token-');sub.className='';sub.innerHTML=(tabs||[]).map(c=>`<a href="#${c[0]}"${c[0]==p?' aria-current="page"':''}>${c[1]}</a>`).join('');const cur=$('[aria-current]',sub);if(cur)sub.scrollLeft=cur.offsetLeft-sub.clientWidth/2+cur.offsetWidth/2;

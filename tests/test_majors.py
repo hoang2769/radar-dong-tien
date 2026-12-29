@@ -54,6 +54,18 @@ class MajorsTest(unittest.TestCase):
             M.solnet = old
         self.assertEqual((r["sol"]["now"], r["at"], len(w)), (5, {"sol": 1}, 1))
 
+    def test_ages(self):
+        X = {f"age_{a}_{k}": [1, None] for _, L in M.AGE for a in L for k in ("supply", "realized_price")} | {"age_1m_to_2m_supply": [3], "age_1m_to_2m_realized_price": [5]}
+        r = M.ages(X)
+        self.assertEqual((len(r), r[0], r[3]), (12, ["Dưới 1 ngày", 1, 1], ["1–3 tháng", 4, 4]))
+
+    def test_ahead(self):
+        up = [100 * 1.01 ** i for i in range(300)]         # tăng đều 1% mỗi ngày: luôn chạm +15% trước
+        r = M.ahead(up, up)
+        self.assertEqual((r["tr"], r["mv"], r["both"]["u"], r["both"]["ep"], r["both"]["n"]), (1, 0, 100, 1, 220))
+        r = M.ahead([100.0] * 200 + [100, 90, 84], [100.0] * 203)
+        self.assertEqual((r["tr"], r["all"]["d"] + r["all"]["f"], r["all"]["u"]), (0, 100, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

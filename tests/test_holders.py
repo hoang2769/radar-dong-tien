@@ -27,10 +27,37 @@ class HoldersTest(unittest.TestCase):
         self.assertEqual((w["n"], w["d"], w["up"], w["dn"]), (5, .5, 1, 1))
         self.assertIsNone(H.compare({100: {}}, 100, K))
 
+    def test_moves(self):
+        a, b = {"a": 10, "b": 5, "c": 4, "d": 3}, {"b": 12, "a": 9, "e": 6, "c": 4}
+        M = H.moves(a, b)                                  # d rời danh sách: hôm nay không quá 4, nên không kết luận là đã bán
+        self.assertEqual((M["b"], M["a"], M["d"], M["e"]), ((7, 2, 1), (-1, 1, 2), (0, 4, None), (3 - 0, None, 3)))
+        self.assertEqual(H.by_rank({"x": (1, 5, 4), "y": (2, 25, 28), "s": (9, 1, 1), "z": (-1, 80, None)}, {"x": "lon", "y": "lon", "z": "lon", "s": "san"}), [1, 2, 0, -1])
+        self.assertEqual(H.moves({"a": 3, "b": 1}, {"a": 3})["a"][0], 0)   # độ dài khác nhau thì cắt về bằng nhau
+
+    def test_groups(self):
+        K = dict.fromkeys("abcdefg", "lon") | {"s": "san"}
+        M = {"a": (.1, 1, 1), "b": (.101, 2, 2), "c": (.102, 3, 3), "s": (.1, 4, 4), "d": (.5, 5, 5), "e": (-.1, 6, 6), "f": (-.1, 7, 7)}
+        self.assertEqual(H.groups(M, K), [[3, .303]])
+
+    def test_history(self):
+        st = {"t": {"x": {"c": "ethereum", "t": time.time(), "top": [[A(i + 100), 2 - i / 100 + (i == 0)] for i in range(30)],
+                          "d": {"99": {A(i + 100)[2:14]: 2 - i / 100 for i in range(30)}, "100": {A(i + 100)[2:14] + ("" if i else ""): 2 - i / 100 for i in range(30)}}}},
+              "code": {"ethereum": {A(i + 100): 0 for i in range(30)}}}
+        x = H.table(st, 100, [{"id": "x"}])["t"]["x"]
+        self.assertEqual((x["f"], x["mv"], x["cl"]), ([[100, 1, 0, 0, 0, 0]], [], []))
+        self.assertEqual(len(H.table(st, 100, [{"id": "x"}])["t"]["x"]["f"]), 1)   # chạy lại trong ngày không ghi trùng
+
+    def test_score(self):
+        t = {"id": "x", "mc": 1e8, "sc": {"accum": 80}}
+        oc = {"flow": {"t": {"x": {"res": 5e6, "o7": 5e5, "i7": 0}}}}
+        self.assertEqual(V.score(t, oc, {}), [90, 80, 100, None])
+        self.assertIsNone(V.score(t, {}, {}))              # một phần thì không chấm
+        self.assertEqual(V.score(t, oc, {"x": {"w": {"n": 5, "d": -.5}}})[3], 0)
+
     def run_once(self, sup=1000, price=1.0, code="0x"):
         top = [{"address": A(i + 100), "rawBalance": "10"} for i in range(30)] + [{"address": EX, "rawBalance": "100"}, {"address": A(0), "rawBalance": "500"}]
-        get = lambda u: {"totalSupply": str(sup), "decimals": "0", "holdersCount": 77} if "TokenInfo" in u else {"holders": top}
-        post = lambda url, b: [{"id": x["id"], "result": code} for x in b]
+        get = lambda u: {"holdersCount": 77} if "TokenInfo" in u else {"holders": top}
+        post = lambda url, b: [{"id": x["id"], "result": code if x["method"] == "eth_getCode" else hex(sup) if x["params"][0]["data"] == "0x18160ddd" else "0x0"} for x in b]
         d = Path(self.d.name)
         with mock.patch.object(H, "fetch", get), mock.patch.object(H, "STEP", 0):
             H.update([{"id": "x", "mc": 500, "p": price}], {"x": {"ethereum": A(1)}}, post, {"ethereum": "", "binance-smart-chain": ""}, d, d, lambda s: None)
@@ -44,10 +71,15 @@ class HoldersTest(unittest.TestCase):
 
     def test_update(self):
         x = self.run_once()["x"]                           # đã đốt một nửa, nên 10 token là 2%
-        self.assertEqual((x["g"]["lon"], x["g"]["san"], x["t10"], x["n"], x["w"]), (60, 20, 36 + 2, 77, None))
+        self.assertEqual((x["g"]["lon"], x["g"]["san"], x["t10"], x["n"], x["w"]), (60, 20, 36 + 2, None, None))
+
+    def test_address_and_cache(self):
+        self.run_once()
+        J = json.loads((Path(self.d.name) / "holders.json").read_text("utf-8"))
+        self.assertEqual((J["a"], "san" in json.loads((Path(self.d.name) / "labels.json").read_text("utf-8"))), ({"x": ["ethereum", A(1)]}, True))
 
     def test_other_chain(self):
-        self.assertEqual(self.run_once(price=.1), {})      # trên chain này chỉ có một phần nhỏ vốn hóa
+        self.assertEqual(self.run_once(price=.1), {})      # trên chain này chỉ có một phần nhỏ vốn hóa, không tốn lượt hỏi nào
 
     def test_gem(self):
         t = {"mc": 1e8, "circ": 90, "vol": 5e6, "d30": 5}
