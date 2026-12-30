@@ -90,7 +90,7 @@ body.nha .bar{display:none}body.nha #app{padding-top:22px;gap:0}.sec{margin:64px
 @media(max-width:1000px){.tabs{box-shadow:0 2px 14px #0000002e;outline:1px solid var(--line)}}
 @media(max-width:700px){.jump{flex:none;width:44px;margin-left:auto}.jump:not(:focus-within) input{padding:0;color:transparent;cursor:pointer}.jump:not(:focus-within) input::placeholder{color:transparent}.jump:not(:focus-within) .ic{left:12px}
 .fl1{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px}.fl1>*{flex:none!important}.fl1 .seg{max-width:none}.fl1 #q{width:140px}.fl1 select{max-width:150px}}
-@media(max-width:800px){.gflw>*{order:3}.gflw>.hd{order:0}.gflw>.ftop{display:contents}.gflw .ftop .fst{order:0}.gflw>.fgs,.gflw>.fm,.gflw>.key{order:1}.gflw .fvs{order:2}}
+@media(max-width:800px){.gflw>*{order:3}.gflw>.hd,.gflw>.ftp2,.gflw>.one2{order:0}.gflw>.fgs,.gflw>.fm,.gflw>.key{order:1}.gflw .fvs{order:2}}
 
 /* ===== Chuyển động mượt cho cả web (đi cùng muot.js) ===== */
 #tip{left:0;top:0}#app{min-height:60vh;align-content:start}
