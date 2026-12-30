@@ -131,9 +131,10 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
         bad = H.get(t["id"], {}).get("bad", {})
         most = lambda c: (x := S[c].get(t["id"])) and int(x[0]) / 10 ** x[1] * t["p"] >= .5 * t["mc"]
         return next((c for c in API if ok(t["id"], c) and most(c) and now - bad.get(c, 0) > 10 * 86400), None)
-    todo = [t for t in px if chain(t) and str(today) not in H.get(t["id"], {}).get("d", {})
-            and now - H.get(t["id"], {}).get("t", 0) > 14 * 3600]
-    todo = sorted(todo, key=lambda t: (H.get(t["id"], {}).get("t", 0), -t["mc"]))[:n]
+    short = lambda t: KEY != "freekey" and not H.get(t["id"], {}).get("long")   # vừa có khóa riêng: lấy lại danh sách dài ngay, khỏi chờ hôm sau
+    todo = [t for t in px if chain(t) and (short(t) or str(today) not in H.get(t["id"], {}).get("d", {})
+            and now - H.get(t["id"], {}).get("t", 0) > 14 * 3600)]
+    todo = sorted(todo, key=lambda t: (not short(t), 0 if short(t) else H.get(t["id"], {}).get("t", 0), -t["mc"]))[:n]
 
     why = []
 
@@ -162,7 +163,7 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
             W = sorted(((x, round(s / live * 100, 4)) for x, s in W if x not in BURN), key=lambda x: -x[1])
             if h.get("c") != c:
                 h.update(c=c, d={}, n=[])
-            h.update(t=now, top=W[:TOP], more=[x for x, _ in W[TOP:]])   # hạng 101 trở đi chỉ dùng cho nhóm hạng ví (rank.py)
+            h.update(t=now, top=W[:TOP], more=[x for x, _ in W[TOP:]], long=int(KEY != "freekey"))   # hạng 101 trở đi chỉ dùng cho nhóm hạng ví (rank.py)
             h["d"][str(today)] = {x[2:14]: s for x, s in W[:TOP]}
             h["d"] = {k: v for k, v in h["d"].items() if int(k) > today - KEEP}
             if len(h["d"]) > 1 and (not h.get("n") or today - h["n"][-1][0] >= 3):   # số người giữ đổi chậm: 3 ngày hỏi một lần, ngày đầu thì khỏi

@@ -46,6 +46,14 @@ class T(unittest.TestCase):
         R.merge(st, {"t": {i: {"a": "0", "k": 100, "d": {"7": 2, "8": 2}} for i in "xyz"}, "b": {"e": {"7": 1}}}, 0)
         self.assertEqual([len(st["t"][i]["d"]) for i in "xyz"], [3, 1, 2])   # y có danh sách dài hơn nên giữ nguyên
 
+    def test_plan_newest_first(self):
+        w = [""] * 1000
+        T = {i: {"w": w, "d": {}} for i in "abc"} | {"d": {"w": w, "d": {str(d): 0 for d in range(1, 999)}}}
+        L = list(R.plan(T, 1000))                          # d chỉ thiếu ngày 999: làm trước, không gộp với coin thiếu nhiều
+        self.assertEqual(L[:3], [(["d"], 7), (["a", "b"], 7), (["c"], 7)])
+        H = [h for _, h in L]
+        self.assertEqual((H, set(H)), (sorted(H), {7, 30, 90, 180}))
+
     def test_need(self):
         self.assertEqual(R.need({"9": 1, "7": 0}, 10, 4), [8, 6])
 

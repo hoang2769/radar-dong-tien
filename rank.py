@@ -16,9 +16,10 @@ DAY = 86400
 NODE = {"ethereum": "https://eth.drpc.org", "binance-smart-chain": "https://bsc.drpc.org"}   # node công khai có số dư ngày cũ
 STEP = {"ethereum": 12, "binance-smart-chain": .45}   # số giây mỗi khối, chỉ để đoán chỗ bắt đầu dò
 GR = [(1, 100), (101, 200), (201, 300), (301, 500), (501, 1000), (1, 10), (11, 50), (51, 100)]
+STAGE = (7, 30, 90, 180)     # mọi coin có đủ 7 ngày gần nhất rồi mới đọc lùi tiếp
 HIST = 180                  # số ngày giữ
-SIZE = 1000                 # số ví hỏi mỗi lần
-SPAN = 100                  # giây tối đa mỗi lượt chạy
+SIZE = 2500                 # số ví hỏi mỗi lần
+SPAN = 240                  # giây tối đa mỗi lượt chạy
 V = 2                       # đổi số này khi cách lưu đổi
 KEEP = 1400                 # số ví theo dõi tối đa mỗi coin
 bal = lambda a: "70a08231" + "0" * 24 + a[2:].lower()
@@ -39,6 +40,20 @@ def split(a, b, mine):
 def need(have, today, n=HIST):
     """Những ngày đã trọn mà chưa có số, mới trước cũ sau."""
     return [d for d in range(today - 1, today - 1 - n, -1) if str(d) not in have]
+
+
+def plan(T, today):
+    """Từng mẻ [coin…], số ngày lùi: cả nhóm đủ 7 ngày rồi mới tới 30, 90, 180. Coin thiếu ngần ngần nhau thì đọc chung một mẻ."""
+    for h in STAGE:
+        miss = {i: len(need(T[i]["d"], today, h)) for i in T}
+        P = []
+        for i in sorted((i for i in T if miss[i]), key=lambda i: miss[i]):   # sort giữ nguyên thứ tự vốn hóa khi thiếu bằng nhau
+            if P and (sum(len(T[x]["w"]) for x in P) + len(T[i]["w"]) > SIZE or miss[i] - miss[P[0]] > 5):
+                yield P, h
+                P = []
+            P.append(i)
+        if P:
+            yield P, h
 
 
 def merge(st, sd, lo):
@@ -163,21 +178,12 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
                     out[i] = dict(zip(A, R[k:k + len(A)]))
                     k += len(A)
                 return out
-            # Coin thiếu ít ngày nhất làm trước, để số hôm qua của mọi coin luôn có trước khi đọc lùi cho coin mới
-            L.sort(key=lambda i: (len(need(T[i]["d"], today)), i))
-            P, pack = [], []
-            for i in L:
-                if need(T[i]["d"], today):
-                    if P and (sum(len(T[x]["w"]) for x in P) + len(T[i]["w"]) > SIZE or abs(len(need(T[P[0]]["d"], today)) - len(need(T[i]["d"], today))) > 5):
-                        pack.append(P)
-                        P = []
-                    P.append(i)
-            for P in [*pack, *([P] if P else [])]:
+            for P, h in plan({i: T[i] for i in L}, today):
                 if time.time() - t0 > span:
                     break
                 try:
                     last, mine = None, {i: jobs[i]["mine"](T[i]["w"]) for i in P}
-                    for d in sorted({d for i in P for d in need(T[i]["d"], today)}, reverse=True):
+                    for d in sorted({d for i in P for d in need(T[i]["d"], today, h)}, reverse=True):
                         if time.time() - t0 > span:
                             break
                         b = last[1] if last and last[0] == d else read(P, d)
@@ -193,8 +199,8 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
                             g, top = split(a[i], b[i], mine[i])
                             T[i]["d"][str(d)] = [*(v if v is None else float(f"{v:.5g}") for v in g), top and [top[0], float(f"{top[1]:.5g}")]]
                             done += 1
-                except RuntimeError as e:                  # một gói hỏng không chặn các gói sau; quá hai lần thì thôi
-                    why.append(f"{c}: {str(e)[:50]}")
+                except Exception as e:                     # một gói hỏng không chặn các gói sau; quá hai lần thì thôi
+                    why.append(f"{c}: {type(e).__name__} {str(e)[:50]}")
                     if len(why) > 2:
                         break
                 st["b"][c] = S
@@ -203,7 +209,7 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
             why.append(f"{c}: {type(e).__name__} {str(e)[:60]}")
         st["b"][c] = {k: v for k, v in S.items() if int(k) >= today - HIST - 2}
     for i, x in T.items():
-        if x.get("old") and (len(x["d"]) >= 90 or i not in jobs):
+        if x.get("old") and (len(x["d"]) >= HIST or i not in jobs):
             x.pop("old")
     f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
     left = sum(len(need(T[i]["d"], today)) for i in jobs)
