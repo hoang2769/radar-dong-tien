@@ -259,7 +259,15 @@ class Chain:
     def code(self, A):
         """0 ví thường, 1 hợp đồng, 2 bể thanh khoản DEX. Địa chỉ không đọc được thì vắng mặt."""
         out = {}
-        for i in range(0, len(A), 100):
+        try:                                               # hỏi cỡ mã của 700 địa chỉ trong một lần (node giới hạn 768); 23 byte là ví thường có gắn ủy quyền (EIP-7702)
+            for i in range(0, len(A), 700):
+                r = self.one("eth_call", [{"data": SIZES + "".join("0" * 24 + a[2:].lower() for a in A[i:i + 700])}, "latest"])[2:]
+                if len(r) != 64 * len(A[i:i + 700]):
+                    raise ValueError("thiếu kết quả")
+                out.update({a: int(int(r[64 * k:64 * k + 64], 16) not in (0, 23)) for k, a in enumerate(A[i:i + 700])})
+        except Exception:                                  # node không cho kiểu hỏi này thì hỏi từng địa chỉ
+            out = {}
+        for i in range(0, 0 if out else len(A), 100):
             for x in self.post(self.url, [{"jsonrpc": "2.0", "id": j, "method": "eth_getCode", "params": [a, "latest"]} for j, a in enumerate(A[i:i + 100])]):
                 if "result" in x:
                     out[A[i + x["id"]]] = int(x["result"] not in ("0x", "") and not x["result"].startswith("0xef0100"))
@@ -278,6 +286,8 @@ class Chain:
         return out
 
 
+# Đoạn mã chạy tạm trên node, không ghi gì lên blockchain: nhận danh sách địa chỉ, trả về cỡ mã (extcodesize) của từng địa chỉ
+SIZES = "0x601f380380601f60003960005b80513b8152602001818110600c57506000f3"
 bal = lambda a: "70a08231" + "0" * 24 + a[2:].lower()
 
 
