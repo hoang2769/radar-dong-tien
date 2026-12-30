@@ -180,7 +180,7 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
             x["old"], x["d"], x["k"], x["q"] = x["d"], {}, k, {}
         x["d"] = {d: v for d, v in x["d"].items() if int(d) >= today - HIST}
         x["q"] = {d: v for d, v in x.get("q", {}).items() if int(d) >= today - 90}
-    for c, url in (list(node.items())[::-1] if today * 24 + int(time.time() % DAY // 3600) & 1 else node.items()):   # đổi chain đi trước theo giờ, để chain sau không bị bỏ đói
+    for c, url in node.items():
         N, S = Node(url), B.setdefault(c, {})
         L = [i for i in jobs if jobs[i]["c"] == c]
         if not L:
@@ -234,6 +234,8 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
                             T[y]["m"] = {"d": today - 1, "k": T[y].get("k"), "w": {str(n): movers(w[n][y], z[y], m, T[y].get("k") or 100) for n in BACK if any(w[n][y].values())}}
                     except Exception as e:
                         why.append(f"{c} đổi hạng: {type(e).__name__} {str(e)[:50]}")
+                        if len(why) > 1:                   # node không giữ số dư cũ: dừng, đừng hỏi dồn
+                            break
                     P = []
                 if i:
                     P.append(i)

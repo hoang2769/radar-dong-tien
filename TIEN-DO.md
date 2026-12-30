@@ -16,7 +16,7 @@ Cập nhật 30/12/2026. Bảng này so web với các công cụ tham khảo, �
 | Accumulation Strength | Chọn coin → Bảng bằng chứng → Điểm gom | Đủ: điểm, bản đồ theo vốn hóa, bảng |
 | Elite Whale Radar | Dòng tiền → Người nắm giữ | Đủ: tổng tiền và trung bình mỗi ví, đặt cạnh vốn hóa |
 | Holder Flow Index | Trang coin → Ví | Top 1–100 tới 501–1000, từng ngày; số ngày nắm thêm; báo khi giá giảm mà nhóm vẫn nắm thêm |
-| Holder Momentum | Trang coin → Ví | 1, 7, 30 ngày; đổi hạng, mới vào, rời top. Hiện 10 ví thêm và 10 ví bớt nhiều nhất |
+| Holder Momentum | Trang coin → Ví | 1, 7, 30 ngày; đổi hạng, mới vào, rời top. Hiện 10 ví thêm và 10 ví bớt nhiều nhất. Mới có coin Ethereum |
 | Clustering Wallets | Trang coin → Ví, và Dòng tiền → Người nắm giữ | Chỉ xét 1.000 ví đầu, không phải mọi ví, nên cụm ví hiếm |
 | Net Buy/Sell Volume | Trang coin → Mua bán trên sàn | Đủ, 7 tới 90 ngày |
 | Daily Net Order Flow | Trang coin → Mua bán trên sàn | Đủ: ròng, mua bán, tổng, chuỗi ngày liền nhau |
@@ -33,4 +33,5 @@ Cập nhật 30/12/2026. Bảng này so web với các công cụ tham khảo, �
 ## Chưa chứng minh
 
 - Bảng bằng chứng, Điểm gom và cụm ví chưa được chứng minh là báo trước giá. Web tự ghi và tự chấm mỗi ngày ở trang Độ chính xác.
+- Khoảng 35 coin BNB Chain chưa có nhóm hạng ví, đổi hạng và cụm ví: các node miễn phí đã thử không cho đọc số dư ngày cũ một cách ổn định.
 - Chỉ đọc được ví của coin có phần lớn nguồn cung trên Ethereum hoặc BNB Chain.
