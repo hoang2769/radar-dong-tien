@@ -1,0 +1,36 @@
+# Tiến độ KBA Crypto
+
+Cập nhật 30/12/2026. Bảng này so web với các công cụ tham khảo, để biết cái gì đã có, có tới đâu, và cái gì chưa làm được bằng nguồn miễn phí.
+
+## Đã có
+
+| Công cụ tham khảo | Ở đâu trên web | Làm được tới đâu |
+|---|---|---|
+| Fear & Greed, nhiệt thị trường | Thị trường → Nhiệt thị trường | Đủ: 3 phần góp điểm, hôm qua, tuần trước, tháng trước, lịch sử từ 2018 |
+| Narrative Heat Radar | Thị trường → Ngành | Đủ: điểm nhiệt 15 ngành, đổi 1, 7, 30 ngày, trạng thái token |
+| Smart Positioning Radar | Trang coin → Giá | Đủ cho Bitcoin. Ethereum có giá vốn chung. Coin khác là ước tính từ giao dịch trên sàn |
+| Technical Analysis | Trang coin → Giá | Đủ: EMA, RSI, mốc giá, vùng rủi ro |
+| Token Health Scan | Trang coin → Tổng quan | Bảng chỉ số 5 góc, so sánh tối đa 3 coin |
+| GEM Radar | Chọn coin → Coin nhỏ | 8 điều kiện lọc coin nhỏ |
+| MEFI, DSSI | Chọn coin → Bảng bằng chứng | Cách riêng của web: 7 số liệu đặt cạnh nhau, kết luận nằm cuối |
+| Accumulation Strength | Chọn coin → Bảng bằng chứng → Điểm gom | Đủ: điểm, bản đồ theo vốn hóa, bảng |
+| Elite Whale Radar | Dòng tiền → Người nắm giữ | Đủ: tổng tiền và trung bình mỗi ví, đặt cạnh vốn hóa |
+| Holder Flow Index | Trang coin → Ví | Top 1–100 tới 501–1000, từng ngày; số ngày nắm thêm; báo khi giá giảm mà nhóm vẫn nắm thêm |
+| Holder Momentum | Trang coin → Ví | 1, 7, 30 ngày; đổi hạng, mới vào, rời top. Hiện 10 ví thêm và 10 ví bớt nhiều nhất |
+| Clustering Wallets | Trang coin → Ví, và Dòng tiền → Người nắm giữ | Chỉ xét 1.000 ví đầu, không phải mọi ví, nên cụm ví hiếm |
+| Net Buy/Sell Volume | Trang coin → Mua bán trên sàn | Đủ, 7 tới 90 ngày |
+| Daily Net Order Flow | Trang coin → Mua bán trên sàn | Đủ: ròng, mua bán, tổng, chuỗi ngày liền nhau |
+| Market Maker Accumulation | Trang coin → Giá | Mô phỏng: chọn 1, 3, 6 tháng, ra giá hòa vốn và % nguồn cung |
+| Cá voi trên cột khối lượng | Trang coin → Mua bán trên sàn | Cá tô màu là ví thật; cá viền là suy ra từ cỡ lệnh |
+
+## Mới có một phần
+
+| Công cụ | Đã có | Còn thiếu, vì sao |
+|---|---|---|
+| Perp Trades Analysis | Lệnh lớn đang khớp trực tiếp trên Hyperliquid, tỷ lệ long short của các ví lãi nhiều | Tổng long short từng ngày của mọi lệnh, và lệnh là mở hay đóng: nguồn miễn phí không cho lấy lại lịch sử |
+| Mốc "Diamond", "Undervalue" | Delta, Balanced, CVDD, Terminal, Realized | Tên riêng của trang khác, họ không công bố cách tính |
+
+## Chưa chứng minh
+
+- Bảng bằng chứng, Điểm gom và cụm ví chưa được chứng minh là báo trước giá. Web tự ghi và tự chấm mỗi ngày ở trang Độ chính xác.
+- Chỉ đọc được ví của coin có phần lớn nguồn cung trên Ethereum hoặc BNB Chain.

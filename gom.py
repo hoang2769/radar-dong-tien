@@ -537,14 +537,14 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
             return {a for a in A if HD.kind(a, own, {"fund": J["quy"], "other": J["hd"]}, code, many)[0] not in ("san", "hd")}
         return f
     try:
-        D = RK.update({i: {"c": H["t"][i]["c"], "a": plat[i][H["t"][i]["c"]].lower(), "mine": mine(i),
+        D, QC = RK.update({i: {"c": H["t"][i]["c"], "a": plat[i][H["t"][i]["c"]].lower(), "mine": mine(i),
                            "w": [x for x, _ in H["t"][i]["top"]] + H["t"][i].get("more", []) + list(N[i])} for i in sorted(N, key=lambda i: -T[i]["mc"])},
                       enc, dec, multi, cache, say)
     except Exception as e:
-        D = {}
+        D, QC = {}, {}
         err.append(f"nhóm hạng: {type(e).__name__} {str(e)[:60]}")
     (out_dir / "gom").mkdir(exist_ok=True)
-    out, days = {}, {}
+    out, days, clus = {}, {}, []
     for i in T:                                            # mỗi coin một tệp riêng cho biểu đồ theo ngày, chỉ tải khi mở coin đó
         X = st["xn"][i] = {d: v for d, v in st["xn"].get(i, {}).items() if int(d) > today - HIST}
         if i in N and H["t"][i]["c"] != "ethereum":        # chain khác chỉ có số dư ví sàn theo ngày: lấy chênh lệch hai ngày liền nhau
@@ -553,6 +553,12 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
         x = chart(track[i], st["w"].get(i, {}), N[i], K[i], live[i], unit[i], today) if i in N else {}
         if i in N and (r := RK.chart(D.get(i, {}), N[i], K[i], live[i], unit[i], today)):
             x["r"] = r
+            q, m = QC.get(i, ({}, None))
+            if (q := RK.packs(q, unit[i])):
+                x["r"]["q"] = q
+                clus += [[i, d, *y] for d, L in q if d >= today - 30 for y in L]
+            if m and m.get("w"):
+                x["r"]["m"] = RK.moved(m, unit[i])
         if X:
             x["x"] = sorted([int(d), sig6(v)] for d, v in X.items())
         else:
@@ -580,7 +586,8 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
     f.write_text(json.dumps(keep, separators=(",", ":")), "utf-8")
     full = [x for x in out.values() if "g" in x]
     data = {"built": round(time.time() * 1000), "day": today, "chk": {**chk, "at": {c: [int(q.block, 16), q.ts] for c, q in Q.items()}}, "min": MOVE, "h": days,
-            "wins": [n for n in WIN if any(str(n) in x["w"] for x in full)], "t": out}
+            "wins": [n for n in WIN if any(str(n) in x["w"] for x in full)], "t": out,
+            "cl": sorted(clus, key=lambda x: -abs(x[3] * (T[x[0]].get("p") or 0)))[:120]}
     tmp = out_dir / "gom.json.tmp"
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
     tmp.replace(out_dir / "gom.json")
