@@ -568,7 +568,27 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=(), ranks=None, 
              "bx": pick(lambda x: x["bc"][0] == "xa", lambda i: (tk[i]["bc"][1] - tk[i]["bc"][2], -key[i])),
              "vi": pick(lambda x: x.get("vi", 0) >= .5, lambda i: -tk[i]["vi"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
-    return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}
+    return {"tk": tk, "sec": sec, "m7": m7, "ls": lists | mau(radar["tokens"], tk)}
+
+
+def mau(tokens, tk):
+    """Coin khớp bốn mẫu có sẵn của trang Bộ lọc coin, cùng điều kiện với LMAU trong web/loc.js. Thiếu số nào thì không khớp."""
+    out = {"m1": [], "m2": [], "m3": [], "m4": []}
+    for t in sorted(tokens, key=lambda t: -(t["mc"] or 0)):
+        x = tk.get(t["id"])
+        if not x or not x.get("ps"):
+            continue
+        E = {k: d for k, d, _ in x["bc"][4]}
+        g, vi, ps, mk = (t.get("rk") or {}).get("g") or 9, E.get("vi"), x["ps"], E.get("mk")
+        sau = (t["p"] / max(t["p"], ps["pk"]) - 1) * 100 <= -30
+        liq = (t.get("vol") or 0) >= 3e6
+        for k, ok in (("m1", 1e8 <= (t["mc"] or 0) < 1e9 and (vi or 0) > 0 and g <= 3 and mk is not None and mk >= 0),
+                      ("m2", liq and sau and not ps["new_lo"] and vi is not None and vi >= 0),
+                      ("m3", (x.get("q") or 0) >= 60 and sau and (t.get("circ") or 0) >= 50),
+                      ("m4", liq and ps["ma"] and (x.get("m") or 0) >= 3 and g <= 3)):
+            if ok:
+                out[k].append(t["id"])
+    return out
 
 
 def back(st, today, tk):

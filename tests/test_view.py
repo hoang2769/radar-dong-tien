@@ -156,5 +156,24 @@ class ViewTest(unittest.TestCase):
         self.assertEqual(r["aave"][0][1:3], ["Aave passes vote & more", "https://a.b/1"])
 
 
+class Mau(unittest.TestCase):
+    def coin(self, i, vi=1, mk=0, g=2, **kw):
+        t = {"id": i, "mc": 5e8, "p": 6.0, "vol": 5e6, "circ": 80, "rk": {"g": g}, **kw}
+        return t, {"q": 70, "m": 3, "ps": {"pk": 10.0, "new_lo": False, "ma": True}, "bc": ["x", 0, 0, 0, [["vi", vi, ""], ["mk", mk, ""]]]}
+
+    def test_mau(self):
+        C = [self.coin("a"), self.coin("thieu", vi=None, mk=None), self.coin("cao", g=4), self.coin("lon", mc=1e9), self.coin("nhe", p=8.0), self.coin("mong", vol=1e6), self.coin("it", circ=40)]
+        r = V.mau([t for t, _ in C], {t["id"]: x for t, x in C})
+        self.assertEqual({k: set(v) for k, v in r.items()}, {"m1": {"a", "nhe", "mong", "it"},
+                                                             "m2": {"a", "cao", "lon", "it"},
+                                                             "m3": {"a", "thieu", "cao", "lon", "mong"}, "m4": {"a", "thieu", "lon", "nhe", "it"}})
+
+    def test_mau_giong_web(self):
+        """Đổi mẫu ở web/loc.js thì phải đổi view.mau(), tăng số trong lichsu.LUAT, rồi mới sửa chuỗi này."""
+        s = (Path(__file__).resolve().parent.parent / "web" / "loc.js").read_text("utf-8")
+        self.assertIn("const LMAU=[['m1',{mc:['m'],vi:['1'],rk:['a','b'],mk:['0']}],['m2',{vol:['3'],dd:['b','c'],day:['0'],vi:['1','0']}],['m3',{q:['a'],dd:['b','c'],circ:['a','b']}],"
+                      "['m4',{vol:['3'],ma:['1'],m:['3'],rk:['a','b']}]];", s)
+
+
 if __name__ == "__main__":
     unittest.main()

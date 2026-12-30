@@ -27,11 +27,12 @@ TRE_CHUNG = 12 * 3600
 LAI = 30 * DAY                         # cùng coin, cùng danh sách: 30 ngày mới ghi lại, để các lần chấm không chồng nhau
 NGUOC = {"xa", "du", "bx"}             # danh sách báo yếu: đúng khi coin kém thị trường
 # Đổi cách chọn của danh sách nào thì tăng số của danh sách đó
-LUAT = {"gom": 2, "xa": 2, "tien": 1, "tot": 1, "bp": 1, "du": 1, "gem": 1, "vi": 1, "dg": 1, "bc": 1, "bx": 1}
+LUAT = {"gom": 2, "xa": 2, "tien": 1, "tot": 1, "bp": 1, "du": 1, "gem": 1, "vi": 1, "dg": 1, "bc": 1, "bx": 1,
+        "m1": 1, "m2": 1, "m3": 1, "m4": 1}      # bốn mẫu của Bộ lọc coin: view.mau() và LMAU trong web/loc.js phải giống nhau
 WEB = "https://hoang2769.github.io/radar-dong-tien/data/"
 GIT = "https://raw.githubusercontent.com/hoang2769/radar-dong-tien/so-tin-hieu/"
 CG = "https://api.coingecko.com/api/v3"
-HIEN = 400                             # số tín hiệu mới nhất đưa vào so.json; phần còn lại nằm trong các tệp tháng
+HIEN = 800                             # số tín hiệu mới nhất đưa vào so.json; phần còn lại nằm trong các tệp tháng
 
 
 class Hong(Exception):
