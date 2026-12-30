@@ -131,9 +131,17 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
             def read(P, d):                                # số dư cuối ngày d của mọi ví trong gói
                 Q = [(jobs[i]["a"], bal(a)) for i in P for a in T[i]["w"]]
                 R = []
+                n = hex(block(d))
+
+                def part(q):
+                    try:
+                        return dec(N.ask("eth_call", [{"to": multi, "data": enc(q)}, n]))
+                    except RuntimeError as e:              # hợp đồng tốn tài nguyên: chia đôi rồi hỏi lại
+                        if "gas" not in str(e) or len(q) < 2:
+                            raise
+                        return part(q[:len(q) // 2]) + part(q[len(q) // 2:])
                 for k in range(0, len(Q), SIZE):
-                    r = N.ask("eth_call", [{"to": multi, "data": enc(Q[k:k + SIZE])}, hex(block(d))])
-                    R += dec(r)
+                    R += part(Q[k:k + SIZE])
                 out, k = {}, 0
                 for i in P:
                     A = T[i]["w"]
@@ -152,23 +160,28 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
             for P in [*pack, *([P] if P else [])]:
                 if time.time() - t0 > span:
                     break
-                last, mine = None, {i: jobs[i]["mine"](T[i]["w"]) for i in P}
-                for d in sorted({d for i in P for d in need(T[i]["d"], today)}, reverse=True):
-                    if time.time() - t0 > span:
+                try:
+                    last, mine = None, {i: jobs[i]["mine"](T[i]["w"]) for i in P}
+                    for d in sorted({d for i in P for d in need(T[i]["d"], today)}, reverse=True):
+                        if time.time() - t0 > span:
+                            break
+                        b = last[1] if last and last[0] == d else read(P, d)
+                        a = read(P, d - 1)
+                        last = (d - 1, a)
+                        for i in P:
+                            if str(d) in T[i]["d"]:
+                                continue
+                            # Trước khi có hợp đồng thì không đọc được số dư: để trống, không coi là 0
+                            if None in a[i].values() or None in b[i].values() or not any(a[i].values()):
+                                T[i]["d"][str(d)] = 0
+                                continue
+                            g, top = split(a[i], b[i], mine[i])
+                            T[i]["d"][str(d)] = [*(v if v is None else float(f"{v:.5g}") for v in g), top and [top[0], float(f"{top[1]:.5g}")]]
+                            done += 1
+                except RuntimeError as e:                  # một gói hỏng không chặn các gói sau; quá hai lần thì thôi
+                    why.append(f"{c}: {str(e)[:50]}")
+                    if len(why) > 2:
                         break
-                    b = last[1] if last and last[0] == d else read(P, d)
-                    a = read(P, d - 1)
-                    last = (d - 1, a)
-                    for i in P:
-                        if str(d) in T[i]["d"]:
-                            continue
-                        # Trước khi có hợp đồng thì không đọc được số dư: để trống, không coi là 0
-                        if None in a[i].values() or None in b[i].values() or not any(a[i].values()):
-                            T[i]["d"][str(d)] = 0
-                            continue
-                        g, top = split(a[i], b[i], mine[i])
-                        T[i]["d"][str(d)] = [*(v if v is None else float(f"{v:.5g}") for v in g), top and [top[0], float(f"{top[1]:.5g}")]]
-                        done += 1
                 st["b"][c] = S
                 f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")   # lưu dần, đứt giữa chừng không mất phần đã đọc
         except Exception as e:
