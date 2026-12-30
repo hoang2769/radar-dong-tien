@@ -31,7 +31,7 @@ function record(k){const r=VW.led?.[k],x=r?.['30']?.[0]>=10?[30,r['30']]:r?.['7'
 const recL=k=>{const n=VW.led?.[k]?.['7']?.[0]||0,x=record(k);return x?`<p class="rec">${x} <a href="#check">Xem kiểm chứng</a></p>`:`<p class="rec rcp" data-t="Web đang tự ghi và chấm danh sách này. Đủ 10 lần mới biết có hiệu quả không"><span>Đang tự chấm</span><i><u style="width:${n*10}%"></u></i><b class="num">${n}/10</b><a href="#check">Kiểm chứng</a></p>`};
 
 /* Bối cảnh chung: ba câu hỏi, mỗi câu một từ trả lời */
-function climate(){const b=O.cycle?.btc,m=b?.mvrv.findLast(x=>x!=null),br=D.breadth.at(-1),st=D.stable?.d30,f=perp('bitcoin')?.f,cr=O.crowd?.find(x=>x[0]=='BTC')?.[1].at(-1),hot=f>.02||cr>3,cheap=m<1.1,dear=m>2.4,weak=br<=35,strong=br>=55;
+function climate(){const b=O.cycle?.btc,mi=b?b.mvrv.findLastIndex(x=>x!=null):-1,bp=D.tokens.find(t=>t.id=='bitcoin')?.p,m=mi<0?null:b.p[mi]&&bp?bp/(b.p[mi]/b.mvrv[mi]):b.mvrv[mi],br=D.breadth.at(-1),st=D.stable?.d30,f=perp('bitcoin')?.f,cr=O.crowd?.find(x=>x[0]=='BTC')?.[1].at(-1),hot=f>.02||cr>3,cheap=m<1.1,dear=m>2.4,weak=br<=35,strong=br>=55;
  const C=[m==null?null:{q:'Bitcoin đắt hay rẻ?',a:cheap?'Rẻ':dear?'Đắt':'Vừa phải',k:cheap?'g':dear?'b':'',s:`${m<1?'Thấp':'Cao'} hơn giá vốn chung ${nf(Math.abs(m-1)*100,m>.9&&m<1.1?1:0)}%`,h:'token-bitcoin',m:[(m-.6)/2.4*100,'Rẻ','Đắt']},
   {q:'Thị trường khỏe hay yếu?',a:weak?'Yếu':strong?'Khỏe':'Lưng chừng',k:weak?'b':strong?'g':'',s:`${nf(br,0)}% token giữ được xu hướng`,h:'sector',m:[br,'Yếu','Khỏe',1]},
   {q:'Đòn bẩy có nóng không?',a:hot?'Nóng':f<-.01?'Nghiêng short':'Không nóng',k:hot?'b':'g',s:cr?`${nf(cr/(1+cr)*100,0)}% tài khoản đang long`:`Funding ${pc(f,4)}`,h:'fx',m:[(f+.02)/.06*100,'Nguội','Nóng']}].filter(Boolean);
