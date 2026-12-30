@@ -1,0 +1,205 @@
+{
+ "slug": "mo-khoa-token",
+ "title": "Mở khóa token: vì sao có coin rơi mãi không đáy",
+ "sum": "Vốn hóa đứng yên mà giá vẫn giảm là chuyện bình thường khi lượng token tăng gấp đôi. Bài này chỉ cách tính áp lực bán trong một phút và khi nào con số đó đáng lo.",
+ "type": "Săn coin",
+ "coin": [
+  "quack-ai",
+  "falcon-finance-ff",
+  "ethena",
+  "berachain-bera"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Coin có nguồn cung tăng nhanh rơi nặng hơn: nhóm tăng trên 100% trong một năm giảm khoảng 72%, nhóm gần như không tăng giảm khoảng 50%.",
+  "Hãy so giá trị mở khóa với khối lượng một ngày, đừng chỉ nhìn số tiền.",
+  "Trong 180 ngày qua, từng đợt mở khóa riêng lẻ không làm giá xấu đi rõ rệt. Pha loãng cộng dồn cả năm mới đáng sợ.",
+  "Web dự kiến kỳ mở khóa từ nhịp lặp lại, nên đợt lớn chỉ xảy ra một lần có thể bị sót."
+ ],
+ "body": [
+  {
+   "p": "Một coin đã giảm 80% trông có vẻ rẻ, rồi nó giảm tiếp. Người giữ lục tin tức mà không thấy gì xấu. Nhiều khi câu trả lời nằm ở chỗ ít người xem: **mỗi tháng có thêm bao nhiêu token mới**."
+  },
+  {
+   "h": "Phép tính đơn giản"
+  },
+  {
+   "p": "Giá bằng vốn hóa chia cho lượng lưu hành. Berachain (BERA) có lượng lưu hành tăng **176%** trong một năm. Nếu tổng số tiền thị trường trả cho BERA không đổi một đồng nào, giá vẫn phải giảm 64%. Thực tế giá BERA giảm 89%, tức là vốn hóa cũng co lại nữa. Người giữ chịu hai lực cùng lúc."
+  },
+  {
+   "p": "Tính trên 370 coin có đủ số liệu ngày 29/12/2026, chia theo mức tăng nguồn cung một năm:"
+  },
+  {
+   "bar": [
+    [
+     "Cung tăng dưới 1%",
+     50
+    ],
+    [
+     "1 tới 10%",
+     60
+    ],
+    [
+     "10 tới 30%",
+     61
+    ],
+    [
+     "30 tới 100%",
+     68
+    ],
+    [
+     "Trên 100%",
+     72
+    ]
+   ],
+   "u": "%",
+   "t": "Mức giảm giá một năm của coin đứng giữa mỗi nhóm"
+  },
+  {
+   "p": "Cung tăng càng nhanh, giá rơi càng sâu. Nhưng hãy nhìn cột đầu: coin không pha loãng cũng mất một nửa, vì cả thị trường giảm và Bitcoin mất 45%. Không mở khóa **không có nghĩa là an toàn**. Mở khóa nhiều chỉ khiến việc hồi phục khó hơn."
+  },
+  {
+   "h": "Cách tính áp lực bán"
+  },
+  {
+   "flow": [
+    "Lấy số token sắp mở khóa",
+    "Nhân với giá hiện tại",
+    "Chia cho khối lượng 24 giờ",
+    "Dưới 10% là nhẹ, trên 50% là nặng"
+   ]
+  },
+  {
+   "p": "Các ngưỡng này là quy ước để dễ so, không phải quy luật đã chứng minh. Vài kỳ dự kiến gần nhất, số chụp ngày 29/12/2026:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Ngày dự kiến",
+     "Giá trị",
+     "So với lưu hành",
+     "So với khối lượng ngày"
+    ],
+    "r": [
+     [
+      "Quack AI (Q)",
+      "3/1/2027",
+      "$4,57 triệu",
+      "3,7%",
+      "227%"
+     ],
+     [
+      "Allora (ALLO)",
+      "2/1/2027",
+      "$2,88 triệu",
+      "6,5%",
+      "66%"
+     ],
+     [
+      "Falcon (FF)",
+      "2/1/2027",
+      "$5,91 triệu",
+      "5,4%",
+      "31%"
+     ],
+     [
+      "Starknet (STRK)",
+      "17/1/2027",
+      "$9,67 triệu",
+      "2,1%",
+      "10%"
+     ],
+     [
+      "Ethena (ENA)",
+      "6/1/2027",
+      "$11,5 triệu",
+      "0,7%",
+      "6%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "ENA mở khóa nhiều tiền nhất bảng nhưng chỉ bằng 6% khối lượng một ngày. Q mở khóa chưa bằng một nửa số đó mà gấp **2,3 lần** khối lượng ngày. Nếu người nhận Q muốn bán hết và mỗi ngày chỉ bán được 10% khối lượng để khỏi làm sập giá, họ cần khoảng 23 ngày. Với ENA thì chưa tới một ngày."
+  },
+  {
+   "live": "mokhoa",
+   "id": "ethena"
+  },
+  {
+   "h": "Mở khóa xong giá có rơi ngay không"
+  },
+  {
+   "p": "Theo Keyrock, một hãng tạo lập thị trường, [nghiên cứu hơn 16.000 đợt mở khóa](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/) công bố năm 2024 cho thấy khoảng 90% số đợt tạo áp lực giảm giá. Con số này được nhắc lại khắp nơi. Chúng tôi thử lại trên dữ liệu của web và kết quả nhẹ hơn nhiều."
+  },
+  {
+   "p": "Lấy các đợt đo được từ 3% đến dưới 30% lưu hành trong 180 ngày qua, so với coin đứng giữa thị trường cùng lúc: 14 ngày **trước** đợt gần như ngang nhau (hơn 0,3%). 14 ngày **sau**, coin mở khóa kém **1,3%**, và 58% trong 194 đợt kém thị trường. Có nghiêng về phía xấu, nhưng nhẹ. Thị trường biết trước lịch nên một phần đã nằm trong giá."
+  },
+  {
+   "p": "Phòng thử cũng ra kết quả tương tự: bán khống trước kỳ mở khóa đã **lỗ nhẹ** sau 18 lệnh. Số lệnh còn ít, nhưng đủ để thấy đây không phải tiền dễ kiếm."
+  },
+  {
+   "h": "Vậy dùng số này vào việc gì"
+  },
+  {
+   "ul": [
+    "**Mua để giữ lâu:** xem cung tăng một năm và phần chưa lưu hành. Trên 30% một năm thì dự án phải tăng người mua mới rất nhanh chỉ để giá đứng yên.",
+    "**Mua ngắn hạn:** tránh vào trước kỳ mở khóa lớn hơn 50% khối lượng ngày.",
+    "**Đang giữ sẵn:** đừng hoảng vì một kỳ nhỏ lặp lại mỗi tháng. Hãy xem tổng cả năm."
+   ]
+  },
+  {
+   "h": "Web đo bằng cách nào và sót gì"
+  },
+  {
+   "p": "Lịch mở khóa chính thức là dữ liệu trả phí. Web lấy vốn hóa chia cho giá mỗi ngày để biết lượng lưu hành, thấy nhịp nhảy lặp lại ít nhất 4 tháng thì dự kiến kỳ sau. Thử lại trên quá khứ, 321 trên 367 kỳ dự kiến đã xảy ra đúng. Cách này **không bắt được** đợt mở khóa đầu tiên sau một năm, thường là đợt lớn nhất, và cũng không biết token về tay ai. Vài coin còn bị nhảy số vì CoinGecko đổi cách tính lượng lưu hành, nên trước lệnh lớn hãy đối chiếu trang của dự án."
+  },
+  {
+   "q": "Mở khóa có phải là bán không?",
+   "a": "Không hẳn. Token có thể về quỹ dự án, được đem gửi lãi, hoặc nằm im. Con số so với khối lượng ngày là trường hợp xấu nhất: mọi thứ đều đem bán."
+  },
+  {
+   "note": "Trước khi mua coin đã giảm sâu, hãy hỏi thêm một câu: một năm nữa sẽ có bao nhiêu token?"
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Mở khóa so với khối lượng ngày",
+   "Trên 50% là nặng"
+  ],
+  [
+   "Cung tăng một năm",
+   "Trên 30% thì khó giữ lâu"
+  ],
+  [
+   "Phần chưa lưu hành",
+   "Còn hơn 50% thì pha loãng còn dài"
+  ],
+  [
+   "Kỳ mở khóa đầu tiên",
+   "Tra ở trang chính thức của dự án"
+  ]
+ ],
+ "src": [
+  [
+   "Lịch mở khóa",
+   "#unlocks"
+  ],
+  [
+   "Phòng thử futures",
+   "#lab"
+  ],
+  [
+   "Giữ lâu",
+   "#hold"
+  ],
+  [
+   "Keyrock, 2024: nghiên cứu 16.000 đợt mở khóa",
+   "https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/"
+  ]
+ ]
+}

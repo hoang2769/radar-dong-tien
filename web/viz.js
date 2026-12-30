@@ -25,7 +25,7 @@ function tidy(){const L=[...app.querySelectorAll('section.card>small.mut:not([id
 new MutationObserver(tidy).observe(app,{childList:true,subtree:true});
 
 /* Ngành: gộp dòng tiền, mua bán, vốn hóa, nhiệt và đột biến vào một trang */
-const SMT={tien:['Khối lượng',null],net:['Mua ròng',[1,7,30]],gia:['Giá',[7,30,90,180]],nhiet:['Nhiệt',null],sp:['Đột biến',[1,7,30,90]]},SGC={vao:'var(--up)',nong:'#fecf69',ket:'#fecf69',rut:'var(--dn)',thuong:'#6d86c9'};
+const SMT={tien:['Khối lượng',null],net:['Mua ròng',[1,7,30]],gia:['Giá',[7,30,90,180]],nhiet:['Nhiệt',null],sp:['Đột biến',[1,7,30,90]]},SGC={vao:'var(--up)',nong:'var(--yl)',ket:'var(--yl)',rut:'var(--dn)',thuong:'var(--oth)'};
 function nganh(){const V=Object.fromEntries((VW.sec||[]).map(s=>[s.id,s])),A=D.sectors,m=SMT[P.sm]?P.sm:'tien',ws=SMT[m][1],w=ws?.includes(+P.sw)?+P.sw:7,ht=s=>s.heat?.at(-1),nr=(s,k)=>s.v[k]?s.n[k]/s.v[k]*100:null,
  F={tien:s=>V[s.id]?.g,net:s=>nr(s,w),gia:s=>s.cg?.[w],nhiet:ht,sp:s=>s.sp[w]/s.count*100}[m],tx=x=>m=='nhiet'?nf(x,0):m=='tien'?pc(x,0):m=='sp'?nf(x,0)+'%':pc(x),L=A.map(s=>({s,x:F(s)})).filter(o=>o.x!=null).sort((a,b)=>b.x-a.x),S=[...A].filter(s=>V[s.id]).sort((a,b)=>b.mc-a.mc),T=vsT('tien'),mc=Math.max(...A.map(s=>s.mc)),
  mix=s=>{const Q=D.tokens.filter(t=>t.sec.includes(s.id)),c=Object.keys(STC).map(k=>[k,Q.filter(t=>t.st==k).length]).filter(x=>x[1]);return`<span class="mix" data-t="${c.map(x=>x[0]+': '+x[1]+' token').join('\n')}">${c.map(x=>`<i style="flex:${x[1]};background:${STC[x[0]]}"></i>`).join('')}</span>`},b=[...S].sort((a,b)=>V[b.id].g-V[a.id].g);

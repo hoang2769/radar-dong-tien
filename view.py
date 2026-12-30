@@ -433,8 +433,9 @@ def state(cache):
         return {"log": [], "from": int(time.time() // DAY)}
 
 
-def build(radar, S, oc, sup, led=None, dev=None, own=None):
-    """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json."""
+def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
+    """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json.
+    hold: coin có số liệu chưa khớp nguồn thứ hai, không đưa vào danh sách gợi ý nào."""
     W, today, fund = wallets(oc.get("flow") or {}), int(time.time() // DAY), oc.get("fund") or {}
     b = S["bitcoin"]["c"]
     tot = lambda a, z: sum(sum(s["v"][a:z]) for s in S.values()) or 1
@@ -465,7 +466,9 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None):
         if (g := gem(t, x, nx)):
             x["gem"] = g
     sec, m7 = sectors(radar, S)
-    liq = {t["id"] for t in radar["tokens"] if (t.get("vol") or 0) >= 3e6}
+    liq = {t["id"] for t in radar["tokens"] if (t.get("vol") or 0) >= 3e6 and t["id"] not in hold}
+    for s in sec:
+        s["lead"] = [i for i in s["lead"] if i not in hold]
     key = {t["id"]: t["mc"] for t in radar["tokens"]}
     pick = lambda f, k: [i for i in sorted((i for i in tk if i in liq and f(tk[i])), key=k)]
     net = lambda x: sum(e[0] * e[2] for e in x["ev"] if e[0])
@@ -473,7 +476,7 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None):
              "xa": pick(lambda x: x["ph"] == "xa", lambda i: (net(tk[i]), -key[i])),
              "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
              "bp": pick(lambda x: "bp" in x, lambda i: -key[i]), "du": pick(lambda x: "du" in x, lambda i: -tk[i]["du"]),
-             "gem": sorted((i for i, x in tk.items() if x.get("gem") and x["gem"][0] and sum(x["gem"]) >= 7), key=lambda i: (-sum(tk[i]["gem"]), -tk[i]["q"])),
+             "gem": sorted((i for i, x in tk.items() if i not in hold and x.get("gem") and x["gem"][0] and sum(x["gem"]) >= 7), key=lambda i: (-sum(tk[i]["gem"]), -tk[i]["q"])),
              "dg": pick(lambda x: x.get("dg", [0])[0] >= 65, lambda i: -tk[i]["dg"][0]),
              "vi": pick(lambda x: x.get("vi", 0) >= .5, lambda i: -tk[i]["vi"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
@@ -501,7 +504,7 @@ def update(radar, S, get, cache, out_dir, warn, say):
             return json.loads(f.read_text("utf-8")) if f.exists() else {}
     proj = part("proj", lambda: projects(radar["tokens"], get, cache))
     dev = part("dev", lambda: coders(proj, cache, github))
-    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"))
+    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"), set(read("verify.json").get("hold") or ()))
     st.setdefault("from5", today)                          # ngày bắt đầu ghi điểm gom
     st.setdefault("from4", today)                          # ngày bắt đầu ghi gem và ví lớn gom thêm
     st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi

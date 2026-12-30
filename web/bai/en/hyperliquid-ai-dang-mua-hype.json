@@ -1,0 +1,201 @@
+{
+ "slug": "hyperliquid-ai-dang-mua-hype",
+ "title": "Hyperliquid: the buyback is real, but it isn't the biggest buyer",
+ "sum": "Nearly all of Hyperliquid's revenue goes into buying HYPE. In Q3 2026, a listed company spent more than 4 times as much, and that money did not come from trading fees.",
+ "type": "Project analysis",
+ "coin": [
+  "hyperliquid"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "About 99% of trading revenue goes to a fund that buys HYPE on the open market, one of the clearest setups in crypto.",
+  "In Q3 2026, Hyperliquid Strategies spent $785M accumulating HYPE, while the exchange earned about $184M in revenue.",
+  "Revenue spikes on panic days, so the buyback is just as uneven.",
+  "Team unlocks run through the end of 2027, and one unlock can be many times what the fund buys in a month."
+ ],
+ "body": [
+  {
+   "p": "HYPE is a rare token where \"where does the money come from\" has an instant answer. The exchange charges fees, the fees buy HYPE, the HYPE leaves the market. The story is so tidy that many people stop there. This article goes one step further: **who else is holding up the price besides the buyback, and will they keep buying?**"
+  },
+  {
+   "h": "What this exchange sells"
+  },
+  {
+   "p": "Hyperliquid is a perpetual futures exchange running on its own blockchain. Traders keep custody of their funds, trade with leverage, and get speeds close to a centralized exchange. It handled $2.9 trillion in volume in 2025, the most of any decentralized perps exchange."
+  },
+  {
+   "p": "Since October 2025, anyone who stakes 500,000 HYPE can launch their own market on this infrastructure. That brought perps on oil, gold, Nvidia and Tesla. By early August 2026, these builder-deployed markets made up about half of perps volume."
+  },
+  {
+   "flow": [
+    "Traders pay fees",
+    "Market builders take their share",
+    "About 99% of the rest goes to the fund",
+    "The fund buys HYPE on the market",
+    "The HYPE stays put and is not sold"
+   ]
+  },
+  {
+   "live": "doanhthu",
+   "id": "hyperliquid"
+  },
+  {
+   "p": "We read the fund's wallet on-chain on Dec 29, 2026: **50.6 million HYPE**. Holders are not paid directly. They benefit because less supply is left in the market. Compared with most of DeFi, the path from revenue to token here is short and easy to verify."
+  },
+  {
+   "h": "A buyer bigger than the fund"
+  },
+  {
+   "p": "Hyperliquid Strategies is a Nasdaq-listed company that raises equity to buy HYPE. In the quarter ended Sep 30, 2026, it raised $911M and spent $785M to add 9.1 million HYPE. It held 38.5 million in total."
+  },
+  {
+   "tb": {
+    "h": [
+     "Buyer",
+     "Period",
+     "Amount"
+    ],
+    "r": [
+     [
+      "The exchange's fund",
+      "First 9 months of 2026",
+      "$437M"
+     ],
+     [
+      "Hyperliquid Strategies",
+      "Q3 2026 alone",
+      "$785M"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The exchange's entire Q3 revenue was about $184M according to DefiLlama, so the fund could not have bought much more than that. HYPE set its all-time high of **$97.96 on Sep 23, 2026**, in the same quarter the company was buying heavily. Timing is not proof of cause, and we do not know how much was bought directly on the open market. But if you value HYPE on revenue alone, you are leaving out the biggest player."
+  },
+  {
+   "note": "The exchange's fund buys when people trade. The listed company buys when it can sell stock. The second source can stop whenever equity investors lose interest."
+  },
+  {
+   "h": "Revenue lives on volatility"
+  },
+  {
+   "p": "On Dec 3, 2026, in the middle of a sell-off, the exchange earned about $9.2M in revenue. On Dec 26 it earned about $1.3M. In the first week of December, fees hit a record $39M while HYPE fell 9.7%."
+  },
+  {
+   "p": "The good part is that the fund usually buys hard when the market is falling. The catch is that you cannot annualize a panic week. A fairer comparison: November 2026 brought in about $84.9M, the best month since October 2025, but still below the $113M peak of August 2025."
+  },
+  {
+   "p": "Another detail is easy to miss: more volume does not guarantee more revenue. In builder-deployed markets, the builder can keep up to half the fees. The more Hyperliquid looks like a mall renting out stalls, the thinner the slice for HYPE on each dollar traded."
+  },
+  {
+   "h": "How to read exchange revenue"
+  },
+  {
+   "ul": [
+    "**Look at ordinary days, not record days.** In late December, many days brought in only $1.3M to $2.3M.",
+    "**Compare like with like.** Fees are what traders pay. Revenue is what is left after market builders and referring front ends take their share.",
+    "**Count HYPE, not just dollars.** The higher the price, the fewer tokens the same fees can buy."
+   ]
+  },
+  {
+   "p": "That last point is often forgotten. The buyback supports the price well when HYPE is cheap and weakens as HYPE gets expensive. It is a cushion more than an engine. A big move up needs new buyers, and in Q3 that buyer was a listed company."
+  },
+  {
+   "h": "The sell side: the team and wallets in profit"
+  },
+  {
+   "p": "Only {{hyperliquid.luuhanh}} of total supply is circulating, according to CoinGecko. On Aug 6, 2026, almost 10 million HYPE unlocked for core contributors, and monthly unlocks run through the end of 2027. Divide 30-day revenue by the price on Dec 29 and the fund can buy about 1.3 million HYPE a month. The two numbers are far apart."
+  },
+  {
+   "p": "Unlocked does not mean sold. CoinGecko's circulating supply actually slipped over the past year, which suggests most of the unlocked tokens have not reached the market. The option to sell is still there. For an example of actual selling: in November, wallets linked to Abraxas Capital sold 219,081 HYPE, worth about $13M."
+  },
+  {
+   "live": "mokhoa",
+   "id": "hyperliquid"
+  },
+  {
+   "h": "Entry to the US: opening and competition"
+  },
+  {
+   "p": "In August, the US president said regulators were looking for a way to bring Hyperliquid into the country. In late October, the parent company of the NYSE announced plans for markets built on this infrastructure, pending approval. The other side: in early November, the US cleared stock perps for regulated exchanges. Coinbase and Kraken's parent are among those that filed to offer the very product driving Hyperliquid's growth. Singapore and Hong Kong, meanwhile, have put Hyperliquid on their alert lists."
+  },
+  {
+   "q": "When is this argument wrong?",
+   "a": "When listed companies stop buying and the price still holds on the exchange's fund alone, or when revenue on ordinary days moves clearly higher. At that point HYPE stands on its own feet, and the worry about outside buyers no longer applies."
+  },
+  {
+   "live": "noitai",
+   "id": "hyperliquid"
+  },
+  {
+   "p": "HYPE has one of the clearest cash flows of any token. It is also one of the most dependent on several buyers showing up at once. Fresh numbers are on the [HYPE page](#token-hyperliquid)."
+  }
+ ],
+ "good": [
+  "Nearly all revenue is used to buy the token, and anyone can check the fund wallet",
+  "Expansion into stocks, oil and gold reduces its dependence on crypto",
+  "Sharp sell-offs raise fees, giving the fund more to spend"
+ ],
+ "bad": [
+  "Most of the total supply is not circulating yet, and team unlocks have a long way to run",
+  "Listed companies' buying power depends on the stock market",
+  "Regulated US exchanges are now allowed to offer similar products"
+ ],
+ "watch": [
+  [
+   "30-day revenue, now {{hyperliquid.doanhthu}}",
+   "Below $50M for several months, the fund cannot support the valuation"
+  ],
+  [
+   "HYPE held by the listed company (quarterly reports)",
+   "A drop from 38.5 million means the big buyer has become a seller"
+  ],
+  [
+   "Circulating supply on CoinGecko",
+   "A rise of more than 3% in a month means the team is releasing tokens"
+  ],
+  [
+   "Fees relative to trading volume",
+   "If volume rises and revenue does not, HYPE's share is getting thinner"
+  ]
+ ],
+ "src": [
+  [
+   "DefiLlama: Hyperliquid daily revenue",
+   "https://defillama.com/protocol/hyperliquid"
+  ],
+  [
+   "CoinDesk, Aug 9, 2026: builder markets, fees and unlocks",
+   "https://www.coindesk.com/business/2026/08/09/hyperliquid-s-rwa-perps-boom-is-eating-into-the-revenue-that-backs-hype"
+  ],
+  [
+   "Cointelegraph, Nov 6, 2026: Hyperliquid Strategies buys 9.1 million HYPE",
+   "https://cointelegraph.com/news/nasdaq-hyperliquid-strategies-futures-broker-license-onchain-perps"
+  ],
+  [
+   "Cointelegraph, Dec 2026: winners and losers of 2026",
+   "https://cointelegraph.com/magazine/cryptos-biggest-market-winners-losers-2026"
+  ],
+  [
+   "Cointelegraph, Dec 9, 2026: record weekly fees",
+   "https://cointelegraph.com/news/hyperliquid-fees-record-hype-price-decline"
+  ],
+  [
+   "Cointelegraph, Nov 25, 2026: Abraxas-linked wallets sell HYPE",
+   "https://cointelegraph.com/markets/hyperliquid-hype-price-falls-abraxas-capital-wallets"
+  ],
+  [
+   "Cointelegraph, Nov 3, 2026: US clears stock perps",
+   "https://cointelegraph.com/news/cftc-equity-perpetual-futures-trading-us-exchanges"
+  ],
+  [
+   "Cointelegraph, Nov 19, 2026: Hong Kong alert list",
+   "https://cointelegraph.com/news/hyperliquid-hong-kong-regulators-alert-list"
+  ],
+  [
+   "Hyperliquid Explorer: buyback fund wallet",
+   "https://app.hyperliquid.xyz/explorer/address/0xfefefefefefefefefefefefefefefefefefefefe"
+  ]
+ ]
+}

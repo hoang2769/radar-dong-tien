@@ -1,0 +1,214 @@
+{
+ "slug": "ethena-ena-dung-ngoai-cua",
+ "title": "Ethena: USDe kiếm được tiền, ENA vẫn đứng ngoài cửa",
+ "sum": "Công tắc mua lại ENA đã được bỏ phiếu thông qua, nhưng chỉ bật khi USDe đạt 7,5 tỷ USD. Trước mốc đó, người giữ ENA đang mua một lời hứa có điều kiện.",
+ "type": "Phân tích dự án",
+ "coin": [
+  "ethena"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Gần như toàn bộ tiền Ethena tạo ra được trả cho người gửi USDe, phần dự án giữ lại rất mỏng.",
+  "Mua lại ENA chỉ bắt đầu khi USDe đạt 7,5 tỷ USD; ngày 29/12/2026 mới khoảng 5,07 tỷ.",
+  "Tháng 10/2026, hơn 3,3 tỷ ENA vào lưu hành cùng lúc, đổi lại lịch mở khóa về sau nhẹ hẳn.",
+  "Khoảng 20% tổng cung ENA nằm trong tay một công ty niêm yết là StablecoinX."
+ ],
+ "body": [
+  {
+   "p": "Có hai câu hỏi thường bị trộn làm một. Câu thứ nhất: Ethena có phải sản phẩm tốt không? Câu thứ hai: giữ ENA thì được gì? Với phần lớn thời gian từ khi ra mắt, hai câu này có đáp án khác nhau. Năm 2026, khoảng cách bắt đầu có lối thu hẹp, nhưng lối đó có cửa khóa."
+  },
+  {
+   "h": "USDe kiếm lãi bằng cách nào"
+  },
+  {
+   "p": "USDe là đồng đô la tổng hợp. Thay vì giữ tiền trong ngân hàng, Ethena giữ coin như BTC, ETH, đồng thời mở lệnh bán khống tương ứng. Giá lên hay xuống, hai bên bù nhau. Lãi đến từ **phí funding**: khi quá nhiều người vay tiền đánh lên, họ phải trả cho người bán khống, tức là Ethena."
+  },
+  {
+   "p": "Vì thế, Ethena thực chất bán đòn bẩy cho phe mua. Thị trường hưng phấn thì lãi dày. Thị trường nguội thì lãi teo. Funding của Bitcoin trung bình 11% năm 2024, 4,9% năm 2025 và chỉ 2,2% từ đầu năm 2026 tới 11/8."
+  },
+  {
+   "flow": [
+    "Phe đánh lên trả phí funding",
+    "Ethena thu về",
+    "Phần lớn trả cho người stake USDe",
+    "Một phần rất nhỏ ở lại dự án",
+    "ENA: chưa có gì trước mốc 7,5 tỷ"
+   ]
+  },
+  {
+   "h": "Vì sao doanh thu trông nhỏ bất ngờ"
+  },
+  {
+   "p": "Trong 12 tháng qua, DefiLlama ghi nhận khoảng 225 triệu USD phí đi qua Ethena, nhưng doanh thu dự án giữ lại chỉ khoảng **4,1 triệu**, chưa tới 2%. Đây là lựa chọn có chủ đích: trả gần hết cho người gửi để USDe hấp dẫn và lớn nhanh. Giá phải trả là ENA gần như không có dòng tiền."
+  },
+  {
+   "live": "doanhthu",
+   "id": "ethena"
+  },
+  {
+   "p": "Thử một phép tính lạnh lùng. Giả sử công tắc bật ngay hôm nay và 95% số doanh thu 12 tháng đó được dùng để mua ENA, sức mua cả năm chưa tới 4 triệu USD, đặt cạnh vốn hóa {{ethena.vonhoa}}. Bật công tắc chưa đủ. USDe phải lớn hơn, và Ethena phải giữ lại phần dày hơn."
+  },
+  {
+   "h": "Đọc kỹ công tắc mua lại"
+  },
+  {
+   "p": "Cuộc bỏ phiếu kết thúc ngày 2/9/2026 với khoảng 17,8 triệu ENA thuận, không phiếu chống. Theo đề xuất, **95% doanh thu ròng** từ các mảng kinh doanh về quỹ sẽ dùng mua ENA, bắt đầu khi USDe lưu hành đạt mốc đầu tiên là 7,5 tỷ USD. Phần thu dành cho mua lại tăng dần theo từng mốc."
+  },
+  {
+   "tb": {
+    "h": [
+     "Thời điểm",
+     "USDe lưu hành"
+    ],
+    "r": [
+     [
+      "9/10/2025, sát đỉnh",
+      "khoảng 14,7 tỷ USD"
+     ],
+     [
+      "Hai tháng sau cú sập",
+      "khoảng 6,4 tỷ USD"
+     ],
+     [
+      "Cuối 8/2026",
+      "khoảng 4 tỷ USD"
+     ],
+     [
+      "29/12/2026",
+      "khoảng 5,07 tỷ USD"
+     ],
+     [
+      "Mốc bật mua lại",
+      "7,5 tỷ USD"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Từ mức hiện tại, USDe cần tăng thêm khoảng 48%. Đây không phải mức xa lạ: USDe từng gấp đôi con số ấy. Nhưng lần đó funding dày. Lần này Ethena phải tìm nguồn lãi mới."
+  },
+  {
+   "note": "Con số quảng bá \"375 triệu USD mua lại mỗi năm\" ứng với USDe 25 tỷ USD, lợi suất gộp 6% và dự án giữ lại 25%. Cả ba điều kiện hiện đều chưa có."
+  },
+  {
+   "h": "Ba nguồn lãi mới"
+  },
+  {
+   "p": "Thứ nhất là **hợp đồng cổ phiếu không kỳ hạn**. Funding ở đây quanh 14% trên Hyperliquid trong giai đoạn Ethena khảo sát, và ít đi cùng Bitcoin. Thứ hai là cho tổ chức vay, với hạn mức 1 tỷ USD cùng FalconX. Thứ ba là liên minh với Tether: ngày 8/12, Tether thông báo sẽ rót vốn chiến lược vào Ethena Labs, số tiền không công bố."
+  },
+  {
+   "p": "Đọc kỹ tin cuối: Tether đầu tư vào **công ty** Ethena Labs, không phải mua ENA. Tháng 8, dự án nói đã thống nhất về nguyên tắc rằng tài sản trí tuệ và lợi ích kinh tế thuộc về quỹ và hệ sinh thái, không thuộc cổ đông công ty. Chúng tôi chưa tìm được bản thỏa thuận cuối cùng để đối chiếu. Đây là văn bản người giữ ENA nên đọc trước mọi dự báo giá."
+  },
+  {
+   "h": "Kịch bản nào thì ENA được hưởng"
+  },
+  {
+   "p": "Có ba bước, thiếu bước nào cũng hỏng. **Một**, lãi trả cho người gửi USDe phải đủ hơn gửi stablecoin thường, để tiền mới chảy vào. **Hai**, lượng USDe vượt 7,5 tỷ và đứng vững. **Ba**, Ethena dám giữ lại phần dày hơn mà người gửi không bỏ đi."
+  },
+  {
+   "p": "Bước một và bước ba kéo ngược nhau. Giữ lại nhiều thì lãi cho người gửi giảm, USDe khó lớn. Trả hết cho người gửi thì USDe lớn nhanh, ENA lại đói. Vì vậy một đợt funding cao kéo dài quan trọng hơn mọi thông báo hợp tác: chỉ khi miếng bánh to ra thì cả hai bên mới cùng no."
+  },
+  {
+   "h": "Ai đang gom, ai đã xả"
+  },
+  {
+   "p": "Trong 9 tháng trước đó, vài nhà đầu tư vòng đầu bán ENA đều đặn. Cuối tháng 8, quỹ mua lại phần còn khóa của một số người bán lớn, rồi thả toàn bộ phần còn lại của nhà đầu tư trong một lần vào đầu tháng 10. CoinGecko ghi nhận nguồn cung tăng hơn **3,3 tỷ ENA** ở đợt đó, khoảng một phần ba lượng lưu hành lúc ấy."
+  },
+  {
+   "p": "Mặt tốt: viên thuốc đắng đã uống xong, các đợt sau nhỏ hơn hẳn. Mặt chưa tốt: những người nhận ENA hồi tháng 10 có thể vẫn còn hàng để bán. Đội ngũ thì giữ nguyên lịch mở khóa cũ."
+  },
+  {
+   "live": "mokhoa",
+   "id": "ethena"
+  },
+  {
+   "p": "Phía giữ lớn nhất lộ diện là StablecoinX, công ty niêm yết trên Nasdaq, có khoảng 3,03 tỷ ENA hồi tháng 9. Khi xem mức tập trung dưới đây, hãy nhớ \"ví lớn\" có thể là kho công ty, ví lưu ký hoặc quỹ dự án. Tập trung cao tự nó không có nghĩa là đang gom."
+  },
+  {
+   "live": "gom",
+   "id": "ethena"
+  },
+  {
+   "h": "Rủi ro nằm ở đâu"
+  },
+  {
+   "q": "USDe có thể mất giá không?",
+   "a": "Đã từng, trong thời gian ngắn. Ngày 10/10/2025, USDe rớt về khoảng 0,65 USD trên Binance. Nhà sáng lập nói lỗi do nguồn giá nội bộ của sàn, không phải tài sản bảo chứng. Dù vậy, khoảng 8,3 tỷ USD đã rút khỏi USDe trong hơn hai tháng sau đó. Với ENA, niềm tin vào USDe chính là doanh thu tương lai."
+  },
+  {
+   "p": "Tóm lại, mua ENA ở thời điểm này là đặt cược USDe lớn trở lại trong một thị trường funding mỏng. Nếu bạn tin điều đó, con số cần nhìn là lượng USDe, không phải biểu đồ ENA. Theo dõi ở [trang ENA](#token-ethena)."
+  }
+ ],
+ "good": [
+  "Mua lại đã được bỏ phiếu, có mốc và tỷ lệ rõ ràng",
+  "Đợt mở khóa lớn của nhà đầu tư đã qua",
+  "Tìm được nguồn lãi ít phụ thuộc giá coin hơn"
+ ],
+ "bad": [
+  "Dự án giữ lại chưa tới 2% số phí trong 12 tháng qua",
+  "USDe còn cách mốc bật mua lại khá xa",
+  "Lượng ENA lưu hành tăng mạnh trong một năm",
+  "Bản thỏa thuận chuyển lợi ích về quỹ chúng tôi chưa kiểm được"
+ ],
+ "watch": [
+  [
+   "USDe lưu hành",
+   "Tụt lại dưới 4 tỷ USD thì mốc 7,5 tỷ thành chuyện của năm khác"
+  ],
+  [
+   "Doanh thu dự án giữ lại, hiện {{ethena.doanhthu}} trong 30 ngày",
+   "USDe tăng mà số này vẫn quanh vài trăm nghìn USD thì mua lại chỉ mang tính tượng trưng"
+  ],
+  [
+   "Funding của Bitcoin và hợp đồng cổ phiếu",
+   "Cùng về gần 0 là nguồn lãi chính cạn"
+  ],
+  [
+   "Ngày mua lại đầu tiên",
+   "Có giao dịch mua thật trên chuỗi là luận điểm \"đứng ngoài cửa\" hết đúng"
+  ]
+ ],
+ "src": [
+  [
+   "Biểu quyết Ethena: ENA Fee Switch",
+   "https://snapshot.box/#/s:ethenagovernance.eth/proposal/0xcb6b9ed95bf0c64b6101ff7d3a770af86e07701d8419b541cf91a6894022f2a3"
+  ],
+  [
+   "DefiLlama, doanh thu Ethena",
+   "https://defillama.com/protocol/ethena"
+  ],
+  [
+   "DefiLlama, lượng USDe",
+   "https://defillama.com/stablecoin/ethena-usde"
+  ],
+  [
+   "CoinDesk 27/8/2026: mua lại và lịch mở khóa mới",
+   "https://www.coindesk.com/markets/2026/08/27/ethena-surges-as-buyback-vote-vc-unlock-overhaul-boost-token-outlook"
+  ],
+  [
+   "CoinDesk 28/8/2026: funding và hợp đồng cổ phiếu",
+   "https://www.coindesk.com/business/2026/08/28/ethena-looks-beyond-crypto-to-squeeze-yield-from-booming-equity-perpetuals"
+  ],
+  [
+   "Cointelegraph 28/8/2026: thả phần còn lại của nhà đầu tư",
+   "https://cointelegraph.com/markets/ena-rises-10-ethena-token-buyback-proposal"
+  ],
+  [
+   "Cointelegraph 8/12/2026: Tether đầu tư Ethena Labs",
+   "https://cointelegraph.com/news/tether-invest-ethena-labs-widen-defi-stablecoin"
+  ],
+  [
+   "Cointelegraph 8/9/2026: StablecoinX giữ 3,03 tỷ ENA",
+   "https://cointelegraph.com/news/stablecoinx-franklin-templeton-veteran-to-oversee-roughly-480m-ena-treasury"
+  ],
+  [
+   "Cointelegraph 30/9/2026: giả định của con số 375 triệu",
+   "https://cointelegraph.com/markets/standard-chartered-ethena-usde-growth-40b"
+  ],
+  [
+   "Cointelegraph 23/12/2025: USDe sau cú sập tháng 10",
+   "https://cointelegraph.com/news/ethena-usde-market-cap-drops-october-crash-deleveraging"
+  ]
+ ]
+}

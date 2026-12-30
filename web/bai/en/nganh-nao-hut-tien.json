@@ -1,0 +1,213 @@
+{
+ "slug": "nganh-nao-hut-tien",
+ "title": "Sector rotation: where the money is, and how you misread it",
+ "sum": "In late December 2026 our sector table shows Gaming with the biggest rise. Take it apart and it is almost all one coin. Here is how to read sector data without chasing a percentage.",
+ "type": "Market overview",
+ "coin": [
+  "hyperliquid",
+  "zcash",
+  "catizen"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "On Dec 29, 2026, no sector qualified as \"Money flowing in\". Altcoin volume over the past week was 31% below normal.",
+  "Gaming's share of volume rose 30%, but because of one coin, CATI. The sector's total trading volume actually fell.",
+  "The clearest net market buying over 30 days was in perpetual DEXs, and 96% of it was HYPE.",
+  "Ask two questions of any sector table: how many coins are driving it, and is price going up?"
+ ],
+ "body": [
+  {
+   "p": "Open the [Sectors](#sector) page and Gaming is on top at +30%. The natural reflex is to go looking for a gaming coin to buy. Hold on. The number is correct, but it does not mean what you think it means."
+  },
+  {
+   "live": "nganh"
+  },
+  {
+   "p": "The box above shows each sector's latest 7-day price change. All other figures in this article were taken on Dec 29, 2026. Sectors rotate quickly, so check the Sectors page again before you act."
+  },
+  {
+   "h": "Where Gaming's +30% comes from"
+  },
+  {
+   "p": "We measure **share**: how much of total altcoin volume a sector made up over the last 7 days, compared with the 30 days before. Gaming went from 1.3% to 1.7%."
+  },
+  {
+   "p": "But the sector's total trading volume actually **fell**, from an average of $136M to $123M a week. Its share rose only because everything else dropped more. And of that $123M, Catizen (CATI) alone accounts for **$37M**, when it normally trades under $3M a week. The median gaming coin lost 0.7% on the week. We label Gaming \"Busy but not rising\"."
+  },
+  {
+   "h": "The bigger picture: less money overall"
+  },
+  {
+   "p": "Altcoin volume over 7 days was 31% below normal. The year-end holidays may explain part of it, but we cannot separate that out. Total stablecoin supply, the cash waiting inside crypto, is $281B, down 0.5% in 30 days. Only 101 of 413 coins rose over 30 days. When the pie shrinks, the sector \"attracting money\" is often just the one losing less."
+  },
+  {
+   "tb": {
+    "h": [
+     "Sector",
+     "Share of volume",
+     "Change vs before",
+     "Median coin, 7 days",
+     "Net market buying, 30 days"
+    ],
+    "r": [
+     [
+      "Gaming",
+      "1.7%",
+      "+30%",
+      "−0.7%",
+      "−$4.0M"
+     ],
+     [
+      "DeFi",
+      "18.6%",
+      "+8%",
+      "+1.8%",
+      "−$6.9M"
+     ],
+     [
+      "Privacy",
+      "21.3%",
+      "+7%",
+      "+0.5%",
+      "−$122M"
+     ],
+     [
+      "Decentralized exchanges",
+      "7.9%",
+      "−10%",
+      "+3.9%",
+      "+$7.4M"
+     ],
+     [
+      "AI",
+      "7.9%",
+      "−23%",
+      "+0.5%",
+      "−$62.5M"
+     ],
+     [
+      "Perpetual DEXs",
+      "3.6%",
+      "−26%",
+      "+2.9%",
+      "+$23.2M"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "One coin can belong to several sectors, so the shares add up to more than 100%. The last column is market buys minus market sells on the spot exchanges we track."
+  },
+  {
+   "h": "Three places worth a closer look"
+  },
+  {
+   "p": "**Perpetual DEXs.** This sector had the largest positive net market buying over 30 days. But **$22.2M of the $23.2M** was Hyperliquid (HYPE). There is real revenue behind it: the protocol took in $85.3M over 30 days, all of it recorded as going to token holders, which annualizes to about 6.4% of market cap. HYPE rose 7.3% while Bitcoin fell 18.2%."
+  },
+  {
+   "live": "doanhthu",
+   "id": "hyperliquid"
+  },
+  {
+   "p": "The risk is just as clear: Hyperliquid's volume over the past week was $42B, 39% below normal. Revenue follows volume, so if volume stays weak, holders get less. Also, only 25% of total supply is circulating."
+  },
+  {
+   "p": "**Privacy.** The sector makes up 21% of altcoin volume, but Zcash (ZEC) alone is 63% of that. ZEC gained 33% on the week, while the sector's median coin gained just 0.5%. Over 30 days, market sells of ZEC still exceeded buys by $45M. This is a story about one coin, not yet about a sector."
+  },
+  {
+   "p": "**AI.** Its share fell 23%, and market sells exceeded buys by $62.5M, of which NEAR was $55M. Money is leaving, even while AI keeps making headlines."
+  },
+  {
+   "bar": [
+    [
+     "HYPE in Perpetual DEXs",
+     68
+    ],
+    [
+     "ZEC in Privacy",
+     63
+    ],
+    [
+     "NEAR in AI",
+     34
+    ],
+    [
+     "CATI in Gaming",
+     30
+    ]
+   ],
+   "u": "%",
+   "t": "One coin's share of its sector's 7-day volume"
+  },
+  {
+   "h": "How to read a sector table"
+  },
+  {
+   "flow": [
+    "Is its share up 15% or more?",
+    "Is the median coin rising too?",
+    "Are at least 3 coins driving it?",
+    "Is net market buying positive?"
+   ]
+  },
+  {
+   "p": "These four questions are our own rule of thumb for filtering out mistakes. Only when all four say yes would we call it money flowing into a sector. If the third fails, you are looking at one coin, so judge that coin on its own. Buy the whole basket because the sector looks \"hot\" and you will mostly own coins nobody is buying."
+  },
+  {
+   "h": "What this article cannot tell you"
+  },
+  {
+   "ul": [
+    "Volume has no direction. Every buyer needs a seller, so rising volume can also be distribution.",
+    "Net market buying comes from only some exchanges. It leaves out private deals and most DEX trading.",
+    "We have not tested whether buying the leading sector makes money. Treat this as a map, not a signal."
+   ]
+  },
+  {
+   "q": "Share is rising but price is not. Good or bad?",
+   "a": "Unclear. Large players could be accumulating, or they could be selling to newcomers. In our [signal tests](#check), coins with a volume surge and no price rise beat the market by 0.6% over the past year but lagged by 3.3% over the three years before, so it cannot be used to predict anything."
+  },
+  {
+   "note": "\"Which sector is hot?\" tends to end in chasing. \"Which coin is driving it, and why?\" is a better question."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Sector share",
+   "Up 15% or more with rising price is real inflow"
+  ],
+  [
+   "Coins driving it",
+   "3 or more"
+  ],
+  [
+   "Hyperliquid weekly volume",
+   "Back around $69B is normal"
+  ],
+  [
+   "Total stablecoin supply",
+   "New money needs this to grow again"
+  ]
+ ],
+ "src": [
+  [
+   "Sectors",
+   "#sector"
+  ],
+  [
+   "Heatmap",
+   "#heat"
+  ],
+  [
+   "Signal tests",
+   "#check"
+  ],
+  [
+   "HYPE profile",
+   "#token-hyperliquid"
+  ]
+ ]
+}

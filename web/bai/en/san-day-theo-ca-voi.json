@@ -1,0 +1,174 @@
+{
+ "slug": "san-day-theo-ca-voi",
+ "title": "Following whales to the bottom: real vs fake accumulation",
+ "sum": "Heavy exchange outflows do not prove a whale is buying. We open up two coins with very high accumulation scores on Dec 29, 2026, show why neither can be trusted yet, and turn that into a 5-step check.",
+ "type": "Coin hunting",
+ "coin": [
+  "banana-gun",
+  "falcon-finance-ff",
+  "spark-2"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "An exchange outflow tells you tokens moved. It does not tell you who moved them or why.",
+  "The three most common false signals: exchanges changing wallets, project teams or market makers moving funds, and custodians moving coins for clients.",
+  "A signal worth your time has many wallets withdrawing over several days, a price that has stopped making new lows, and no token unlock around the corner.",
+  "A daily close below the 30-day low means the accumulation thesis was wrong."
+ ],
+ "body": [
+  {
+   "p": "On Dec 29, 2026, Banana Gun (BANANA) had an accumulation score of **88/100**, tied with BIO for the highest on the board. Over roughly 3 days, net exchange outflow reached **$1.04M**, equal to 20.1% of the BANANA still sitting on exchanges. Price was up 47.5% in 24 hours. Anyone would be tempted to buy on the spot."
+  },
+  {
+   "p": "Open the individual transfers and the picture changes. Almost all of it came from **one single wallet**, in two Binance withdrawals 96 seconds apart, worth $958,889 in total. We had not seen that wallet use an exchange before in the few days of data we hold. When we checked again, it no longer held any BANANA position of $1,000 or more. So is this a buyer, the team, or someone holding coins for others? We don't know. A score of 88 does not answer that question."
+  },
+  {
+   "h": "Why outflows count as accumulation"
+  },
+  {
+   "p": "To sell quickly, you need tokens on an exchange. People who buy and then withdraw to their own wallet usually plan to hold, so the supply ready to be sold shrinks. The logic is sound, but it rests on one assumption: the person withdrawing is **a buyer**. If that is wrong, the size of the number means nothing."
+  },
+  {
+   "h": "Three kinds of false signal"
+  },
+  {
+   "tb": {
+    "h": [
+     "Type",
+     "What it looks like",
+     "How to spot it"
+    ],
+    "r": [
+     [
+      "Exchange wallet change",
+      "One or two days of outflow many times the usual level, while price barely moves",
+      "Check whether the days before and after also show steady outflow"
+     ],
+     [
+      "Team or market maker",
+      "A new wallet receives one large lump, often near an unlock or a new listing",
+      "Open the wallet and check its number of transfers and active days"
+     ],
+     [
+      "Custodian",
+      "A wallet that holds coins for funds and large clients takes in steady flow",
+      "Read the wallet label and do not count it as one buyer"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The clearest example is in our own Bitcoin data. On Nov 22, 2025, long-term holder supply dropped by **527,600 BTC** in a single day, then by another 152,300 BTC the next. If that had been real selling, a flat price would be hard to explain. Price went from $84,887 to $84,930. Coinbase had said it was [moving coins to new internal wallets](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/) as planned."
+  },
+  {
+   "p": "Something similar happened this week. Add up the raw numbers for the 7 days to Dec 28, 2026 and $4.84B of Bitcoin left exchanges. But Dec 23 and 24 alone made up $4.38B. Those two days were so far from normal that we suspect wallet changes and exclude them. That leaves **$462M**. The two figures are more than 10 times apart, and headlines tend to pick the bigger one."
+  },
+  {
+   "h": "Real accumulation can still lose money"
+  },
+  {
+   "p": "Falcon Finance (FF) scored 84, with 10% of its exchange balance withdrawn in 3 days. Over the same stretch, price was down 70% in 30 days, and an unlock worth **5.4% of circulating supply** was projected for around Jan 2, 2027. That is why we file FF under \"Mixed signals\" and not \"Accumulating\". Someone withdrawing coins does not mean there is enough demand to absorb what is about to come out."
+  },
+  {
+   "bar": [
+    [
+     "BANANA",
+     88
+    ],
+    [
+     "FF",
+     84
+    ],
+    [
+     "SPK",
+     78
+    ]
+   ],
+   "u": "",
+   "t": "Accumulation score, Dec 29, 2026"
+  },
+  {
+   "p": "Only one coin on the whole board qualified as \"Accumulating\" that day: Spark (SPK). It was 45% below its 6-month high, had stopped making new lows, and 3.8% of its exchange balance had been withdrawn. Even so, we rate confidence in SPK as **low**. On the other side, 9 coins carried the \"Distribution risk\" label."
+  },
+  {
+   "live": "gom",
+   "id": "spark-2"
+  },
+  {
+   "h": "Check it yourself in 5 minutes"
+  },
+  {
+   "flow": [
+    "Open Bottom hunting, view only Accumulating",
+    "Open the coin and count the wallets withdrawing",
+    "Click the largest wallet, read its label and history",
+    "Check unlocks over the next 30 days",
+    "Write down your exit price before you buy"
+   ]
+  },
+  {
+   "p": "Steps 2 and 3 filter out the most. If one wallet accounts for more than half the outflow, wait a few days and see whether anyone else follows. [Accumulation bubbles](#bong) and [Exchange flows](#exflow) show how much was withdrawn, and [Large transfers](#whales) shows which wallet did it."
+  },
+  {
+   "h": "When to walk away"
+  },
+  {
+   "ul": [
+    "A daily close **below the 30-day low**. For SPK on Dec 29, 2026, that was $0.010867.",
+    "Tokens go back to exchanges: inflow exceeds outflow over the same window.",
+    "An unlock of 3% or more of circulating supply appears within the next 14 days, and you had not planned for it.",
+    "You only heard about it after price had already run. We label that \"Pumping\", and buying there is chasing."
+   ]
+  },
+  {
+   "q": "Has this accumulation signal been proven?",
+   "a": "No. Our scorecard only started on Dec 28, 2026, so it does not have a single 7-day result yet. We also hold only about 3 days of exchange flow data, too little for a backtest. What we could test is net market buying on exchanges, and it did not work: 0.9% better than the market over the past year, 1.2% worse over the three years before."
+  },
+  {
+   "note": "Use accumulation to decide which coins deserve a closer look. It is not enough to justify a buy, and certainly not enough to skip a stop loss."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Wallets withdrawing together",
+   "If one wallet is over half, wait"
+  ],
+  [
+   "Unlocks in the next 14 days",
+   "3% of circulating supply or more is a heavy negative"
+  ],
+  [
+   "Daily close",
+   "Below the 30-day low, get out"
+  ],
+  [
+   "Outflow vs exchange balance",
+   "Worth noting from 3%"
+  ]
+ ],
+ "src": [
+  [
+   "Bottom hunting",
+   "#gom"
+  ],
+  [
+   "Exchange flows",
+   "#exflow"
+  ],
+  [
+   "Large transfers",
+   "#whales"
+  ],
+  [
+   "Signal tests",
+   "#check"
+  ],
+  [
+   "CryptoSlate: Coinbase wallet reshuffle, November 2025",
+   "https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/"
+  ]
+ ]
+}

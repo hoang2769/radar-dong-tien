@@ -1,0 +1,213 @@
+{
+ "slug": "nganh-nao-hut-tien",
+ "title": "Tiền đang ở ngành nào, và vì sao dễ nhìn nhầm",
+ "sum": "Cuối tháng 12/2026, bảng ngành cho thấy Game tăng mạnh nhất. Bóc ra thì gần như chỉ có một coin. Đây là cách đọc bảng ngành để không chạy theo con số phần trăm.",
+ "type": "Toàn cảnh",
+ "coin": [
+  "hyperliquid",
+  "zcash",
+  "catizen"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Ngày 29/12/2026 không ngành nào đạt mức \"Tiền đang vào\". Khối lượng altcoin tuần qua thấp hơn mức thường 31%.",
+  "Ngành Game tăng 30% tỷ trọng, nhưng nhờ một coin là CATI. Tổng tiền giao dịch của ngành thực ra giảm.",
+  "Phe mua chủ động 30 ngày rõ nhất nằm ở nhóm sàn perpetual, và 96% là từ HYPE.",
+  "Đọc bảng ngành phải hỏi hai câu: bao nhiêu coin kéo, và giá có lên không."
+ ],
+ "body": [
+  {
+   "p": "Mở trang [Ngành](#sector), bạn thấy ngành Game đứng đầu với +30%. Phản xạ tự nhiên là đi tìm coin game để mua. Khoan đã. Con số đó đúng, nhưng không có nghĩa như bạn tưởng."
+  },
+  {
+   "live": "nganh"
+  },
+  {
+   "p": "Ô ở trên là mức đổi giá 7 ngày của từng ngành, số mới nhất. Các số còn lại trong bài chụp ngày 29/12/2026, ngành xoay nhanh nên hãy mở trang Ngành so lại trước khi dùng."
+  },
+  {
+   "h": "+30% của ngành Game đến từ đâu"
+  },
+  {
+   "p": "Web đo **tỷ trọng**: khối lượng của ngành chiếm bao nhiêu phần trong tổng altcoin 7 ngày qua, so với 30 ngày trước đó. Tỷ trọng của Game đi từ 1,3% lên 1,7%."
+  },
+  {
+   "p": "Nhưng tổng tiền giao dịch của ngành thực ra **giảm**, từ mức trung bình $136 triệu xuống $123 triệu một tuần. Nó tăng tỷ trọng chỉ vì phần còn lại giảm mạnh hơn. Và trong $123 triệu đó, riêng Catizen (CATI) chiếm **$37 triệu**, trong khi bình thường coin này chưa tới $3 triệu một tuần. Coin đứng giữa của ngành giảm 0,7% trong tuần. Web xếp Game vào nhóm \"Đông nhưng không lên\"."
+  },
+  {
+   "h": "Bức tranh chung: tiền đang ít đi"
+  },
+  {
+   "p": "Khối lượng altcoin 7 ngày thấp hơn mức thường 31%. Có thể một phần vì kỳ nghỉ cuối năm, web không tách ra được. Tổng stablecoin, tức tiền mặt chờ trong crypto, là $281 tỷ và giảm 0,5% trong 30 ngày. Chỉ 101 trên 413 coin tăng giá trong 30 ngày. Khi cái bánh nhỏ lại, ngành \"hút tiền\" thường chỉ là ngành mất ít hơn."
+  },
+  {
+   "tb": {
+    "h": [
+     "Ngành",
+     "Tỷ trọng khối lượng",
+     "Đổi so với trước",
+     "Coin đứng giữa, 7 ngày",
+     "Mua trừ bán chủ động, 30 ngày"
+    ],
+    "r": [
+     [
+      "Game",
+      "1,7%",
+      "+30%",
+      "−0,7%",
+      "−$4,0 triệu"
+     ],
+     [
+      "DeFi",
+      "18,6%",
+      "+8%",
+      "+1,8%",
+      "−$6,9 triệu"
+     ],
+     [
+      "Riêng tư",
+      "21,3%",
+      "+7%",
+      "+0,5%",
+      "−$122 triệu"
+     ],
+     [
+      "Sàn phi tập trung",
+      "7,9%",
+      "−10%",
+      "+3,9%",
+      "+$7,4 triệu"
+     ],
+     [
+      "AI",
+      "7,9%",
+      "−23%",
+      "+0,5%",
+      "−$62,5 triệu"
+     ],
+     [
+      "Sàn perpetual",
+      "3,6%",
+      "−26%",
+      "+2,9%",
+      "+$23,2 triệu"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Một coin có thể thuộc nhiều ngành nên các tỷ trọng cộng lại hơn 100%. Cột cuối là tiền của người chủ động mua trừ người chủ động bán trên sàn giao ngay web theo dõi."
+  },
+  {
+   "h": "Ba chỗ đáng xem kỹ"
+  },
+  {
+   "p": "**Sàn perpetual.** Đây là ngành có phe mua chủ động dương lớn nhất trong 30 ngày. Nhưng **$22,2 triệu trong $23,2 triệu** là Hyperliquid (HYPE). Phía sau có doanh thu thật: giao thức thu về $85,3 triệu trong 30 ngày và toàn bộ được ghi nhận là về người giữ token, tính theo năm bằng khoảng 6,4% vốn hóa. HYPE tăng 7,3% trong khi Bitcoin giảm 18,2%."
+  },
+  {
+   "live": "doanhthu",
+   "id": "hyperliquid"
+  },
+  {
+   "p": "Rủi ro cũng rõ: khối lượng Hyperliquid tuần qua là $42 tỷ, thấp hơn mức thường 39%. Doanh thu đi theo khối lượng, nên khối lượng yếu lâu thì phần về người giữ cũng ít đi. Ngoài ra mới 25% tổng cung đang lưu hành."
+  },
+  {
+   "p": "**Riêng tư.** Ngành này chiếm 21% khối lượng altcoin, nhưng Zcash (ZEC) một mình đã 63% trong số đó. ZEC tăng 33% trong tuần, trong khi coin đứng giữa của ngành chỉ tăng 0,5%. Tính 30 ngày, phe bán chủ động ZEC vẫn nhiều hơn phe mua $45 triệu. Đây là câu chuyện của một coin, chưa phải của cả ngành."
+  },
+  {
+   "p": "**AI.** Tỷ trọng giảm 23%, phe bán chủ động nhiều hơn $62,5 triệu, trong đó NEAR chiếm $55 triệu. Tiền đang rời đi, kể cả khi tin tức về AI vẫn nhiều."
+  },
+  {
+   "bar": [
+    [
+     "HYPE trong sàn perpetual",
+     68
+    ],
+    [
+     "ZEC trong Riêng tư",
+     63
+    ],
+    [
+     "NEAR trong AI",
+     34
+    ],
+    [
+     "CATI trong Game",
+     30
+    ]
+   ],
+   "u": "%",
+   "t": "Một coin chiếm bao nhiêu khối lượng 7 ngày của ngành"
+  },
+  {
+   "h": "Cách đọc bảng ngành"
+  },
+  {
+   "flow": [
+    "Tỷ trọng có tăng từ 15% không",
+    "Coin đứng giữa có lên theo không",
+    "Có ít nhất 3 coin cùng kéo không",
+    "Phe mua chủ động có dương không"
+   ]
+  },
+  {
+   "p": "Bốn câu này là quy ước của chúng tôi để lọc bớt nhầm lẫn. Đủ cả bốn mới đáng gọi là tiền vào ngành. Thiếu điều thứ ba thì bạn đang xem một coin, hãy đánh giá riêng coin đó. Nếu mua cả rổ vì thấy ngành \"nóng\", bạn sẽ ôm phần lớn là những coin không ai mua."
+  },
+  {
+   "h": "Điều bài này không trả lời được"
+  },
+  {
+   "ul": [
+    "Khối lượng không có hướng. Có người mua thì phải có người bán, nên khối lượng tăng có thể là phân phối.",
+    "Số mua bán chủ động chỉ lấy từ một phần các sàn, không gồm giao dịch riêng và phần lớn DEX.",
+    "Web chưa thử lại xem mua theo ngành dẫn đầu có lãi không. Hãy coi đây là bản đồ, chưa phải tín hiệu."
+   ]
+  },
+  {
+   "q": "Ngành tăng tỷ trọng mà giá không lên thì xấu hay tốt?",
+   "a": "Chưa rõ. Có thể người lớn đang gom, cũng có thể đang xả cho người mua mới. Trong bài [kiểm chứng](#check), coin bùng khối lượng mà giá không lên hơn thị trường 0,6% năm qua nhưng kém 3,3% ba năm trước đó, tức là không dùng để đoán được."
+  },
+  {
+   "note": "Hỏi \"ngành nào nóng\" dễ dẫn tới mua đuổi. Hỏi \"coin nào kéo ngành và vì sao\" thì có ích hơn."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Tỷ trọng ngành",
+   "Tăng từ 15% kèm giá lên mới gọi là tiền vào"
+  ],
+  [
+   "Số coin cùng kéo",
+   "Từ 3 coin trở lên"
+  ],
+  [
+   "Khối lượng Hyperliquid tuần",
+   "Trở lại quanh $69 tỷ là bình thường"
+  ],
+  [
+   "Tổng stablecoin",
+   "Tăng trở lại mới có tiền mới"
+  ]
+ ],
+ "src": [
+  [
+   "Ngành",
+   "#sector"
+  ],
+  [
+   "Bản đồ nhiệt",
+   "#heat"
+  ],
+  [
+   "Kiểm chứng tín hiệu",
+   "#check"
+  ],
+  [
+   "Hồ sơ HYPE",
+   "#token-hyperliquid"
+  ]
+ ]
+}

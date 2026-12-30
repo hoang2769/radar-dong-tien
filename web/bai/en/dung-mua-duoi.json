@@ -1,0 +1,201 @@
+{
+ "slug": "dung-mua-duoi",
+ "title": "Don't chase: 4 years of data on coins that just took off",
+ "sum": "Coins with rising price and surging volume look the most attractive, yet in our 4-year test, buying them usually did worse than buying at random. Here is the method, the result, and what remains uncertain.",
+ "type": "Coin hunting",
+ "coin": [
+  "skyai",
+  "magma-finance"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "In the 28 days after a volume surge with rising price, coins lagged the market average by 4.7% over the past year and by 1.6% over the three years before.",
+  "Only 31% of these coins beat the market median over the past year.",
+  "Results swing widely and are not statistically distinguishable from luck, so treat this as a warning, not a short signal.",
+  "Missing a coin costs you an opportunity. Chasing one and holding costs you real money."
+ ],
+ "body": [
+  {
+   "p": "In the last week of December 2026, HOME gained 124% and DIA gained 60% in just 7 days, on several times their usual volume. It is easy to think: real money is coming in, so this should keep running. We took exactly that setup and tested it on 4 years of data."
+  },
+  {
+   "h": "How we measured it"
+  },
+  {
+   "p": "Once every 28 days, the script picks coins that meet all three conditions, then assumes you buy and hold for 28 days:"
+  },
+  {
+   "ul": [
+    "Average volume over 7 days is at least **1.5 times** the average of the prior 60 days, and in the top 20% for volume growth.",
+    "Price is higher than 14 days ago.",
+    "Price is above its 50-day average."
+   ]
+  },
+  {
+   "p": "The result is compared with the average of all coins over the same 28 days. That tells you whether the pick beats choosing blindly, whichever way the market went."
+  },
+  {
+   "h": "Results"
+  },
+  {
+   "tb": {
+    "h": [
+     "What you buy",
+     "Past year",
+     "Prior 3 years",
+     "Win rate, past year",
+     "Win rate, prior"
+    ],
+    "r": [
+     [
+      "Volume surge, price rising",
+      "−4.7%",
+      "−1.6%",
+      "31%",
+      "39%"
+     ],
+     [
+      "Volume surge, price not rising",
+      "+0.6%",
+      "−3.3%",
+      "57%",
+      "51%"
+     ],
+     [
+      "Biggest 30-day gainers",
+      "−1.0%",
+      "0%",
+      "45%",
+      "47%"
+     ],
+     [
+      "Down 50% or more",
+      "−1.1%",
+      "−1.5%",
+      "46%",
+      "43%"
+     ],
+     [
+      "Revenue up 25% or more",
+      "+4.3%",
+      "−1.6%",
+      "57%",
+      "49%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "A \"win\" means beating the market median. Picking at random gets you about 50%. The breakout group managed only **31% and 39%**, the lowest in the table in both periods. Most people who chase do worse than people who buy blindly."
+  },
+  {
+   "bar": [
+    [
+     "Lost more than 20%",
+     36
+    ],
+    [
+     "Gained more than 20%",
+     17
+    ]
+   ],
+   "u": "%",
+   "t": "Past year: 159 chase trades, 28 days later"
+  },
+  {
+   "p": "Trade by trade over the past year, 57 of 159 lost more than 20%, and only 27 gained more than 20%. You were twice as likely to catch a big drop as a big win."
+  },
+  {
+   "h": "What remains uncertain"
+  },
+  {
+   "p": "It is easy to read too much into −4.7%, so keep three things in mind:"
+  },
+  {
+   "ul": [
+    "The past year holds only 13 periods. The group lost in 10 of them, but in one it beat the market by 39.6%. With swings that large, the average gap **is not distinguishable from luck**.",
+    "The test covers only coins that still exist today. Dead coins are missing, so the true result could be worse.",
+    "Fees and slippage are not deducted."
+   ]
+  },
+  {
+   "p": "Still, two separate periods both came out negative with low win rates. That is enough to reject \"high volume means it is safe\", and not enough to go short on."
+  },
+  {
+   "h": "Two coins, two outcomes, the same risk"
+  },
+  {
+   "p": "SKYAI closed at $0.022 on Dec 4, 2026 and reached $0.126 on Dec 22, more than 5 times higher in 18 days. One week later, on Dec 29, it was at $0.033. Anyone who bought that peak was down **74%**, with 59% of the price gone in the last 24 hours alone."
+  },
+  {
+   "p": "MAGMA went the other way: from $0.20 on Dec 26 to $1.54 on Dec 29, with no reversal at the time of writing. Coins like this are why people believe in chasing. But before it fell, SKYAI looked just the same. Nothing in our data could have told the two apart in advance."
+  },
+  {
+   "live": "gia",
+   "id": "magma-finance"
+  },
+  {
+   "h": "Why breakouts can still be profitable"
+  },
+  {
+   "p": "In our [strategy lab](#lab), the \"20-day breakout\" strategy earned an average of 0.3 times the amount risked per trade, across 534 trades in 2020–2025. That sounds like a contradiction, but three things differ: it trades only 30 large coins, it goes both long and short, and it **always has an exit**. Typical chasing means small caps, long only, then hold and hope."
+  },
+  {
+   "h": "Before you hit buy"
+  },
+  {
+   "flow": [
+    "Check for the Don't chase label",
+    "See how much price rose in 3 days",
+    "Set your stop loss first",
+    "Size the position from the stop",
+    "If the size is too small, skip it"
+   ]
+  },
+  {
+   "p": "The \"Don't chase\" label appears when a coin has doubled within 3 days at any point in the last 14. Enter such a coin in [My trades](#mine) and the suggested stop can be as far as 35% away, because the swings are that wide. A distant stop means a small position: with $2,000 and 1% at risk, you should put in only about $57. If that feels too small to bother with, you have your answer."
+  },
+  {
+   "q": "What about waiting for a pullback?",
+   "a": "There is no evidence that it works better. The \"Trend pullback\" strategy in our lab was close to breakeven over 1,739 trades in 2020–2025 (−0.035 times the amount risked per trade). Waiting makes you less impulsive, but it does not create an edge by itself."
+  },
+  {
+   "note": "High volume only tells you a lot of people are trading. For every dollar bought, someone just sold."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Gain over 3 days",
+   "Doubled or more: do not chase"
+  ],
+  [
+   "7-day volume",
+   "From 1.5 times normal with price rising: be careful"
+  ],
+  [
+   "Suggested stop",
+   "If it hits the 35% cap, the coin is too volatile"
+  ]
+ ],
+ "src": [
+  [
+   "Signal tests",
+   "#check"
+  ],
+  [
+   "Futures strategy lab",
+   "#lab"
+  ],
+  [
+   "Bottom hunting, Don't chase group",
+   "#gom"
+  ],
+  [
+   "Position sizing",
+   "#mine"
+  ]
+ ]
+}

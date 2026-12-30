@@ -1,0 +1,201 @@
+{
+ "slug": "solana-ung-dung-kiem-tien-sol-thi-sao",
+ "title": "Solana: ứng dụng kiếm hàng chục triệu USD, còn SOL được chia rất ít",
+ "sum": "Mạng nhanh hơn, nhiều người dùng, nhiều ứng dụng kiếm tiền. Nhưng phần chảy về SOL rất mỏng, trong khi SOL mới vẫn in ra mỗi ngày.",
+ "type": "Phân tích dự án",
+ "coin": [
+  "solana"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "30 ngày tới 29/12/2026, ứng dụng trên Solana thu khoảng 72 triệu USD, còn SOL bị đốt chỉ khoảng 0,7 triệu USD.",
+  "Lượng SOL in mới mỗi tháng có giá trị gấp khoảng 150 lần lượng bị đốt.",
+  "Người giữ SOL không stake chịu pha loãng; người stake nhận phần lớn số SOL in thêm.",
+  "Đề xuất giảm in nhanh gấp đôi đã qua, đề xuất đốt nhiều phí hơn thì trượt."
+ ],
+ "body": [
+  {
+   "p": "Năm 2026, Solana làm được gần hết những gì kỹ sư hứa. Tháng 10, bản nâng cấp Alpenglow lên mạng chính, thời gian chốt giao dịch từ khoảng 12,8 giây xuống quanh 150 phần nghìn giây. Vậy mà SOL đang ở {{solana.gia}}, cách rất xa đỉnh 293,31 USD của tháng 1/2025. **Mạng tốt lên không tự làm token đáng giá hơn.** Muốn biết vì sao, hãy lần theo tiền."
+  },
+  {
+   "h": "Ai kiếm tiền trên Solana"
+  },
+  {
+   "p": "Solana là nơi đặt ứng dụng: sàn đổi coin, nơi tạo memecoin, ví, công cụ giao dịch. Quý 3/2026, mạng dẫn đầu khối lượng sàn phi tập trung với 208,6 tỷ USD, hơn gấp đôi Ethereum."
+  },
+  {
+   "p": "Các ứng dụng đó kiếm khá. DefiLlama ghi nhận tổng doanh thu ứng dụng trên Solana khoảng **72 triệu USD** trong 30 ngày tới 29/12/2026. Riêng pump.fun góp khoảng 23 triệu. Đó là tiền của công ty và token ứng dụng, không phải của SOL."
+  },
+  {
+   "p": "Phí trả cho chính mạng Solana nhỏ hơn nhiều, khoảng 9,4 triệu USD trong cùng 30 ngày. Từ tháng 2/2025, toàn bộ phí ưu tiên về tay người vận hành máy chủ xác thực, gọi là **validator**. Chỉ một nửa phí cơ bản bị đốt. Còn lại cho SOL khoảng 0,7 triệu USD."
+  },
+  {
+   "flow": [
+    "Người dùng trả tiền cho ứng dụng",
+    "Ứng dụng giữ phần lớn",
+    "Phí mạng về validator",
+    "Phần rất nhỏ được đốt thành lợi ích chung của SOL"
+   ]
+  },
+  {
+   "live": "doanhthu",
+   "id": "solana"
+  },
+  {
+   "note": "\"Doanh thu\" của Solana trên các trang số liệu là giá trị SOL bị đốt. Đừng so thẳng với doanh thu của Aave hay Hyperliquid, vì chúng đo hai việc khác nhau."
+  },
+  {
+   "h": "Mặt kia của phép tính: SOL in thêm"
+  },
+  {
+   "p": "Chúng tôi hỏi thẳng mạng Solana ngày 29/12/2026. Lạm phát hiện khoảng **3,49% một năm** trên tổng cung 640 triệu SOL. Tính ra mỗi 30 ngày có thêm khoảng 1,8 triệu SOL, theo giá hôm đó là quanh 109 triệu USD."
+  },
+  {
+   "tb": {
+    "h": [
+     "30 ngày, tới 29/12/2026",
+     "Giá trị ước tính"
+    ],
+    "r": [
+     [
+      "Ứng dụng trên Solana thu",
+      "khoảng 72 triệu USD"
+     ],
+     [
+      "Phí trả cho mạng",
+      "khoảng 9,4 triệu USD"
+     ],
+     [
+      "SOL bị đốt",
+      "khoảng 0,7 triệu USD"
+     ],
+     [
+      "SOL in mới (chúng tôi tự tính)",
+      "khoảng 109 triệu USD"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Số SOL in mới không biến mất. Nó trả cho validator và người ủy quyền stake. Nếu bạn stake, phần thưởng bù lại phần pha loãng. Nếu bạn để SOL trên sàn hoặc trong ví, bạn đang lặng lẽ trả tiền cho người stake. Lãi stake vì vậy phần lớn là SOL chuyển từ túi người này sang túi người kia, không phải lợi nhuận kinh doanh."
+  },
+  {
+   "live": "noitai",
+   "id": "solana"
+  },
+  {
+   "p": "Lượng lưu hành còn tăng nhanh hơn mức lạm phát: khoảng 34 triệu SOL trong một năm, gần 6%, theo CoinGecko. Phần chênh cho thấy còn SOL trước đây chưa tính là lưu hành nay được đưa ra."
+  },
+  {
+   "live": "mokhoa",
+   "id": "solana"
+  },
+  {
+   "h": "Cuộc bỏ phiếu nói lên điều gì"
+  },
+  {
+   "p": "Ngày 28/8/2026, cộng đồng bỏ phiếu hai việc quan trọng. Đề xuất **giảm in nhanh gấp đôi**, từ 15% lên 30% mỗi năm, qua sát nút với 67% phiếu, ngưỡng là hai phần ba. Ước tính sẽ có ít hơn khoảng 18,9 triệu SOL trong sáu năm, và lạm phát chạm đáy 1,5% vào khoảng năm 2029 thay vì 2032."
+  },
+  {
+   "p": "Đề xuất thứ hai đổi cách tính phí để đốt nhiều hơn, từ khoảng 650 lên tối đa 9.000 SOL mỗi ngày. Nó **trượt**, chỉ được khoảng 54%. Tức là cộng đồng chịu in ít đi, nhưng chưa đồng thuận chuyện thu nhiều hơn cho SOL. Khoảng cách giữa mạng và token vẫn để ngỏ."
+  },
+  {
+   "p": "Khi chúng tôi kiểm tra ngày 29/12, tham số mạng vẫn trả về tốc độ giảm 15% mỗi năm. Bỏ phiếu xong và chạy thật là hai mốc khác nhau. Đừng tính lợi ích này vào giá như thể nó đã xảy ra."
+  },
+  {
+   "h": "Người giữ SOL nên hiểu gì từ đây"
+  },
+  {
+   "ul": [
+    "Giữ SOL mà không stake: tỷ lệ sở hữu của bạn giảm dần theo tốc độ in.",
+    "Stake SOL: bạn giữ được phần của mình, đổi lại thêm rủi ro về nơi nhận stake và thời gian chờ rút.",
+    "Mua token của ứng dụng: bạn đánh cược vào ứng dụng đó, không phải vào mạng."
+   ]
+  },
+  {
+   "p": "Khi tốc độ in giảm nhanh hơn, lãi stake cũng giảm theo. 21Shares ước tính lãi stake từ khoảng 5,25% về khoảng 2,25% trong ba năm. Người không stake được lợi vì ít bị pha loãng, người sống bằng lãi stake thì mất. Đó là lý do cuộc bỏ phiếu sát nút tới vậy."
+  },
+  {
+   "h": "Ai đang gom, ai đang kẹt"
+  },
+  {
+   "p": "Phía mua dễ thấy nhất là các quỹ ETF tại Mỹ, dòng tiền ròng cộng dồn khoảng 1,7 tỷ USD tính đến cuối tháng 8. Phía đang đau là các công ty gom SOL làm tài sản dự trữ. Forward Industries chi khoảng 1,6 tỷ USD hồi tháng 9/2025; đến tháng 6/2026, khoản đó còn khoảng 486 triệu."
+  },
+  {
+   "p": "Người giữ lớn đang lỗ sâu là nguồn cung tiềm ẩn: họ có thể buộc phải bán khi cần tiền. Đã có ví dụ nhỏ: CoinShares bán nửa số SOL dự trữ trong tháng 10 để mua lại cổ phiếu của chính mình."
+  },
+  {
+   "q": "Vậy hoạt động trên mạng vô ích với SOL sao?",
+   "a": "Không. Ai dùng mạng cũng cần một ít SOL, nhiều cặp giao dịch dùng SOL, và SOL được đem thế chấp. Đó là nhu cầu thật, nhưng khó đo và không tự tăng cùng doanh thu ứng dụng. Coi SOL như tiền tệ của một thành phố thì hợp hơn là cổ phiếu của các cửa hàng trong đó."
+  },
+  {
+   "h": "Điều gì làm luận điểm này sai"
+  },
+  {
+   "p": "Luận điểm yếu đi nếu Solana thông qua một cách thu phí mới đưa nhiều tiền về SOL hơn, hoặc phí mạng tăng mạnh nhờ thanh toán và tài sản token hóa. Western Union đã phát hành đồng đô la số trên Solana hồi tháng 5. Hãy nhìn phí mạng để biết các tên tuổi đó có tạo ra tiền hay không, ở [trang SOL](#token-solana)."
+  }
+ ],
+ "good": [
+  "Dẫn đầu khối lượng sàn phi tập trung quý 3/2026",
+  "Nâng cấp Alpenglow đã chạy trên mạng chính",
+  "Cộng đồng đã đồng ý giảm tốc độ in SOL"
+ ],
+ "bad": [
+  "Phần phí về SOL rất nhỏ so với lượng in mới",
+  "Đề xuất đốt nhiều phí hơn đã trượt",
+  "Các công ty dự trữ SOL đang lỗ nặng, có thể phải bán"
+ ],
+ "watch": [
+  [
+   "Giá trị SOL đốt trong 30 ngày, hiện {{solana.doanhthu}}",
+   "Vượt 10 triệu USD đều đặn là SOL bắt đầu hưởng từ hoạt động mạng"
+  ],
+  [
+   "Tốc độ giảm lạm phát của mạng",
+   "Đổi từ 15% sang 30% một năm là lần giảm in mới có hiệu lực"
+  ],
+  [
+   "Đề xuất phí mới",
+   "Bản sửa của đề xuất tháng 8 được thông qua thì luận điểm chính phải viết lại"
+  ],
+  [
+   "Doanh thu ứng dụng so với phí mạng",
+   "Ứng dụng thu tăng mà phí mạng vẫn giảm là khoảng cách đang rộng thêm"
+  ]
+ ],
+ "src": [
+  [
+   "DefiLlama, phí, SOL bị đốt và doanh thu ứng dụng trên Solana",
+   "https://defillama.com/chain/solana"
+  ],
+  [
+   "Decrypt 24/12/2026: một năm của Solana",
+   "https://decrypt.co/385516/year-in-solana-2026-faster-than-ever-brutal-market"
+  ],
+  [
+   "CoinDesk 28/8/2026: kết quả bỏ phiếu",
+   "https://www.coindesk.com/tech/2026/08/28/solana-vote-to-double-disinflation-passes-by-a-hair-in-dramatic-finish"
+  ],
+  [
+   "Decrypt 28/8/2026: chi tiết ba đề xuất",
+   "https://decrypt.co/376825/solana-sol-disinflation-vote-passes"
+  ],
+  [
+   "Cointelegraph 28/8/2026: giảm in SOL và dòng tiền ETF",
+   "https://cointelegraph.com/news/solana-validators-approve-proposal-to-accelerate-sol-disinflation"
+  ],
+  [
+   "Cointelegraph 17/12/2026: khối lượng quý 3 theo S&P",
+   "https://cointelegraph.com/news/sp-ranks-ethereum-lowest-risk-defi-lending-solana-base"
+  ],
+  [
+   "Cointelegraph 18/11/2026: CoinShares bán SOL",
+   "https://cointelegraph.com/news/coinshares-sells-eth-treasury-holdings-halves-sol-share-buybacks"
+  ],
+  [
+   "Solana Explorer, tổng cung và trạng thái mạng",
+   "https://explorer.solana.com"
+  ]
+ ]
+}

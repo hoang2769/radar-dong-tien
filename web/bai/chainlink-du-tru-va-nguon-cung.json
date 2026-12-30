@@ -1,0 +1,203 @@
+{
+ "slug": "chainlink-du-tru-va-nguon-cung",
+ "title": "Chainlink: kho gom LINK mỗi tuần, cung mới ra nhanh gấp 9 lần",
+ "sum": "Chainlink có khách hàng lớn và một kho dự trữ LINK mua bằng doanh thu thật. Vấn đề của người giữ LINK nằm ở phép trừ: lượng gom vào còn quá nhỏ so với lượng thả ra.",
+ "type": "Phân tích dự án",
+ "coin": [
+  "chainlink"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Kho dự trữ giữ khoảng 7,5 triệu LINK ngày 29/12/2026, chưa tới 1% lượng đang lưu hành.",
+  "Trong một năm, nguồn cung lưu hành tăng gần 70 triệu LINK, gấp hơn 9 lần cả kho đó.",
+  "Doanh thu chảy vào kho đi ngang quanh 4 đến 6 triệu USD mỗi tháng suốt năm 2026, dù tin hợp tác dồn dập.",
+  "LINK trong kho không bị đốt và không chia cho ai."
+ ],
+ "body": [
+  {
+   "p": "Người giữ LINK có một nỗi bực quen thuộc: tin hợp tác toàn tên lớn, còn giá thì {{chainlink.gia}}, {{chainlink.d30}} trong 30 ngày. Câu giải thích hay gặp là \"thị trường chưa hiểu\". Có một cách giải thích đơn giản hơn, và bạn tự kiểm được bằng phép trừ."
+  },
+  {
+   "h": "Chainlink bán cái gì"
+  },
+  {
+   "p": "Blockchain không tự biết giá ETH hôm nay, không biết một quỹ có đủ tài sản hay không, cũng không tự nói chuyện với blockchain khác. Chainlink bán đúng ba thứ đó: **dữ liệu giá, xác nhận dự trữ và cầu nối giữa các mạng**. Một sàn cho vay dùng giá sai vài phút là đủ mất tiền, nên họ chọn bên có tiếng ổn định."
+  },
+  {
+   "p": "Vị thế ở mảng dữ liệu giá thì rõ. Theo số DefiLlama mà Cointelegraph dẫn ngày 10/8/2026, Chainlink bảo vệ 34,4 tỷ USD tài sản, đối thủ kế tiếp là Chronicle có 7,36 tỷ."
+  },
+  {
+   "p": "Mảng cầu nối lớn lên nhờ tai nạn của người khác. Sau khi Kelp mất khoảng 292 triệu USD vì cầu nối dùng LayerZero chỉ có một bên xác minh, Kelp, Kraken và một số dự án chuyển sang cầu CCIP của Chainlink. Chainlink nói CCIP bảo vệ hơn 84 tỷ USD, nhưng đó là số họ tự công bố."
+  },
+  {
+   "h": "Tiền đi từ khách hàng tới LINK thế nào"
+  },
+  {
+   "p": "Khách có thể trả bằng USDC, ETH hoặc tiền thường. Hệ thống đổi các khoản đó sang LINK rồi chuyển vào **kho dự trữ**, mở từ tháng 8/2025. Chainlink nói không dự tính rút kho trong nhiều năm."
+  },
+  {
+   "flow": [
+    "Khách trả phí bằng coin hoặc tiền thường",
+    "Đổi sang LINK",
+    "Chuyển vào kho dự trữ",
+    "Nằm yên, không đốt, không chia"
+   ]
+  },
+  {
+   "p": "Đây là chỗ nhiều người hiểu nhầm. Bảng số liệu gọi khoản này là phần về người giữ token. Thực tế bạn không nhận được đồng nào. Thứ bạn hưởng là gián tiếp: có một người mua đều tay trên thị trường và tạm thời không bán lại. Kho vẫn thuộc quyền Chainlink."
+  },
+  {
+   "live": "doanhthu",
+   "id": "chainlink"
+  },
+  {
+   "h": "Phép trừ mà tin hợp tác không nhắc"
+  },
+  {
+   "p": "Chúng tôi đọc số dư kho trực tiếp trên Ethereum ngày 29/12/2026: khoảng **7,51 triệu LINK** sau gần 17 tháng tích lũy. Cùng lúc, số lưu hành trên CoinGecko tăng từ khoảng 708 lên 778 triệu trong một năm."
+  },
+  {
+   "tb": {
+    "h": [
+     "Khoản",
+     "Lượng LINK"
+    ],
+    "r": [
+     [
+      "Kho dự trữ, từ 8/2025 đến 29/12/2026",
+      "khoảng 7,5 triệu"
+     ],
+     [
+      "Lưu hành tăng thêm trong 1 năm",
+      "khoảng 69,9 triệu"
+     ],
+     [
+      "Riêng đợt tăng ghi nhận 10/10/2026",
+      "18,75 triệu"
+     ],
+     [
+      "Riêng đợt tăng ghi nhận 20/12/2026",
+      "11,25 triệu"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Chỉ một đợt tăng cung cuối tháng 12 đã lớn hơn toàn bộ những gì kho gom được từ ngày mở. Đây là LINK dự án giữ từ đầu, thả dần ra. Vào lưu hành không có nghĩa là bán ngay, nhưng người mua mới phải đủ sức đỡ khoảng cách đó."
+  },
+  {
+   "live": "mokhoa",
+   "id": "chainlink"
+  },
+  {
+   "note": "Tổng cung LINK vẫn là 1 tỷ. Người giữ LINK bị pha loãng vì phần chưa lưu hành được thả ra, hiện {{chainlink.luuhanh}} đã ở ngoài."
+  },
+  {
+   "h": "Doanh thu có đang tăng để lấp khoảng trống?"
+  },
+  {
+   "p": "Chưa. Dữ liệu tháng của DefiLlama cho thấy tiền vào kho dao động từ khoảng 4,4 đến 5,8 triệu USD mỗi tháng trong năm 2026. Tháng 1 là 5,7 triệu, tháng 11 là 4,4 triệu. Giữa hai mốc đó là cả loạt tin: công ty lưu ký chứng khoán Mỹ DTCC chọn Chainlink cho mạng quản lý tài sản thế chấp, Kraken chuyển sang CCIP, bản CCIP 2.0 ra mắt."
+  },
+  {
+   "p": "Có hai cách hiểu. Cách lạc quan: các dự án tổ chức mất vài năm mới thành phí, và phần lớn doanh thu ký ngoài chuỗi chưa được đưa vào kho. Đồng sáng lập Sergey Nazarov từng nói nhu cầu với chuẩn Chainlink đã tạo ra \"hàng trăm triệu USD doanh thu\". Cách thận trọng: nếu tiền có thật mà không vào kho, người giữ LINK cũng không hưởng."
+  },
+  {
+   "q": "Tin hợp tác mới có nên làm tôi hào hứng?",
+   "a": "Hãy đợi 1 đến 2 tháng rồi mở lại biểu đồ doanh thu. Hợp tác nào mang tiền về thì cột tháng phải cao lên. Từ đầu năm 2026 tới nay chưa có tin nào làm được việc đó một cách bền vững."
+  },
+  {
+   "h": "Vì sao khách trả tiền mà bạn khó thấy"
+  },
+  {
+   "p": "Dịch vụ của Chainlink nằm sau hậu trường. Khi bạn vay trên Aave, chính dữ liệu giá Chainlink quyết định lúc nào khoản vay bị thanh lý. Đầu tháng 12/2026, lúc ETH rơi mạnh, một cơ chế của Chainlink giúp thu lại khoảng 3.370 ETH giá trị cho Aave trên ba mạng. Phần Chainlink được chia bao nhiêu thì nguồn chúng tôi đọc không nói, nên bài này không đoán."
+  },
+  {
+   "p": "Ví dụ đó cho thấy điểm mạnh và điểm yếu cùng lúc. Mạnh ở chỗ dịch vụ gắn chặt vào nơi có tiền lớn. Yếu ở chỗ khách hàng giữ phần nào, Chainlink nhận phần nào đều do thỏa thuận từng nơi. Người giữ LINK chỉ thấy kết quả cuối là số LINK rơi vào kho."
+  },
+  {
+   "p": "Vì vậy, thay vì cố định giá từng hợp tác, hãy coi kho dự trữ như bảng điểm chung. Mỗi tuần có một lần nạp. Trong tháng 12, các lần nạp đều nhau, mỗi lần khoảng 1,1 triệu USD."
+  },
+  {
+   "h": "Ai đang gom, ai đang thả"
+  },
+  {
+   "p": "Có một chi tiết thú vị ở danh sách ví lớn: nhiều hợp đồng cùng giữ gần đúng 3% số LINK. Cách chia đều này giống ví kho của dự án hơn là nhà đầu tư. Các ví đó chưa có nhãn chính thức nên đây là suy đoán của chúng tôi, nhưng đừng đếm chúng là cá mập đang gom."
+  },
+  {
+   "live": "gom",
+   "id": "chainlink"
+  },
+  {
+   "p": "Thứ đáng nhìn hơn là LINK trên sàn. Sau mỗi đợt thả cung, nếu lượng LINK trên sàn tăng theo thì áp lực bán đang tới gần. Nếu lượng trên sàn vẫn giảm, có người đang hấp thụ."
+  },
+  {
+   "h": "Điều gì làm luận điểm này sai"
+  },
+  {
+   "p": "Bài này nói công ty tốt, nhưng token đang bị pha loãng nhanh hơn được mua vào. Nó sai nếu doanh thu vào kho nhảy lên một bậc mới, hoặc nếu dự án ngừng thả cung. Ở mức hiện tại, lượng gom phải tăng khoảng chục lần mới bù được tốc độ thả của năm 2026. Theo dõi tiếp ở [trang LINK](#token-chainlink)."
+  }
+ ],
+ "good": [
+  "Dẫn đầu rõ ở mảng dữ liệu giá, khách khó thay thế",
+  "Doanh thu đổi thành LINK mua thật, kiểm được trên chuỗi",
+  "Cầu CCIP được nhiều dự án chọn sau vụ Kelp"
+ ],
+ "bad": [
+  "Lưu hành tăng gần 10% trong một năm",
+  "Doanh thu vào kho đi ngang suốt năm 2026",
+  "LINK trong kho không đốt, không chia, quyền quản lý thuộc dự án"
+ ],
+ "watch": [
+  [
+   "Doanh thu 30 ngày, hiện {{chainlink.doanhthu}}",
+   "Vượt 10 triệu USD và giữ được vài tháng thì mảng tổ chức đã ra tiền"
+  ],
+  [
+   "Lượng LINK lưu hành",
+   "Qua hai quý không tăng thêm thì áp lực pha loãng đã dịu"
+  ],
+  [
+   "Số dư kho dự trữ",
+   "Có giao dịch rút ra là lời hứa giữ nhiều năm bị phá"
+  ],
+  [
+   "LINK trên sàn sau mỗi đợt thả cung",
+   "Vẫn giảm đều là có bên mua đủ lớn"
+  ]
+ ],
+ "src": [
+  [
+   "DefiLlama, doanh thu chuyển vào kho dự trữ",
+   "https://defillama.com/protocol/chainlink"
+  ],
+  [
+   "Etherscan, ví kho dự trữ Chainlink",
+   "https://etherscan.io/address/0x9A709B7B69EA42D5eeb1ceBC48674C69E1569eC6"
+  ],
+  [
+   "CoinDesk 7/8/2025: mở kho dự trữ LINK",
+   "https://www.coindesk.com/markets/2025/08/07/chainlink-launches-link-reserve-to-fuel-network-growth"
+  ],
+  [
+   "Cointelegraph 10/8/2026: thị phần dữ liệu giá",
+   "https://cointelegraph.com/news/tokenized-rwa-4t-push-link-200-standard-chartered"
+  ],
+  [
+   "Decrypt 28/9/2026: CCIP 2.0 và vụ Kelp",
+   "https://decrypt.co/379463/chainlink-institutions-add-bridge-checks-kelp-hack"
+  ],
+  [
+   "Cointelegraph 15/5/2026: Kraken chuyển sang CCIP",
+   "https://cointelegraph.com/news/kraken-joins-layerzero-exodus-switching-chainlink-ccip"
+  ],
+  [
+   "Cointelegraph 12/5/2026: DTCC và Chainlink",
+   "https://cointelegraph.com/news/dtcc-to-use-chainlink-to-power-247-collateral-management-network"
+  ],
+  [
+   "CoinGecko, nguồn cung LINK",
+   "https://www.coingecko.com/en/coins/chainlink"
+  ]
+ ]
+}

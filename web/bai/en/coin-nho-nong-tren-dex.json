@@ -1,0 +1,220 @@
+{
+ "slug": "coin-nho-nong-tren-dex",
+ "title": "Hot small caps on DEXs: 5 numbers to check before buying",
+ "sum": "A gain shown in your wallet is not a gain you can sell. Using 48 tokens trending on Dec 29, 2026, we show how to spot the ones that are hard to exit, and where this approach falls short.",
+ "type": "Warning",
+ "coin": [
+  "skyai",
+  "magma-finance"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Liquidity decides how much you can sell. Fully diluted valuation (FDV) is only a number on paper.",
+  "By our rule of thumb, once FDV is over 50 times liquidity, holders will struggle to all get out. On Dec 29, 2026, 18 of 48 tokens were in that position.",
+  "A token can pass every check and still collapse: SKYAI fell 58% in 24 hours with healthy-looking numbers.",
+  "Only put in money you are prepared to lose entirely."
+ ],
+ "body": [
+  {
+   "p": "Your wallet says you hold $50,000 of a token, but the liquidity pool has only $270K in it. Sell everything at once and you get back about **$36,500**. Nobody scammed you, that is simply all the pool could pay. Worse, someone may drain the pool before you, and you get 0."
+  },
+  {
+   "p": "According to Solidus Labs, of the roughly 388,000 Raydium pools it examined, [93% showed signs of liquidity being pulled abruptly](https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance). The report came out in 2025. This is an automated classification, not a finding of fraud against each pool, but it is reason enough to start out skeptical."
+  },
+  {
+   "p": "The cutoffs in this article, such as 50 times, 10 turns or 1%, are **our own rules of thumb** for quick filtering. We have not tested whether they predict price."
+  },
+  {
+   "h": "Number 1: liquidity"
+  },
+  {
+   "p": "Our [Trending on DEX](#dexhot) page already drops tokens whose pool is under 7 days old, has under $250K in liquidity, or has too few sellers. On Dec 29, 2026, 42 tokens were dropped and 48 remained. Of those 48, 12 had less than $500K in liquidity."
+  },
+  {
+   "p": "In a standard two-token pool, a single sale costs you roughly this much in slippage, before fees:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Pool liquidity",
+     "Sell $1,000",
+     "Sell $10,000",
+     "Sell $50,000"
+    ],
+    "r": [
+     [
+      "$270K",
+      "0.7%",
+      "6.9%",
+      "27%"
+     ],
+     [
+      "$1M",
+      "0.2%",
+      "2.0%",
+      "9.1%"
+     ],
+     [
+      "$5M",
+      "0.04%",
+      "0.4%",
+      "2.0%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "These are estimates for when **you are the only seller**. In a falling market, you are in line with everyone else. Concentrated liquidity pools can also run dry faster once price leaves their range."
+  },
+  {
+   "h": "Number 2: FDV vs liquidity"
+  },
+  {
+   "p": "FDV is price times total token supply. It can read a billion dollars while the pool holds one million. Divide FDV by liquidity: the higher the result, the harder it is to turn paper gains into money. The median token on the list that day was at **22 times**."
+  },
+  {
+   "tb": {
+    "h": [
+     "Token",
+     "FDV",
+     "Pool liquidity",
+     "FDV multiple",
+     "24-hour price"
+    ],
+    "r": [
+     [
+      "BTW",
+      "$4.83B",
+      "$2.02M",
+      "2,389x",
+      "−3%"
+     ],
+     [
+      "MAGMA",
+      "$1.51B",
+      "$1.24M",
+      "1,219x",
+      "+132%"
+     ],
+     [
+      "PONS",
+      "$78M",
+      "$351K",
+      "222x",
+      "+3%"
+     ],
+     [
+      "CLO",
+      "$19.3M",
+      "$1.10M",
+      "18x",
+      "+81%"
+     ],
+     [
+      "SKYAI",
+      "$32.7M",
+      "$4.50M",
+      "7x",
+      "−58%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "One easy mistake: the page looks at only **one pool** per token. AERO showed 739 times that day because its trending pool was a side pool, and the token has others. For a coin listed on major exchanges, this ratio says little. For a token with exactly one pool, it is a serious concern."
+  },
+  {
+   "h": "Number 3: volume vs liquidity"
+  },
+  {
+   "p": "MAGMA had $79.8M in 24-hour volume on a $1.24M pool, so the money in the pool turned over **64 times in one day**. That could be heavy real trading, or bots trading with themselves to climb the trending list. The data cannot tell which. Of the 48 tokens, 6 turned over more than 10 times."
+  },
+  {
+   "h": "Number 4: buyers and sellers"
+  },
+  {
+   "p": "This ratio is for catching one thing: tokens you **can buy but cannot sell** (honeypots). If hundreds of people are buying and almost nobody is selling, suspect a contract that blocks sales. Beyond that, don't expect much from it. SKYAI had 2,461 buyers and 2,514 sellers, nearly balanced, on the very day it lost more than half its value."
+  },
+  {
+   "h": "Number 5: age"
+  },
+  {
+   "p": "On the Dec 29 list, 9 pools were under 90 days old, the newest just 15 days. A new pool has never been through a panic, so you don't know who provides the liquidity or whether they will stay. Age is no guarantee either: the SKYAI pool was 618 days old."
+  },
+  {
+   "h": "When every number looks fine and it still collapses"
+  },
+  {
+   "p": "SKYAI is the example to remember. Liquidity of $4.5M, FDV only 7 times that, a pool almost two years old, buyers and sellers in balance. It still lost **58%** in one day. The clue was elsewhere: price had risen more than 5 times in 18 days beforehand. The five numbers above answer **\"can I get out?\"**. They do not answer \"will it fall?\"."
+  },
+  {
+   "h": "The checklist"
+  },
+  {
+   "flow": [
+    "Divide FDV by liquidity",
+    "Work out your order as a share of the pool",
+    "Buy a tiny amount and sell it right back",
+    "See which wallets hold the most",
+    "Only use money you can lose entirely"
+   ]
+  },
+  {
+   "p": "The test trade costs a few dollars but rules out tokens that block sales at that moment. It will not protect you if the contract owner changes the rules later. [My trades](#mine) helps you size the position, but on a DEX you usually have to trigger the stop loss yourself, and networks tend to be congested during a crash."
+  },
+  {
+   "live": "gia",
+   "id": "skyai"
+  },
+  {
+   "q": "Is any token on this list worth buying?",
+   "a": "We don't pick for you here. A trending list only tells you there is a lot of trading. If you want small caps with revenue and better liquidity, start with the [Small caps](#gem) page, where every coin has to pass several conditions."
+  },
+  {
+   "q": "What share of the pool is safe to hold?",
+   "a": "We use a limit of 1% of liquidity per order. For a $500K pool that is $5,000, and selling it costs about 2% in slippage. That is in normal market conditions."
+  },
+  {
+   "note": "Before you buy, work out how much you could sell for. A profit is only a profit once it is sitting in your wallet as stablecoins."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "FDV divided by liquidity",
+   "Over 50 times is hard to exit (rule of thumb)"
+  ],
+  [
+   "Order vs pool",
+   "No more than 1% of liquidity"
+  ],
+  [
+   "Volume divided by liquidity",
+   "Over 10 turns a day is unusual"
+  ],
+  [
+   "Number of sellers",
+   "If close to 0, stay away"
+  ]
+ ],
+ "src": [
+  [
+   "Trending on DEX",
+   "#dexhot"
+  ],
+  [
+   "Small caps",
+   "#gem"
+  ],
+  [
+   "My trades",
+   "#mine"
+  ],
+  [
+   "Solidus Labs: 2025 rug pull report",
+   "https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance"
+  ]
+ ]
+}

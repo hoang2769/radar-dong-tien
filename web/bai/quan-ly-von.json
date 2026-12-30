@@ -1,0 +1,234 @@
+{
+ "slug": "quan-ly-von",
+ "title": "Quản lý vốn: vào bao nhiêu, cắt lỗ ở đâu",
+ "sum": "Một cách đánh thắng 100% số lệnh vẫn mất 11% vốn, cách khác thắng 32% lại lãi 133%. Hiểu vì sao thì bạn sẽ biết nên vào bao nhiêu tiền cho lệnh tiếp theo.",
+ "type": "Săn coin",
+ "coin": [],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Tỷ lệ thắng cao không có nghĩa là lãi. Phải xem mỗi lần thắng được bao nhiêu so với mỗi lần thua.",
+  "Chọn điểm cắt lỗ trước, rồi mới tính ra số tiền vào.",
+  "Thua 14 lệnh liền: chịu mất 1% mỗi lệnh còn 87% vốn, chịu mất 5% chỉ còn 49%.",
+  "Lãi thường đến từ rất ít lệnh, nên đừng để một lệnh nào đủ sức loại bạn khỏi cuộc chơi."
+ ],
+ "body": [
+  {
+   "p": "Hai người cùng mua một coin, cùng giá, cùng bán ra ở mức lỗ 20%. Người vào 5% vốn mất 1% tài khoản, người vào 50% vốn mất 10%. Khác nhau duy nhất là số tiền vào. Phần này không cần đoán giá, và là phần bạn **tự quyết được hoàn toàn**."
+  },
+  {
+   "h": "Thắng nhiều chưa chắc lãi"
+  },
+  {
+   "p": "Trong [phòng thử](#lab), chúng tôi lấy cùng một điểm vào là giá phá đỉnh 20 ngày rồi thử ba cách thoát, chạy từ 10/11/2024 đến 27/12/2025:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Cách thoát",
+     "Số lệnh đóng",
+     "Thắng",
+     "Vốn thay đổi"
+    ],
+    "r": [
+     [
+      "Chốt sớm khi lời bằng số chịu mất",
+      "219",
+      "55%",
+      "+12%"
+     ],
+     [
+      "Để lãi chạy, cắt lỗ đúng luật",
+      "114",
+      "32%",
+      "+133%"
+     ],
+     [
+      "Không cắt lỗ",
+      "21",
+      "100%",
+      "−11%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Dòng cuối đáng nhớ nhất. Không bao giờ cắt lỗ thì mọi lệnh đã đóng đều thắng, vì lệnh thua **không được đóng**. Chúng nằm đó và kéo vốn đi xuống. Ai khoe thắng 100% thì hãy hỏi còn lệnh nào đang gồng."
+  },
+  {
+   "p": "Cũng đừng kết luận để lãi chạy luôn tốt hơn. Năm qua thì ngược lại: chốt sớm được 24%, để lãi chạy được 18%. Để lãi chạy chỉ hơn hẳn khi có coin tăng rất mạnh, mà không ai biết trước năm nào có."
+  },
+  {
+   "h": "Lãi đến từ rất ít lệnh"
+  },
+  {
+   "p": "Ba cách đánh tốt nhất của phòng thử đều thắng dưới 40% số lệnh trong các năm 2020–2025. Bỏ đi 5% lệnh thắng lớn nhất thì **cả ba thành lỗ**. Hai hệ quả:"
+  },
+  {
+   "ul": [
+    "Bạn sẽ thua nhiều lần trước khi gặp lệnh lớn, nên phải còn vốn khi nó tới.",
+    "Bỏ lệnh giữa chừng vì nản thì dễ bỏ đúng lệnh gánh cả năm."
+   ]
+  },
+  {
+   "h": "Chuỗi thua dài cỡ nào"
+  },
+  {
+   "p": "Trong năm qua, chuỗi thua dài nhất là 14 lệnh với Phá đỉnh, 16 lệnh với Swing chốt nửa và 19 lệnh với Trend dài. Đó là ba cách có triển vọng nhất, chưa phải những cách tệ. Vốn còn lại sau chuỗi thua:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Thua liên tiếp",
+     "Chịu mất 1% mỗi lệnh",
+     "Chịu mất 5% mỗi lệnh"
+    ],
+    "r": [
+     [
+      "5 lệnh",
+      "95%",
+      "77%"
+     ],
+     [
+      "10 lệnh",
+      "90%",
+      "60%"
+     ],
+     [
+      "14 lệnh",
+      "87%",
+      "49%"
+     ],
+     [
+      "19 lệnh",
+      "83%",
+      "38%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Còn 87% vốn thì cần lãi **15%** để về hòa. Còn 49% thì cần lãi **105%**. Mô phỏng cách Swing chốt nửa cũng ra như vậy: chịu mất 1% mỗi lệnh gần như không bao giờ mất nửa vốn, 5% thì khoảng một nửa số lần, 10% thì gần như chắc chắn."
+  },
+  {
+   "h": "Tính số tiền vào"
+  },
+  {
+   "p": "Công thức chỉ có một dòng: **số tiền vào = số tiền chịu mất ÷ khoảng cách tới cắt lỗ**. Ví dụ vốn $2.000, chịu mất 1%, tức $20 mỗi lệnh. Khoảng cách cắt lỗ dưới đây là mức web gợi ý ngày 29/12/2026 theo biên dao động của từng coin:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Giá vào",
+     "Cắt lỗ cách",
+     "Số tiền vào",
+     "Nếu chạm cắt lỗ"
+    ],
+    "r": [
+     [
+      "Uniswap (UNI)",
+      "$4,65",
+      "11,6%",
+      "$173",
+      "−$20"
+     ],
+     [
+      "Ethena (ENA)",
+      "$0,1224",
+      "18,8%",
+      "$106",
+      "−$20"
+     ],
+     [
+      "Zcash (ZEC)",
+      "$819,92",
+      "23,7%",
+      "$84",
+      "−$20"
+     ],
+     [
+      "MAGMA",
+      "$1,54",
+      "35%",
+      "$57",
+      "−$20"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Coin càng giật mạnh thì vào càng ít, nhưng lệnh nào thua cũng mất đúng $20. Đây là ví dụ cách tính, không phải gợi ý mua bốn coin này. Nhập số của bạn vào [Lệnh của tôi](#mine), web sẽ tính sẵn."
+  },
+  {
+   "h": "Cắt lỗ đặt ở đâu"
+  },
+  {
+   "flow": [
+    "Tìm mức giá chứng minh bạn sai",
+    "Kiểm tra nó cách ít nhất 2 tới 3 ngày dao động",
+    "Tính số tiền vào",
+    "Đặt lệnh cắt lỗ thật trên sàn",
+    "Không dời xuống thấp hơn"
+   ]
+  },
+  {
+   "p": "Đừng chọn số tiền trước rồi kéo cắt lỗ lại gần cho vừa. Cắt lỗ sát 2% ở một coin mỗi ngày dao động 6% thì rất dễ bị quét, dù bạn đoán đúng hướng."
+  },
+  {
+   "h": "Ba chỗ hay quên"
+  },
+  {
+   "ul": [
+    "**Nhiều lệnh cùng chiều:** giữ 8 altcoin, mỗi coin chịu mất 1%, gần như là một lệnh 8%, vì chúng thường rơi cùng lúc. Web cảnh báo khi tổng vượt 6% vốn.",
+    "**Giá nhảy qua cắt lỗ:** SKYAI giảm 59% trong 24 giờ hôm 29/12/2026. Coin mỏng có thể khớp thấp hơn nhiều mức bạn đặt, nên khoản lỗ thật có thể vượt 1%.",
+    "**Phí:** bảng trên chưa trừ phí sàn và trượt giá."
+   ]
+  },
+  {
+   "q": "Vốn nhỏ thì chịu mất 1% có quá ít không?",
+   "a": "Vốn $300 thì 1% là $3, đúng là ít. Nhưng giai đoạn này bạn đang mua kinh nghiệm. Đủ 20 lệnh ghi chép tử tế rồi hãy xem mình có lãi thật không."
+  },
+  {
+   "q": "Các cách trong phòng thử đã dùng tiền thật được chưa?",
+   "a": "Chưa. Phần chạy thật mới bắt đầu, chưa đóng lệnh nào. Lãi của ba cách tốt nhất trong năm qua cũng chưa vượt mức may rủi nếu xét riêng năm đó."
+  },
+  {
+   "note": "Trước mỗi lệnh, trả lời được hai câu: sai ở giá nào, và sai thì mất bao nhiêu tiền. Thiếu một câu thì chưa vào."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Chịu mất mỗi lệnh",
+   "Khoảng 1%, đừng quá 2% vốn"
+  ],
+  [
+   "Tổng rủi ro các lệnh mở",
+   "Dưới 6% vốn"
+  ],
+  [
+   "Số lệnh đã ghi chép",
+   "Đủ 20 mới đánh giá được"
+  ],
+  [
+   "Lãi trung bình mỗi lệnh",
+   "Phải dương sau phí"
+  ]
+ ],
+ "src": [
+  [
+   "Phòng thử futures",
+   "#lab"
+  ],
+  [
+   "Lệnh của tôi",
+   "#mine"
+  ],
+  [
+   "Kiểm chứng tín hiệu",
+   "#check"
+  ]
+ ]
+}

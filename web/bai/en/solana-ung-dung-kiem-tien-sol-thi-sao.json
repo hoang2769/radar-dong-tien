@@ -1,0 +1,201 @@
+{
+ "slug": "solana-ung-dung-kiem-tien-sol-thi-sao",
+ "title": "Solana apps make tens of millions. Very little of it reaches SOL",
+ "sum": "The network got faster, usage is high and plenty of apps make money. But only a thin stream reaches SOL, while new SOL is issued every day.",
+ "type": "Project analysis",
+ "coin": [
+  "solana"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "In the 30 days to Dec 29, 2026, apps on Solana earned about $72 million, while only about $0.7 million worth of SOL was burned.",
+  "New SOL issued each month is worth about 150 times what is burned.",
+  "SOL holders who do not stake are diluted, and stakers receive most of the newly issued SOL.",
+  "A proposal to slow emissions twice as fast passed. A proposal to burn more fees failed."
+ ],
+ "body": [
+  {
+   "p": "In 2026 Solana delivered almost everything its engineers promised. In October the Alpenglow upgrade went live on mainnet, cutting finality from about 12.8 seconds to around 150 milliseconds. Yet SOL trades at {{solana.gia}}, far below its January 2025 peak of $293.31. **A better network does not automatically make the token more valuable.** To see why, follow the money."
+  },
+  {
+   "h": "Who makes money on Solana"
+  },
+  {
+   "p": "Solana hosts apps: exchanges, memecoin launchpads, wallets, trading tools. In Q3 2026 it led all networks in decentralized exchange volume with $208.6 billion, more than double Ethereum."
+  },
+  {
+   "p": "Those apps do well. DefiLlama puts total app revenue on Solana at about **$72 million** for the 30 days to Dec 29, 2026. Pump.fun alone made about $23 million of it. That money belongs to companies and app tokens, not to SOL."
+  },
+  {
+   "p": "Fees paid to the Solana network itself are much smaller, about $9.4 million over the same 30 days. Since February 2025, all priority fees have gone to **validators**, the operators who run the network. Only half of the base fee is burned. What is left for SOL is about $0.7 million."
+  },
+  {
+   "flow": [
+    "Users pay apps",
+    "Apps keep most of it",
+    "Network fees go to validators",
+    "A tiny part is burned, benefiting all SOL holders"
+   ]
+  },
+  {
+   "live": "doanhthu",
+   "id": "solana"
+  },
+  {
+   "note": "On data sites, Solana's \"revenue\" means the value of SOL burned. Do not compare it directly with revenue for Aave or Hyperliquid, because the two measure different things."
+  },
+  {
+   "h": "The other side of the ledger: new SOL"
+  },
+  {
+   "p": "We queried the Solana network directly on Dec 29, 2026. Inflation is running at about **3.49% a year** on a total supply of 640 million SOL. That works out to about 1.8 million new SOL every 30 days, worth around $109 million at that day's price."
+  },
+  {
+   "tb": {
+    "h": [
+     "30 days to Dec 29, 2026",
+     "Estimated value"
+    ],
+    "r": [
+     [
+      "Earned by apps on Solana",
+      "about $72 million"
+     ],
+     [
+      "Fees paid to the network",
+      "about $9.4 million"
+     ],
+     [
+      "SOL burned",
+      "about $0.7 million"
+     ],
+     [
+      "New SOL issued (our calculation)",
+      "about $109 million"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "New SOL does not vanish. It goes to validators and the people who delegate stake to them. If you stake, the rewards make up for the dilution. If your SOL sits on an exchange or in a wallet, you are quietly paying the stakers. Most staking yield is therefore SOL moving from one holder's pocket to another's, not business profit."
+  },
+  {
+   "live": "noitai",
+   "id": "solana"
+  },
+  {
+   "p": "Circulating supply is growing even faster than inflation: about 34 million SOL in a year, almost 6%, according to CoinGecko. The difference suggests that SOL previously left out of the circulating count is now being released."
+  },
+  {
+   "live": "mokhoa",
+   "id": "solana"
+  },
+  {
+   "h": "What the vote revealed"
+  },
+  {
+   "p": "On Aug 28, 2026, the community voted on two important changes. The proposal to **double the pace of disinflation**, from 15% to 30% a year, scraped through with 67%, against a two-thirds threshold. It is estimated to mean about 18.9 million fewer SOL over six years, with inflation reaching its 1.5% floor around 2029 instead of 2032."
+  },
+  {
+   "p": "The second would have changed how fees are charged in order to burn more, from about 650 SOL a day to as many as 9,000. It **failed**, with only about 54%. The community accepted lower emissions but could not agree on collecting more for SOL. The gap between network and token stays open."
+  },
+  {
+   "p": "When we checked on Dec 29, the network still reported a disinflation rate of 15% a year. Passing a vote and going live are two separate milestones. Do not price in this benefit as if it had already happened."
+  },
+  {
+   "h": "What this means if you hold SOL"
+  },
+  {
+   "ul": [
+    "Hold SOL without staking: your share of the network shrinks at the pace of emissions.",
+    "Stake SOL: you keep your share, in exchange for risk around whoever holds your stake and a wait to withdraw.",
+    "Buy an app token: you are betting on that app, not on the network."
+   ]
+  },
+  {
+   "p": "When emissions slow faster, staking yield falls with them. 21Shares estimates it would go from about 5.25% to about 2.25% within three years. Holders who do not stake gain from less dilution, and those who live off staking rewards lose. That is why the vote was so close."
+  },
+  {
+   "h": "Who is accumulating, who is stuck"
+  },
+  {
+   "p": "The most visible buyers are the US ETFs, with about $1.7 billion in cumulative net inflows as of late August. The ones hurting are companies that bought SOL as a treasury asset. Forward Industries spent about $1.6 billion in September 2025. By June 2026 that position was worth about $486 million."
+  },
+  {
+   "p": "Large holders sitting on deep losses are potential supply: they may be forced to sell when they need cash. There is already a small example. CoinShares sold half of its SOL treasury in October to buy back its own shares."
+  },
+  {
+   "q": "So is network activity useless for SOL?",
+   "a": "No. Everyone who uses the network needs a little SOL, many trading pairs are quoted in it, and it is used as collateral. That demand is real, but it is hard to measure and does not grow automatically with app revenue. SOL is better thought of as the currency of a city than as shares in its shops."
+  },
+  {
+   "h": "What would prove this wrong"
+  },
+  {
+   "p": "The argument weakens if Solana adopts a fee model that sends more money to SOL, or if network fees jump on the back of payments and tokenized assets. Western Union launched a dollar stablecoin on Solana in May. Watch network fees to see whether names like that bring in money, on the [SOL page](#token-solana)."
+  }
+ ],
+ "good": [
+  "Led all networks in decentralized exchange volume in Q3 2026",
+  "The Alpenglow upgrade is live on mainnet",
+  "The community has agreed to slow emissions faster"
+ ],
+ "bad": [
+  "The fees that reach SOL are tiny next to new emissions",
+  "The proposal to burn more fees failed",
+  "Companies holding SOL in treasury are deep in the red and may have to sell"
+ ],
+ "watch": [
+  [
+   "Value of SOL burned in 30 days, now {{solana.doanhthu}}",
+   "Consistently above $10 million would mean SOL is starting to benefit from network activity"
+  ],
+  [
+   "The network's disinflation rate",
+   "A change from 15% to 30% a year means the slower emissions have taken effect"
+  ],
+  [
+   "A new fee proposal",
+   "If a revised version of the August proposal passes, the main argument has to be rewritten"
+  ],
+  [
+   "App revenue versus network fees",
+   "If apps earn more while network fees keep falling, the gap is widening"
+  ]
+ ],
+ "src": [
+  [
+   "DefiLlama: Solana fees, SOL burned and app revenue",
+   "https://defillama.com/chain/solana"
+  ],
+  [
+   "Decrypt, Dec 24, 2026: the year in Solana",
+   "https://decrypt.co/385516/year-in-solana-2026-faster-than-ever-brutal-market"
+  ],
+  [
+   "CoinDesk, Aug 28, 2026: the vote result",
+   "https://www.coindesk.com/tech/2026/08/28/solana-vote-to-double-disinflation-passes-by-a-hair-in-dramatic-finish"
+  ],
+  [
+   "Decrypt, Aug 28, 2026: details of the three proposals",
+   "https://decrypt.co/376825/solana-sol-disinflation-vote-passes"
+  ],
+  [
+   "Cointelegraph, Aug 28, 2026: slower emissions and ETF flows",
+   "https://cointelegraph.com/news/solana-validators-approve-proposal-to-accelerate-sol-disinflation"
+  ],
+  [
+   "Cointelegraph, Dec 17, 2026: Q3 volume according to S&P",
+   "https://cointelegraph.com/news/sp-ranks-ethereum-lowest-risk-defi-lending-solana-base"
+  ],
+  [
+   "Cointelegraph, Nov 18, 2026: CoinShares sells SOL",
+   "https://cointelegraph.com/news/coinshares-sells-eth-treasury-holdings-halves-sol-share-buybacks"
+  ],
+  [
+   "Solana Explorer: total supply and network status",
+   "https://explorer.solana.com"
+  ]
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "slug": "dung-mua-duoi",
+ "title": "Đừng mua đuổi: 4 năm dữ liệu nói gì về coin vừa bùng nổ",
+ "sum": "Coin vừa tăng giá vừa bùng khối lượng trông hấp dẫn nhất, nhưng trong bài thử 4 năm của web, mua lúc đó thường kém hơn mua đại. Đây là cách đo, kết quả và chỗ chưa chắc chắn.",
+ "type": "Săn coin",
+ "coin": [
+  "skyai",
+  "magma-finance"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "28 ngày sau khi bùng khối lượng và tăng giá, coin kém trung bình thị trường 4,7% trong năm qua và 1,6% trong ba năm trước đó.",
+  "Chỉ 31% số coin loại này hơn mức giữa của thị trường trong năm qua.",
+  "Kết quả rất dao động và chưa vượt được mức may rủi, nên coi là lời nhắc chứ không phải tín hiệu bán.",
+  "Lỡ một coin chỉ mất cơ hội. Mua đuổi rồi giữ là mất tiền thật."
+ ],
+ "body": [
+  {
+   "p": "Tuần cuối tháng 12/2026, HOME tăng 124% và DIA tăng 60% chỉ trong 7 ngày, khối lượng gấp nhiều lần bình thường. Thấy vậy, ai cũng dễ nghĩ: có tiền vào thật thì chắc còn chạy tiếp. Chúng tôi đã đem đúng tình huống này ra thử lại trên dữ liệu 4 năm."
+  },
+  {
+   "h": "Đo thế nào"
+  },
+  {
+   "p": "Cứ 28 ngày một lần, máy chọn những coin đạt đủ ba điều rồi giả định mua và giữ 28 ngày:"
+  },
+  {
+   "ul": [
+    "Khối lượng trung bình 7 ngày gấp ít nhất **1,5 lần** trung bình 60 ngày trước đó, và thuộc nhóm 20% tăng khối lượng mạnh nhất.",
+    "Giá cao hơn 14 ngày trước.",
+    "Giá nằm trên trung bình 50 ngày."
+   ]
+  },
+  {
+   "p": "Kết quả được so với trung bình của mọi coin trong cùng 28 ngày. So như vậy để biết chọn coin có giỏi hơn chọn bừa không, bất kể thị trường lên hay xuống."
+  },
+  {
+   "h": "Kết quả"
+  },
+  {
+   "tb": {
+    "h": [
+     "Mua coin",
+     "Năm qua",
+     "3 năm trước đó",
+     "Thắng năm qua",
+     "Thắng trước đó"
+    ],
+    "r": [
+     [
+      "Bùng khối lượng, giá đang lên",
+      "−4,7%",
+      "−1,6%",
+      "31%",
+      "39%"
+     ],
+     [
+      "Bùng khối lượng, giá không lên",
+      "+0,6%",
+      "−3,3%",
+      "57%",
+      "51%"
+     ],
+     [
+      "Tăng mạnh nhất 30 ngày",
+      "−1,0%",
+      "0%",
+      "45%",
+      "47%"
+     ],
+     [
+      "Rơi từ 50% trở lên",
+      "−1,1%",
+      "−1,5%",
+      "46%",
+      "43%"
+     ],
+     [
+      "Doanh thu tăng từ 25%",
+      "+4,3%",
+      "−1,6%",
+      "57%",
+      "49%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "\"Thắng\" nghĩa là hơn mức giữa của thị trường. Chọn bừa thì được khoảng 50%. Nhóm bùng nổ chỉ được **31% và 39%**, thấp nhất bảng ở cả hai giai đoạn. Đa số người mua đuổi thua người mua bừa."
+  },
+  {
+   "bar": [
+    [
+     "Lỗ hơn 20%",
+     36
+    ],
+    [
+     "Lãi hơn 20%",
+     17
+    ]
+   ],
+   "u": "%",
+   "t": "Năm qua: 159 lượt mua đuổi, sau 28 ngày"
+  },
+  {
+   "p": "Tính từng lượt mua trong năm qua: 57 trên 159 lượt lỗ hơn 20%, chỉ 27 lượt lãi hơn 20%. Khả năng dính cú rơi lớn cao gấp đôi khả năng trúng cú tăng lớn."
+  },
+  {
+   "h": "Chỗ chưa chắc chắn"
+  },
+  {
+   "p": "Con số −4,7% dễ bị hiểu quá lên, nên bạn cần biết ba điều:"
+  },
+  {
+   "ul": [
+    "Năm qua chỉ có 13 kỳ. Nhóm này thua ở 10 kỳ, nhưng có một kỳ hơn thị trường tới 39,6%. Dao động lớn như vậy nên mức chênh trung bình **chưa vượt được may rủi**.",
+    "Bài thử chỉ gồm coin còn tồn tại hôm nay. Coin đã chết không có mặt, nên kết quả thật có thể xấu hơn.",
+    "Phí và trượt giá chưa trừ."
+   ]
+  },
+  {
+   "p": "Dù vậy, hai giai đoạn khác nhau cùng ra số âm và tỷ lệ thắng cùng thấp. Đủ để bác bỏ câu \"có khối lượng là an toàn\", chưa đủ để đem đi bán khống."
+  },
+  {
+   "h": "Hai coin, hai kết cục, cùng một rủi ro"
+  },
+  {
+   "p": "SKYAI đóng cửa ở $0,022 ngày 4/12/2026 rồi lên $0,126 ngày 22/12, gấp hơn 5 lần trong 18 ngày. Một tuần sau, ngày 29/12, giá còn $0,033. Ai mua vào hôm đỉnh đã mất **74%**, riêng 24 giờ cuối mất 59%."
+  },
+  {
+   "p": "MAGMA thì ngược lại: từ $0,20 ngày 26/12 lên $1,54 ngày 29/12 và chưa quay đầu lúc chúng tôi viết bài. Loại coin này khiến người ta tin vào mua đuổi. Nhưng trước khi rơi, SKYAI trông y hệt như vậy. Không số liệu nào trên web phân biệt được hai coin đó từ trước."
+  },
+  {
+   "live": "gia",
+   "id": "magma-finance"
+  },
+  {
+   "h": "Vì sao phá đỉnh đôi khi vẫn có lãi"
+  },
+  {
+   "p": "Trong [phòng thử](#lab), cách đánh \"Phá đỉnh 20 ngày\" lãi trung bình 0,3 lần số tiền chấp nhận mất mỗi lệnh, tính trên 534 lệnh giai đoạn 2020–2025. Nghe thì mâu thuẫn, nhưng khác ở ba điểm: chỉ đánh 30 coin lớn, đánh cả hai chiều, và **luôn có điểm thoát**. Mua đuổi kiểu thường gặp là coin nhỏ, chỉ mua, rồi giữ và chờ."
+  },
+  {
+   "h": "Trước khi bấm mua"
+  },
+  {
+   "flow": [
+    "Xem coin có nhãn Đừng đuổi không",
+    "Xem giá đã tăng bao nhiêu trong 3 ngày",
+    "Chọn điểm cắt lỗ trước",
+    "Tính số tiền vào từ điểm cắt lỗ",
+    "Quá nhỏ thì bỏ qua"
+   ]
+  },
+  {
+   "p": "Nhãn \"Đừng đuổi\" hiện khi coin từng gấp đôi trong 3 ngày, tính trong 14 ngày gần nhất. Khi bạn nhập coin như vậy vào trang [Lệnh của tôi](#mine), web gợi ý cắt lỗ xa tới 35% vì biên dao động quá lớn. Cắt lỗ xa thì số tiền vào phải nhỏ: vốn $2.000, chịu mất 1%, chỉ nên vào khoảng $57. Nếu thấy con số đó nhỏ tới mức không bõ công thì đó cũng là câu trả lời."
+  },
+  {
+   "q": "Chờ giá hồi về rồi mua thì sao?",
+   "a": "Chưa có bằng chứng là tốt hơn. Cách \"Hồi theo xu hướng\" trong phòng thử gần như hòa trên 1.739 lệnh các năm 2020–2025 (−0,035 lần số tiền chịu mất mỗi lệnh). Chờ hồi giúp bạn bớt vội, nhưng không tự tạo ra lãi."
+  },
+  {
+   "note": "Tiền vào nhiều chỉ cho biết đang có nhiều người mua bán. Mỗi đồng mua vào đều có một người vừa bán ra cho nó."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Tăng trong 3 ngày",
+   "Từ gấp đôi thì không đuổi"
+  ],
+  [
+   "Khối lượng 7 ngày",
+   "Từ 1,5 lần thường ngày kèm giá tăng: cẩn thận"
+  ],
+  [
+   "Cắt lỗ gợi ý",
+   "Chạm mức 35% nghĩa là quá biến động"
+  ]
+ ],
+ "src": [
+  [
+   "Kiểm chứng tín hiệu",
+   "#check"
+  ],
+  [
+   "Phòng thử futures",
+   "#lab"
+  ],
+  [
+   "Săn đáy, nhóm Đừng đuổi",
+   "#gom"
+  ],
+  [
+   "Tính lệnh",
+   "#mine"
+  ]
+ ]
+}

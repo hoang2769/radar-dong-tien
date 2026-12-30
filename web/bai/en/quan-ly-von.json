@@ -1,0 +1,234 @@
+{
+ "slug": "quan-ly-von",
+ "title": "Position sizing: how much to buy, where to put your stop",
+ "sum": "One strategy won 100% of its closed trades and still lost 11% of its capital. Another won 32% and made 133%. Once you see why, you will know how much to put into your next trade.",
+ "type": "Coin hunting",
+ "coin": [],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "A high win rate does not mean profit. What matters is how much you make on a win compared with what you lose on a loss.",
+  "Pick your stop loss first, then work out the position size.",
+  "After 14 losses in a row, risking 1% per trade leaves you with 87% of your capital. Risking 5% leaves 49%.",
+  "Profits usually come from very few trades, so never let a single one knock you out of the game."
+ ],
+ "body": [
+  {
+   "p": "Two people buy the same coin at the same price and both sell at a 20% loss. The one who put in 5% of their capital loses 1% of the account. The one who put in 50% loses 10%. Position size is the only difference. You don't need to predict price for this part, and it is **entirely under your control**."
+  },
+  {
+   "h": "Winning often is not the same as making money"
+  },
+  {
+   "p": "In our [strategy lab](#lab), we took one entry, a 20-day breakout, and tried three ways to exit, running from Nov 10, 2024 to Dec 27, 2025:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Exit method",
+     "Closed trades",
+     "Win rate",
+     "Change in capital"
+    ],
+    "r": [
+     [
+      "Take profit once gain equals risk",
+      "219",
+      "55%",
+      "+12%"
+     ],
+     [
+      "Let winners run, respect the stop",
+      "114",
+      "32%",
+      "+133%"
+     ],
+     [
+      "No stop loss",
+      "21",
+      "100%",
+      "−11%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The last row is the one to remember. If you never cut a loss, every closed trade is a winner, because the losers **never get closed**. They sit there and drag your capital down. When someone brags about a 100% win rate, ask how many losing positions are still open."
+  },
+  {
+   "p": "Don't conclude that letting winners run is always better, either. Over the past year it was the reverse: taking profit early made 24%, letting winners run made 18%. Letting them run pulls far ahead only when some coins make huge moves, and nobody knows in advance which year that will be."
+  },
+  {
+   "h": "Profits come from very few trades"
+  },
+  {
+   "p": "The three best strategies in our lab each won fewer than 40% of their trades in 2020–2025. Remove the top 5% of winning trades and **all three lose money**. Two consequences:"
+  },
+  {
+   "ul": [
+    "You will lose many times before the big winner shows up, so you need capital left when it does.",
+    "If you skip trades out of frustration, you can easily skip the one that carries the whole year."
+   ]
+  },
+  {
+   "h": "How long can a losing streak get?"
+  },
+  {
+   "p": "Over the past year, the longest losing streak was 14 trades for the breakout strategy, 16 for the half-profit swing strategy and 19 for the long trend strategy. Those are the three most promising ones, not the bad ones. Capital left after a streak:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Losses in a row",
+     "Risking 1% per trade",
+     "Risking 5% per trade"
+    ],
+    "r": [
+     [
+      "5 trades",
+      "95%",
+      "77%"
+     ],
+     [
+      "10 trades",
+      "90%",
+      "60%"
+     ],
+     [
+      "14 trades",
+      "87%",
+      "49%"
+     ],
+     [
+      "19 trades",
+      "83%",
+      "38%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "With 87% left, you need a **15%** gain to get back to even. With 49% left, you need **105%**. Our simulation of the half-profit swing strategy agrees: at 1% risk per trade you almost never lose half your capital, at 5% it happens about half the time, and at 10% it is nearly certain."
+  },
+  {
+   "h": "Working out your position size"
+  },
+  {
+   "p": "The formula fits on one line: **position size = amount at risk ÷ distance to stop loss**. Say you have $2,000 and risk 1%, so $20 per trade. The stop distances below are what our tool suggested on Dec 29, 2026, based on each coin's own volatility:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Entry",
+     "Stop distance",
+     "Position size",
+     "If the stop is hit"
+    ],
+    "r": [
+     [
+      "Uniswap (UNI)",
+      "$4.65",
+      "11.6%",
+      "$173",
+      "−$20"
+     ],
+     [
+      "Ethena (ENA)",
+      "$0.1224",
+      "18.8%",
+      "$106",
+      "−$20"
+     ],
+     [
+      "Zcash (ZEC)",
+      "$819.92",
+      "23.7%",
+      "$84",
+      "−$20"
+     ],
+     [
+      "MAGMA",
+      "$1.54",
+      "35%",
+      "$57",
+      "−$20"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The wilder the coin, the smaller the position, yet every losing trade costs the same $20. This is a worked example, not a suggestion to buy these four coins. Put your own numbers into [My trades](#mine) and the tool does the math."
+  },
+  {
+   "h": "Where to put the stop"
+  },
+  {
+   "flow": [
+    "Find the price that proves you wrong",
+    "Check it is at least 2 to 3 days of normal movement away",
+    "Work out the position size",
+    "Place a real stop order on the exchange",
+    "Never move it lower"
+   ]
+  },
+  {
+   "p": "Don't choose the position size first and then drag the stop closer to make it fit. A 2% stop on a coin that moves 6% a day is very likely to be hit, even if you got the direction right."
+  },
+  {
+   "h": "Three things people forget"
+  },
+  {
+   "ul": [
+    "**Trades in the same direction:** 8 altcoins at 1% risk each is close to one trade at 8%, because they usually fall together. We warn you once the total passes 6% of your capital.",
+    "**Price can gap past your stop:** SKYAI dropped 59% in 24 hours on Dec 29, 2026. A thinly traded coin can fill far below your stop, so the real loss can exceed 1%.",
+    "**Fees:** the table above does not include trading fees or slippage."
+   ]
+  },
+  {
+   "q": "Is 1% too little for a small account?",
+   "a": "On $300, 1% is $3, and yes, that is small. But at this stage you are paying for experience. Record 20 trades properly, then see whether you are actually profitable."
+  },
+  {
+   "q": "Are the lab strategies ready for real money?",
+   "a": "No. Live tracking has only just started and has not closed a trade yet. Taken on its own, the past year's profit of the three best strategies is not distinguishable from luck either."
+  },
+  {
+   "note": "Before every trade, answer two questions: at what price am I wrong, and how much do I lose if I am? If either is missing, don't enter."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Risk per trade",
+   "About 1%, never over 2% of capital"
+  ],
+  [
+   "Total risk on open trades",
+   "Under 6% of capital"
+  ],
+  [
+   "Trades recorded",
+   "20 before you judge yourself"
+  ],
+  [
+   "Average profit per trade",
+   "Must be positive after fees"
+  ]
+ ],
+ "src": [
+  [
+   "Futures strategy lab",
+   "#lab"
+  ],
+  [
+   "My trades",
+   "#mine"
+  ],
+  [
+   "Signal tests",
+   "#check"
+  ]
+ ]
+}

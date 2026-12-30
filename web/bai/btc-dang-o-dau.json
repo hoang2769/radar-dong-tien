@@ -1,0 +1,221 @@
+{
+ "slug": "btc-dang-o-dau",
+ "title": "Bitcoin đang ở đâu trong chu kỳ, và số nào sẽ trả lời",
+ "sum": "Cuối tháng 12/2026 Bitcoin nằm dưới giá vốn trung bình của mọi người nắm giữ, điều chỉ xảy ra vài lần trong lịch sử. Bài này xếp các mốc giá, hai kịch bản và những con số phân định.",
+ "type": "Toàn cảnh",
+ "coin": [
+  "bitcoin"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Ngày 29/12/2026 giá khoảng $48.283, thấp hơn đỉnh tháng 10/2025 khoảng 62%.",
+  "Giá vốn trung bình của toàn mạng là $49.362, nên người nắm giữ tính chung đang lỗ nhẹ.",
+  "Những lần trước, giá nằm dưới mốc này từ 1 tuần tới gần 1 năm rồi mới thoát hẳn.",
+  "Lượng coin của người giữ lâu đang giảm mạnh, và chưa rõ bao nhiêu phần là bán thật."
+ ],
+ "body": [
+  {
+   "p": "Có người bảo Bitcoin đã rẻ, có người bảo còn rơi nữa. Cả hai đều có thể nói rất thuyết phục nếu chỉ chọn một biểu đồ. Cách hữu ích hơn là biết giá đang đứng ở đâu so với **số tiền mọi người đã bỏ ra**, rồi thống nhất trước xem con số nào sẽ khiến mình đổi ý."
+  },
+  {
+   "live": "gia",
+   "id": "bitcoin"
+  },
+  {
+   "p": "Các con số trong bài chụp ngày 28 và 29/12/2026. Ô ở trên và trang [Bitcoin](#cycle) luôn mới hơn."
+  },
+  {
+   "h": "Bậc thang giá vốn"
+  },
+  {
+   "tb": {
+    "h": [
+     "Mốc",
+     "Giá",
+     "Nghĩa là"
+    ],
+    "r": [
+     [
+      "Trung bình 200 tuần",
+      "$68.808",
+      "Đường dài hạn, giá đang ở dưới"
+     ],
+     [
+      "Người mua trong 5 tháng qua",
+      "$56.859",
+      "Nhóm này đang lỗ khoảng 15%"
+     ],
+     [
+      "Giá vốn trung bình cả mạng",
+      "$49.362",
+      "Giá đang thấp hơn 1 tới 2%"
+     ],
+     [
+      "Người giữ lâu",
+      "$46.321",
+      "Còn lãi khoảng 5%"
+     ],
+     [
+      "Đáy đóng cửa ngày 5/12/2026",
+      "$42.779",
+      "Thấp nhất của đợt giảm này"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Giá vốn trung bình là giá của mỗi đồng Bitcoin ở lần chuyển gần nhất, đem cộng lại rồi chia đều. Giá thị trường thấp hơn mốc này nghĩa là tính chung cả mạng đang lỗ, dù 54% số coin vẫn còn lãi vì được mua từ lâu với giá thấp."
+  },
+  {
+   "h": "Các lần trước kéo dài bao lâu"
+  },
+  {
+   "tb": {
+    "h": [
+     "Từ 2014 tới nay",
+     "Số tuần dưới giá vốn",
+     "Chỗ thấp nhất so với giá vốn"
+    ],
+    "r": [
+     [
+      "12/2014 tới 10/2015",
+      "42",
+      "thấp hơn 32%"
+     ],
+     [
+      "11/2018 tới 3/2019",
+      "19",
+      "thấp hơn 30%"
+     ],
+     [
+      "3/2020",
+      "1",
+      "thấp hơn 4%"
+     ],
+     [
+      "6/2022 tới 1/2023",
+      "25",
+      "thấp hơn 21%"
+     ],
+     [
+      "Từ 30/11/2026",
+      "5",
+      "thấp hơn 11%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Bảng tính theo giá đóng cửa tuần. Tính theo ngày thì chỗ thấp nhất của đợt này là 18%, ngày 5/12. Vùng này từng là vùng tốt cho người mua dài hạn. Nhưng \"dưới giá vốn\" **không phải là đáy**: ba đợt dài trước đây đều còn rơi thêm và kéo nhiều tháng."
+  },
+  {
+   "p": "Điểm rẻ đắt của web, gộp 7 chỉ số, đang ở **7/100**. Trong quá khứ, các tuần từ 20 điểm trở xuống có 91% lần giá cao hơn sau một năm, lần xấu nhất lỗ 13,6%. Nghe rất hấp dẫn, nhưng 53 tuần đó thực ra chỉ gom lại thành 4 đợt. Bốn lần thì chưa đủ để gọi là quy luật."
+  },
+  {
+   "h": "Hai dấu hiệu đang chọi nhau"
+  },
+  {
+   "p": "**Người giữ lâu.** Trong 30 ngày, lượng coin nằm im trên 5 tháng giảm từ 16,09 xuống 14,32 triệu BTC, mất 1,77 triệu. Nếu tất cả là bán thật thì đây là đợt xả rất lớn. Nhưng con số này tính cả lúc sàn và quỹ dời ví. Tháng 11/2025 nó từng tụt 527.600 BTC trong một ngày vì [Coinbase đổi ví](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/), giá không nhúc nhích. Điều chắc hơn là có người đang bán lỗ: riêng ngày 28/12, khoản lỗ được chốt là **$2,46 tỷ**."
+  },
+  {
+   "p": "**ETF.** 20 phiên từ 30/11 tới 28/12, quỹ Bitcoin tại Mỹ bị rút ròng $1,97 tỷ. Hai phiên cuối đổi chiều: +$282 triệu rồi +$148 triệu. Các quỹ đang nắm lượng Bitcoin trị giá $49,2 tỷ, ít hơn $56,1 tỷ tiền ròng đã nạp từ đầu, tức người mua qua ETF tính chung cũng đang lỗ."
+  },
+  {
+   "bar": [
+    [
+     "Tiền ròng đã nạp",
+     56.1
+    ],
+    [
+     "Giá trị đang nắm",
+     49.2
+    ]
+   ],
+   "u": "",
+   "t": "Bitcoin ETF tại Mỹ, đơn vị tỷ USD"
+  },
+  {
+   "h": "Kịch bản 1: đáy đang hình thành"
+  },
+  {
+   "ul": [
+    "Giá đóng tuần trở lại trên giá vốn trung bình, quanh $49.400, và giữ được vài tuần.",
+    "Lượng coin người giữ lâu ngừng giảm.",
+    "ETF có tiền ròng vào trong nhiều tuần liền, không chỉ hai phiên.",
+    "Rõ hơn nữa khi giá vượt $56.900, lúc đó người mua gần đây hết lỗ và bớt lý do bán."
+   ]
+  },
+  {
+   "h": "Kịch bản 2: còn một chặng xuống"
+  },
+  {
+   "ul": [
+    "Giá đóng tuần dưới $46.300, tức cả người giữ lâu cũng lỗ. Sau đó là đáy $42.779.",
+    "ETF quay lại rút ròng, khoản chốt lỗ mỗi ngày tiếp tục ở mức tỷ đô."
+   ]
+  },
+  {
+   "p": "Để hình dung độ sâu: nếu lặp lại mức thấp nhất của 2022 so với giá vốn thì giá vào khoảng $38.900, của 2015 thì khoảng $33.500. Đó là phép nhân để bạn biết khoản lỗ có thể lớn cỡ nào, **không phải dự báo**."
+  },
+  {
+   "h": "Dùng vào quyết định ra sao"
+  },
+  {
+   "flow": [
+    "Chọn kịch bản bạn tin hơn",
+    "Ghi con số khiến bạn đổi ý",
+    "Chia tiền mua nhiều đợt",
+    "Mỗi thứ Hai xem lại 4 con số"
+   ]
+  },
+  {
+   "p": "Altcoin thường đi theo Bitcoin nên bài này cũng áp dụng cho túi altcoin của bạn. Khi chưa rõ kịch bản nào, việc hợp lý là vào nhỏ và chia đợt, thay vì cố đoán đúng đáy."
+  },
+  {
+   "q": "Vậy bây giờ có phải là đáy không?",
+   "a": "Không ai biết, và web cũng không. Dữ liệu chỉ nói giá đang ở vùng rẻ so với lịch sử, còn vùng rẻ thì có thể kéo dài nhiều tháng và còn rẻ hơn."
+  },
+  {
+   "note": "Giá đang kẹp giữa $46.300 và $56.900. Ra khỏi khoảng này theo giá đóng tuần thì mới đáng đổi quan điểm."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Giá đóng tuần",
+   "Trên $49.400 là tốt lên, dưới $46.300 là xấu đi"
+  ],
+  [
+   "Giá vốn người mua gần đây",
+   "Vượt $56.900 là bớt áp lực bán"
+  ],
+  [
+   "ETF Bitcoin 5 phiên",
+   "Dương nhiều tuần liền"
+  ],
+  [
+   "Coin người giữ lâu",
+   "Ngừng giảm quanh 14,3 triệu BTC"
+  ]
+ ],
+ "src": [
+  [
+   "Trang Bitcoin",
+   "#cycle"
+  ],
+  [
+   "Dòng tiền ETF",
+   "#etf"
+  ],
+  [
+   "Nạp rút sàn",
+   "#exflow"
+  ],
+  [
+   "CryptoSlate: Coinbase dời ví, tháng 11/2025",
+   "https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/"
+  ]
+ ]
+}

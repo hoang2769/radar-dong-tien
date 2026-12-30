@@ -1,0 +1,201 @@
+{
+ "slug": "hyperliquid-ai-dang-mua-hype",
+ "title": "Hyperliquid: quỹ mua lại có thật, nhưng không phải người mua lớn nhất",
+ "sum": "Gần như toàn bộ doanh thu Hyperliquid được dùng để mua HYPE. Trong quý 3/2026, một công ty niêm yết còn chi gấp hơn 4 lần thế, và nguồn tiền đó không đến từ phí giao dịch.",
+ "type": "Phân tích dự án",
+ "coin": [
+  "hyperliquid"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Khoảng 99% doanh thu giao dịch đi vào quỹ mua HYPE trên thị trường, thuộc loại rõ ràng nhất ngành.",
+  "Quý 3/2026, công ty Hyperliquid Strategies chi 785 triệu USD gom HYPE, còn doanh thu sàn khoảng 184 triệu USD.",
+  "Doanh thu tăng vọt vào ngày thị trường hoảng loạn, nên sức mua lại cũng thất thường.",
+  "Lịch mở khóa của đội ngũ kéo dài tới hết năm 2027, mỗi kỳ có thể lớn hơn nhiều lần lượng quỹ mua trong tháng."
+ ],
+ "body": [
+  {
+   "p": "HYPE là token hiếm hoi mà người ta trả lời được ngay câu \"tiền từ đâu ra\". Sàn thu phí, phí mua HYPE, HYPE rời thị trường. Câu chuyện gọn đến mức nhiều người dừng ở đó. Bài này đi thêm một bước: **ngoài quỹ mua lại, ai đang đỡ giá, và người đó có mua mãi không?**"
+  },
+  {
+   "h": "Sàn này bán dịch vụ gì"
+  },
+  {
+   "p": "Hyperliquid là sàn hợp đồng tương lai không kỳ hạn chạy trên blockchain riêng. Người dùng tự giữ ví, đặt lệnh có đòn bẩy, tốc độ gần giống sàn tập trung. Năm 2025 sàn xử lý 2.900 tỷ USD khối lượng, cao nhất trong nhóm sàn phi tập trung cùng loại."
+  },
+  {
+   "p": "Từ tháng 10/2025, ai stake 500.000 HYPE cũng được mở thị trường riêng trên hạ tầng này. Nhờ đó có hợp đồng theo dầu, vàng, cổ phiếu Nvidia, Tesla. Đầu tháng 8/2026, các thị trường do bên ngoài mở đã chiếm khoảng nửa khối lượng."
+  },
+  {
+   "flow": [
+    "Người giao dịch trả phí",
+    "Trả phần cho bên mở thị trường",
+    "Khoảng 99% phần còn lại vào quỹ",
+    "Quỹ mua HYPE trên thị trường",
+    "HYPE nằm lại, không bán ra"
+   ]
+  },
+  {
+   "live": "doanhthu",
+   "id": "hyperliquid"
+  },
+  {
+   "p": "Chúng tôi đọc ví quỹ trên chuỗi ngày 29/12/2026: **50,6 triệu HYPE**. Người giữ token không nhận tiền vào ví, họ hưởng qua việc nguồn cung bên ngoài ít đi. So với phần lớn dự án DeFi, con đường từ doanh thu tới token ở đây ngắn và kiểm được."
+  },
+  {
+   "h": "Người mua lớn hơn cả quỹ"
+  },
+  {
+   "p": "Hyperliquid Strategies là công ty niêm yết trên Nasdaq, huy động vốn cổ phần để mua HYPE. Trong quý kết thúc 30/9/2026, họ huy động 911 triệu USD và chi 785 triệu để có thêm 9,1 triệu HYPE. Tổng cộng họ giữ 38,5 triệu."
+  },
+  {
+   "tb": {
+    "h": [
+     "Người mua",
+     "Khoảng thời gian",
+     "Số tiền"
+    ],
+    "r": [
+     [
+      "Quỹ của sàn",
+      "9 tháng đầu 2026",
+      "437 triệu USD"
+     ],
+     [
+      "Hyperliquid Strategies",
+      "riêng quý 3/2026",
+      "785 triệu USD"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Doanh thu cả sàn trong quý 3, theo DefiLlama, khoảng 184 triệu USD, nên quỹ không thể mua nhiều hơn mức đó bao nhiêu. Giá HYPE lập đỉnh **97,96 USD ngày 23/9/2026**, đúng trong quý công ty kia mua mạnh. Trùng thời điểm chưa chứng minh nguyên nhân, và chúng tôi không biết bao nhiêu phần được mua thẳng từ thị trường. Nhưng khi định giá HYPE chỉ bằng doanh thu, bạn đang bỏ sót người chơi lớn nhất."
+  },
+  {
+   "note": "Quỹ của sàn mua khi có người giao dịch. Công ty niêm yết mua khi bán được cổ phiếu. Nguồn thứ hai có thể ngừng bất cứ lúc nào nhà đầu tư chứng khoán hết hào hứng."
+  },
+  {
+   "h": "Doanh thu sống nhờ biến động"
+  },
+  {
+   "p": "Ngày 3/12/2026, giữa lúc thị trường rơi, doanh thu sàn đạt khoảng 9,2 triệu USD. Ngày 26/12, chỉ còn khoảng 1,3 triệu. Tuần đầu tháng 12, phí lập kỷ lục 39 triệu USD trong khi HYPE lại giảm 9,7%."
+  },
+  {
+   "p": "Điểm hay là quỹ thường mua mạnh đúng lúc thị trường rơi. Điểm dở là đừng lấy doanh thu tuần hoảng loạn nhân lên cả năm. So sánh hợp lý hơn: tháng 11/2026 thu khoảng 84,9 triệu USD, cao nhất kể từ tháng 10/2025 nhưng vẫn dưới đỉnh 113 triệu của tháng 8/2025."
+  },
+  {
+   "p": "Thêm một chi tiết dễ sót: khối lượng tăng chưa chắc doanh thu tăng theo. Ở các thị trường do bên ngoài mở, họ được giữ tới một nửa phí. Sàn càng giống siêu thị cho thuê quầy thì phần về HYPE trên mỗi đồng giao dịch càng mỏng."
+  },
+  {
+   "h": "Đọc doanh thu sàn sao cho đúng"
+  },
+  {
+   "ul": [
+    "**Nhìn ngày thường, không nhìn ngày kỷ lục.** Cuối tháng 12, nhiều ngày chỉ thu 1,3 đến 2,3 triệu USD.",
+    "**So cùng loại.** Phí là tiền khách trả, doanh thu là phần còn lại sau khi chia cho bên mở thị trường và bên giới thiệu khách.",
+    "**Nhìn lượng HYPE, không chỉ số USD.** Giá HYPE càng cao thì cùng một đồng phí mua được càng ít token."
+   ]
+  },
+  {
+   "p": "Ý cuối hay bị quên. Quỹ mua lại đỡ giá tốt khi HYPE rẻ và yếu dần khi HYPE đắt. Nó giống tấm đệm hơn là động cơ. Muốn giá lên xa, cần người mua mới, và quý 3 vừa rồi người đó là công ty niêm yết."
+  },
+  {
+   "h": "Phía bán: đội ngũ và những ví đã lãi"
+  },
+  {
+   "p": "Mới {{hyperliquid.luuhanh}} tổng cung đang lưu hành theo CoinGecko. Ngày 6/8/2026, gần 10 triệu HYPE của đội ngũ đến kỳ mở khóa, và lịch theo tháng kéo dài hết năm 2027. Đem doanh thu 30 ngày chia cho giá tại ngày 29/12, quỹ mua được khoảng 1,3 triệu HYPE mỗi tháng. Hai con số cách nhau nhiều lần."
+  },
+  {
+   "p": "Mở khóa không đồng nghĩa bán: lượng lưu hành CoinGecko ghi nhận thực ra giảm nhẹ trong một năm qua, tức phần lớn token đến kỳ chưa ra thị trường. Quyền bán vẫn ở đó. Bán thật thì có ví dụ: tháng 11, các ví gắn với Abraxas Capital bán 219.081 HYPE, khoảng 13 triệu USD."
+  },
+  {
+   "live": "mokhoa",
+   "id": "hyperliquid"
+  },
+  {
+   "h": "Cửa vào Mỹ: cơ hội và đối thủ"
+  },
+  {
+   "p": "Tháng 8, tổng thống Mỹ nói cơ quan quản lý đang tìm đường cho Hyperliquid vào Mỹ. Cuối tháng 10, tập đoàn mẹ của sàn NYSE công bố kế hoạch mở thị trường dựa trên hạ tầng này, còn chờ phê duyệt. Mặt kia: đầu tháng 11, Mỹ cho phép các sàn có giấy phép niêm yết hợp đồng cổ phiếu không kỳ hạn. Coinbase và công ty mẹ của Kraken nằm trong nhóm nộp hồ sơ xin làm đúng món đang giúp Hyperliquid lớn. Singapore và Hong Kong thì đã đưa Hyperliquid vào danh sách cảnh báo."
+  },
+  {
+   "q": "Luận điểm này sai khi nào?",
+   "a": "Khi các công ty niêm yết ngừng mua mà giá vẫn vững nhờ riêng quỹ của sàn, hoặc khi doanh thu ngày bình thường tăng hẳn lên. Lúc đó HYPE đứng được bằng chân mình, và lo ngại về người mua vay sức bên ngoài không còn đúng."
+  },
+  {
+   "live": "noitai",
+   "id": "hyperliquid"
+  },
+  {
+   "p": "HYPE là một trong những token có dòng tiền rõ nhất, và cũng là token phụ thuộc vào nhiều người mua cùng lúc nhất. Số mới có ở [trang HYPE](#token-hyperliquid)."
+  }
+ ],
+ "good": [
+  "Gần như toàn bộ doanh thu dùng để mua token, ví quỹ ai cũng xem được",
+  "Mở rộng sang cổ phiếu, dầu, vàng, bớt lệ thuộc coin",
+  "Thị trường rơi mạnh thì phí tăng, quỹ có thêm tiền để mua"
+ ],
+ "bad": [
+  "Phần lớn tổng cung chưa lưu hành, lịch mở khóa đội ngũ còn dài",
+  "Sức mua của công ty niêm yết phụ thuộc thị trường chứng khoán",
+  "Các sàn có giấy phép tại Mỹ đã được phép bán sản phẩm tương tự"
+ ],
+ "watch": [
+  [
+   "Doanh thu 30 ngày, hiện {{hyperliquid.doanhthu}}",
+   "Dưới 50 triệu USD vài tháng liền thì sức mua của quỹ không đỡ nổi định giá"
+  ],
+  [
+   "Lượng HYPE công ty niêm yết giữ (báo cáo quý)",
+   "Bắt đầu giảm so với 38,5 triệu là người mua lớn thành người bán"
+  ],
+  [
+   "Lượng lưu hành trên CoinGecko",
+   "Tăng trên 3% trong một tháng là đội ngũ đang đưa token ra"
+  ],
+  [
+   "Phí so với khối lượng giao dịch",
+   "Khối lượng lên mà doanh thu không lên là phần về HYPE đang mỏng dần"
+  ]
+ ],
+ "src": [
+  [
+   "DefiLlama, doanh thu Hyperliquid từng ngày",
+   "https://defillama.com/protocol/hyperliquid"
+  ],
+  [
+   "CoinDesk 9/8/2026: thị trường bên ngoài mở, phí và mở khóa",
+   "https://www.coindesk.com/business/2026/08/09/hyperliquid-s-rwa-perps-boom-is-eating-into-the-revenue-that-backs-hype"
+  ],
+  [
+   "Cointelegraph 6/11/2026: Hyperliquid Strategies mua 9,1 triệu HYPE",
+   "https://cointelegraph.com/news/nasdaq-hyperliquid-strategies-futures-broker-license-onchain-perps"
+  ],
+  [
+   "Cointelegraph 12/2026: được và mất năm 2026",
+   "https://cointelegraph.com/magazine/cryptos-biggest-market-winners-losers-2026"
+  ],
+  [
+   "Cointelegraph 9/12/2026: phí tuần kỷ lục",
+   "https://cointelegraph.com/news/hyperliquid-fees-record-hype-price-decline"
+  ],
+  [
+   "Cointelegraph 25/11/2026: ví Abraxas bán HYPE",
+   "https://cointelegraph.com/markets/hyperliquid-hype-price-falls-abraxas-capital-wallets"
+  ],
+  [
+   "Cointelegraph 3/11/2026: Mỹ cho phép hợp đồng cổ phiếu không kỳ hạn",
+   "https://cointelegraph.com/news/cftc-equity-perpetual-futures-trading-us-exchanges"
+  ],
+  [
+   "Cointelegraph 19/11/2026: Hong Kong cảnh báo",
+   "https://cointelegraph.com/news/hyperliquid-hong-kong-regulators-alert-list"
+  ],
+  [
+   "Hyperliquid Explorer, ví quỹ mua lại",
+   "https://app.hyperliquid.xyz/explorer/address/0xfefefefefefefefefefefefefefefefefefefefe"
+  ]
+ ]
+}

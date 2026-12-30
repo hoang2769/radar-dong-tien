@@ -1,0 +1,205 @@
+{
+ "slug": "uniswap-dot-uni-va-kho-du-tru",
+ "title": "Uniswap: the UNI burn is real, but the treasury is 16 times bigger",
+ "sum": "After years of being good only for voting, UNI is now tied to trading fees. One year in, the mechanism works, but it is not yet big enough to shrink circulating supply.",
+ "type": "Project analysis",
+ "coin": [
+  "uniswap"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "Since late December 2025, part of the trading fees has gone toward burning UNI, and you can verify it on-chain.",
+  "On top of a one-time burn of 100 million UNI from the treasury, fees burned about 16.4 million more in a year.",
+  "The treasury still holds about 262 million UNI, and circulating supply on CoinGecko has not fallen.",
+  "Revenue peaked in September 2026 and then more than halved, so do not annualize the peak month."
+ ],
+ "body": [
+  {
+   "p": "For years, UNI was the textbook case of \"great protocol, useless token\". The exchange handled enormous volume while UNI holders got a vote and nothing else. That changed in late 2025. Now the question is harder: **how much burning is enough?**"
+  },
+  {
+   "h": "Where the fees go"
+  },
+  {
+   "p": "Uniswap lets people swap tokens without a middleman. Liquidity providers put tokens into pools for others to trade against, and earn fees. All of those fees used to be theirs. Since the vote known as UNIfication, the protocol takes a share. In v2 pools, for example, it is 0.05% out of the 0.3% fee."
+  },
+  {
+   "p": "Nobody is paid that share directly. It collects in an on-chain jar. Anyone who wants the assets in the jar has to **burn UNI** to claim them. The fuller the jar, the more UNI gets burned. As a holder you receive no cash. You benefit because the total number of UNI goes down."
+  },
+  {
+   "flow": [
+    "Traders pay fees",
+    "Most goes to liquidity providers",
+    "A share goes into the jar",
+    "UNI is burned to claim what is in the jar"
+   ]
+  },
+  {
+   "live": "doanhthu",
+   "id": "uniswap"
+  },
+  {
+   "h": "One year in: the scorecard"
+  },
+  {
+   "p": "We read the burn address on Ethereum on Dec 29, 2026 and found about 116.4 million UNI. Take away the 100 million burned straight from the treasury to make up for past years, and about **16.4 million UNI** came from fees. That fits the roughly $74 million in revenue DefiLlama has recorded over the same period."
+  },
+  {
+   "tb": {
+    "h": [
+     "Item",
+     "UNI"
+    ],
+    "r": [
+     [
+      "One-time treasury burn, Dec 28, 2025",
+      "100 million"
+     ],
+     [
+      "Burned with fees in about one year",
+      "about 16.4 million"
+     ],
+     [
+      "Approved growth budget",
+      "20 million"
+     ],
+     [
+      "Still in the treasury, Dec 29, 2026",
+      "about 262 million"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Look at rows two and three. A year of fee burns came to **less** than the 20 million UNI set aside for growth. We do not know how much of that budget has reached the market. The net result can be measured, though: circulating supply on CoinGecko rose about 0.8% in a year, including a jump of almost 17 million UNI in early October 2026. That jump may reflect a change in how CoinGecko counts supply rather than new UNI being sold. We have not found an official explanation."
+  },
+  {
+   "note": "The 100 million UNI burn came from treasury tokens that were never in the market. It made total supply smaller, but took no UNI away from anyone who might sell."
+  },
+  {
+   "h": "September was not normal"
+  },
+  {
+   "p": "Midway through 2026, Uniswap landed a new source of fees: Robinhood Chain, the network run by the brokerage Robinhood, which launched on July 1. Nearly all of its liquidity sits on Uniswap. Once fees were switched on there in late July, it became the largest source of UNI burns, and the burn rate roughly doubled."
+  },
+  {
+   "p": "Monthly revenue went from $4.4 million in July to **$15.3 million in September**, then back to $8.6 million in October, $6.4 million in November and about $6.1 million through Dec 29. Anyone who valued UNI on September paid for a fever. December is closer to reality."
+  },
+  {
+   "h": "The real upside is in v4"
+  },
+  {
+   "p": "Uniswap v4 now carries almost as much volume as v3: about $23.9 billion versus $24.8 billion in the 30 days to Dec 29, according to DefiLlama. But v4 accounted for only about $0.8 million of burns, against $5.2 million for v3. Similar volume, yet UNI gets more than six times less from v4."
+  },
+  {
+   "p": "The reason is that v4 fees only started in July, and only on certain types of pools. In November, UNI holders backed extending v4 fees to five more networks in a preliminary vote. If v4 ever pays at close to the v3 rate, revenue could rise substantially without a single new user. That is the best argument the bulls have."
+  },
+  {
+   "h": "What charging fees costs"
+  },
+  {
+   "p": "The protocol's share worries liquidity providers. Founder Hayden Adams says the fee is added on top and does not cut into their earnings. Whichever side you take, one thing is hard to avoid: higher total fees push orders toward cheaper venues. Rival Aerodrome did about $22.7 billion in 30-day volume on its main product line, level with v3 or v4 taken alone."
+  },
+  {
+   "q": "Does burning UNI push the price up?",
+   "a": "Not automatically. The burn is a steady buyer, as large as the revenue behind it. If the treasury or early investors sell more at the same time, the price still falls. Compare the burn rate with the UNI entering the market, and never look at the burn column alone."
+  },
+  {
+   "h": "Check it yourself in three steps"
+  },
+  {
+   "ul": [
+    "Divide 30-day revenue, {{uniswap.doanhthu}}, by the price, {{uniswap.gia}}. That is roughly how many UNI were burned in the month.",
+    "Compare it with the change in circulating supply over the same period, shown in the supply panel below.",
+    "If less is burned than is released, the burn is slowing dilution, not making UNI scarcer."
+   ]
+  },
+  {
+   "p": "This works for any token with a burn or a buyback. \"Hundreds of millions of dollars burned\" sounds huge, but what matters is the burn that **repeats every month** against new supply. For UNI, the one-time burn is close to nine tenths of everything burned so far."
+  },
+  {
+   "h": "Who is accumulating, who is holding"
+  },
+  {
+   "p": "The address with the most UNI is the treasury, and spending from it takes a vote. So watching UNI means watching two things: whether large outside wallets are withdrawing from exchanges or depositing, and whether there is a new proposal to spend from the treasury."
+  },
+  {
+   "live": "gom",
+   "id": "uniswap"
+  },
+  {
+   "live": "mokhoa",
+   "id": "uniswap"
+  },
+  {
+   "p": "The bottom line: UNI now has real cash flow behind it, but at today's level that cash flow only nearly offsets dilution. It is not enough to create scarcity. Updated numbers are on the [UNI page](#token-uniswap)."
+  }
+ ],
+ "good": [
+  "Fees are tied directly to burning the token, verifiable on-chain",
+  "v4 has large volume but charges very little so far, leaving room to grow",
+  "Fee income is spread across many networks, not just Ethereum"
+ ],
+ "bad": [
+  "The treasury still holds a very large amount of UNI",
+  "Circulating supply has not fallen after a full year of burns",
+  "Revenue dropped quickly after the September 2026 peak"
+ ],
+ "watch": [
+  [
+   "30-day revenue, now {{uniswap.doanhthu}}",
+   "Back above $15 million without a token mania would mean this article is too cautious"
+  ],
+  [
+   "Circulating UNI",
+   "Two straight quarters of decline would mean the burn is beating dilution"
+  ],
+  [
+   "Burns from v4 versus v3",
+   "If the gap stays above 5 times after more networks are added, the v4 upside exists only on paper"
+  ],
+  [
+   "Treasury spending proposals",
+   "A single grant above 16 million UNI would wipe out a full year of burning"
+  ]
+ ],
+ "src": [
+  [
+   "DefiLlama: UNI burned with fees",
+   "https://defillama.com/protocol/uniswap"
+  ],
+  [
+   "Etherscan: UNI burn address",
+   "https://etherscan.io/token/0x1f9840a85d5af5bf1d1762f925bdaddc4201f984?a=0x000000000000000000000000000000000000dead"
+  ],
+  [
+   "Etherscan: Uniswap treasury",
+   "https://etherscan.io/token/0x1f9840a85d5af5bf1d1762f925bdaddc4201f984?a=0x1a9c8182c09f50c8318d769245bea52c32be35bc"
+  ],
+  [
+   "Cointelegraph, Dec 28, 2025: 100 million UNI burned",
+   "https://cointelegraph.com/news/uniswap-executes-100m-uni-burn-after-fee-switch-approval"
+  ],
+  [
+   "CoinDesk: analysis of the UNIfication fee split",
+   "https://www.coindesk.com/research/uniswap-s-unification-proposal-buybacks-and-competitive-risk"
+  ],
+  [
+   "Cointelegraph, Aug 13, 2026: Robinhood Chain and the UNI burn rate",
+   "https://cointelegraph.com/news/robinhood-chain-uniswap-liquidity-uni-burns"
+  ],
+  [
+   "Uniswap vote: v4 fees on five more networks",
+   "https://snapshot.box/#/s:uniswapgovernance.eth/proposal/0x28780882407a7a45326f0d72a036c02cb4a48591813d7847afd87e30e8e17f8c"
+  ],
+  [
+   "Cointelegraph, Jul 29, 2026: the v4 fee dispute",
+   "https://cointelegraph.com/news/uniswap-founder-rejects-v4-fees-reduce-lp-earnings"
+  ],
+  [
+   "DefiLlama: decentralized exchange volume",
+   "https://defillama.com/dexs"
+  ]
+ ]
+}

@@ -21,8 +21,12 @@ STEP = 3.2 if KEY == "freekey" else .4   # giây giữa hai lượt gọi, theo 
 SPAN = 75                      # mỗi lần chạy dùng tối đa ngần này giây
 
 
+HITS = []                      # lúc gọi từng lượt; gom.py dùng chung hạn mức nên cần biết đã dùng bao nhiêu
+
+
 def fetch(url):
     for n in range(3):
+        HITS.append(round(time.time()))
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25) as r:
                 return json.load(r)
@@ -184,6 +188,8 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
                         C[A[i + x["id"]]] = int(x["result"] not in ("0x", "") and not x["result"].startswith("0xef0100"))
             except Exception:
                 break
+    st["hits"] = [x for x in [*st.get("hits", []), *HITS] if x > now - 3600]
+    HITS.clear()
     out = table(st, today, tokens)                         # ghi luôn thay đổi từng ngày vào st
     f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
     out["a"] = {t["id"]: [c, plat[t["id"]][c].lower()] for t in px if (c := chain(t))}   # để trình duyệt tự hỏi khi máy chủ chưa có
@@ -195,11 +201,17 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
     return {"n": len(out["t"])}
 
 
+# Nhãn công khai ghi rõ là ví nóng, ví lạnh của sàn, ví dụ "Kraken: Hot Wallet 3", "Upbit 12"
+EX_NAME = re.compile(r"^(Binance|Coinbase|Kraken|Huobi|Bitfinex|Bithumb|Upbit|Crypto\.com|Gemini|Bitstamp|KuCoin|OKX|MEXC|Bitget)"
+                     r"(( US| Prime| Cold)?( \d+)?$|: ([A-Z]+ )?(Hot|Cold|Old Address))")
+
+
 def names():
     """Nhãn ví: {san, quy, hd: {địa chỉ: tên}}."""
     J = json.loads((ROOT / "wallet_labels.json").read_text("utf-8"))
-    return {"san": {a.lower(): n for n, L in json.loads((ROOT / "exchange_wallets.json").read_text("utf-8")).items() for a in L},
-            "quy": {a.lower(): n for a, n in J["fund"].items()}, "hd": {a.lower(): n for a, n in J["other"].items()}}
+    ex = {a.lower(): m[1] for a, n in J["other"].items() if (m := EX_NAME.match(n))}
+    return {"san": ex | {a.lower(): n for n, L in json.loads((ROOT / "exchange_wallets.json").read_text("utf-8")).items() for a in L},
+            "quy": {a.lower(): n for a, n in J["fund"].items()}, "hd": {a.lower(): n for a, n in J["other"].items() if a.lower() not in ex}}
 
 
 def table(st, today, tokens):

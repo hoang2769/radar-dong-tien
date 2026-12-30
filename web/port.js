@@ -1,5 +1,5 @@
 // Danh mục: coin đang giữ lâu có quá tập trung không, chịu nổi cú sập không, coin nào cần xem lại. Chỉ lưu trong trình duyệt này.
-let PF=mem('port',{cash:0,max:25,h:[]}),PB={s:'',u:''};const usx=x=>Math.abs(x)>=1e6?usd(x):`${x<0?'−':''}$${Math.round(Math.abs(x)).toLocaleString('vi-VN')}`,savePf=()=>put('port',PF);
+let PF=mem('port',{cash:0,max:25,h:[]}),PB={s:'',u:''};const usx=x=>Math.abs(x)>=1e6?usd(x):`${x<0?'−':''}$${Math.round(Math.abs(x)).toLocaleString(LOC)}`,savePf=()=>put('port',PF);
 /* Độ nhạy với Bitcoin: hệ số hồi quy lợi nhuận ngày trong 180 ngày, chặn trong 0–3 */
 const beta=(c,b)=>{const n=Math.min(c.length,b.length),x=[],y=[];for(let i=1;i<n;i++){const p=c.at(-i),q=c.at(-i-1),r=b.at(-i),s=b.at(-i-1);if(p&&q&&r&&s){y.push(p/q-1);x.push(r/s-1)}}if(x.length<40)return null;const mx=mavg(x),my=mavg(y),v=sum1(x.map(k=>(k-mx)**2));return Math.max(0,Math.min(3,sum1(x.map((k,i)=>(k-mx)*(y[i]-my)))/v))};
 const pfCalc=S=>{const L=PF.h.map(h=>({h,t:TK(h.id)})).filter(x=>x.t).map(x=>({...x,v:x.h.q*x.t.p,cost:x.h.e?x.h.q*x.h.e:null,b:x.t.id=='bitcoin'?1:S?.[x.t.id]?beta(S[x.t.id].c,S.bitcoin.c):null})),tot=PF.cash+sum1(L.map(x=>x.v));

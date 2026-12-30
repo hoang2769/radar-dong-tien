@@ -4,10 +4,11 @@ Nạp và rút sàn: đọc thẳng nhật ký chuyển token trên Ethereum qua
 ví mà các sàn tự công bố (exchange_wallets.json, gom từ bằng chứng dự trữ và DefiLlama; riêng
 Coinbase không công bố nên dùng các ví được gắn nhãn công khai).
 """
-import json, math, re, time, urllib.error, urllib.request
+import calendar, json, math, re, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import chains as C
+import gom as GOM
 import holders as HD
 import wallets as W
 from pathlib import Path
@@ -115,6 +116,22 @@ def summarize(hours, now, price, w):
                 s[0] += i * price.get(cid, 0)
                 s[1] += o * price.get(cid, 0)
     return out
+
+
+def on_exchange(x, circ):
+    """Phần trăm lưu hành nằm trong ví sàn. Trên 100% nghĩa là ví đó giữ cả token chưa lưu hành (kho của chính sàn), không so được."""
+    s = round(x / circ * 100, 2) if circ else None
+    return s if s is not None and s <= 100 else None
+
+
+def total(L, dec):
+    """Cộng số dư các ví. None là lần đọc hỏng, không phải ví rỗng: hỏng quá 1% thì để trống, nếu không sẽ tưởng coin vừa rời sàn."""
+    return None if not L or sum(x is None for x in L) > .01 * len(L) else sum(x or 0 for x in L) / 10 ** dec
+
+
+def recent(L, now, least=600):
+    """Lệnh lớn cho trang. Giữ đủ mọi lệnh trong 24 giờ, vì trang cộng tổng 24 giờ từ danh sách này."""
+    return L[:max(least, sum(w[0] > now - 86400 for w in L))]
 
 
 def exchange_flows(tokens, plat, cache, warn, say):
@@ -228,8 +245,11 @@ def exchange_flows(tokens, plat, cache, warn, say):
     bal = multicall([(a, "70a08231" + k[2:]) for a in A for k in keys] +
                     [(MULTICALL, "4d2301cc" + k[2:]) for k in keys])
     n = len(keys)
-    res = {info[a][0]: sum(x or 0 for x in bal[i * n:(i + 1) * n]) / 10 ** info[a][2] for i, a in enumerate(A)}
-    res["ethereum"] = sum(x or 0 for x in bal[len(A) * n:]) / 1e18
+    res = {info[a][0]: total(bal[i * n:(i + 1) * n], info[a][2]) for i, a in enumerate(A)} | {"ethereum": total(bal[len(A) * n:], 18)}
+    lost = [i for i, x in res.items() if x is None]
+    res = {i: x for i, x in res.items() if x is not None}
+    if lost:
+        warn.append(f"Số dư ví sàn: không đọc đủ {len(lost)} token, để trống lượt này")
     st["days"][today] = res
     wal, funds = profiles(st, info, price, today, own=set(owner), say=say)
     st["days"] = dict(sorted(st["days"].items())[-120:])
@@ -245,7 +265,7 @@ def exchange_flows(tokens, plat, cache, warn, say):
         c = lambda k: round((x / past(k) - 1) * 100, 2) if past(k) else None
         i, o = S[24].get(cid, (0, 0))
         i7, o7 = S[168].get(cid, (0, 0))
-        out[cid] = {"res": round(x * price.get(cid, 0)), "sh": round(x / circ[cid] * 100, 2) if circ.get(cid) else None,
+        out[cid] = {"res": round(x * price.get(cid, 0)), "sh": on_exchange(x, circ.get(cid)),
                     "c7": c(7), "c30": c(30), "i": round(i), "o": round(o), "i7": round(i7), "o7": round(o7),
                     "eth": round(share.get(cid, 1) * 100)}
     try:
@@ -261,7 +281,7 @@ def exchange_flows(tokens, plat, cache, warn, say):
     buyers = [[c, w, round(u)] for c, w, u in buyers if w not in own and u >= 250_000][:60]
     code = is_contract([w for _, w, _ in buyers])
     return {"at": ts * 1000, "block": head, "cov24": cover(24), "cov7": cover(168), "days": len(D), "t": out,
-            "whales": st["whales"][:600], "buyers": [[*b, code[i]] for i, b in enumerate(buyers)],
+            "whales": recent(st["whales"], ts), "buyers": [[*b, code[i]] for i, b in enumerate(buyers)],
             "hist": {cid: [[d, round(v[cid] * price.get(cid, 0))] for d, v in D if cid in v] for cid in ("tether", "usd-coin", "ethereum")},
             "live": {a: list(info[a]) for a in A[:10]}, "ex": wl, "wal": wal, "funds": funds}
 
@@ -471,7 +491,7 @@ def options(get):
         spot = rows[0].get("estimated_delivery_price") or rows[0]["underlying_price"]
         ex = []
         for e, L in by.items():
-            t = time.mktime(time.strptime(e, "%d%b%y"))
+            t = calendar.timegm(time.strptime(e, "%d%b%y"))     # giờ UTC, không theo giờ của máy
             call, put = (sum(o for _, s, o in L if s == x) for x in "CP")
             walls = lambda x: [k for k, _, _ in sorted((r for r in L if r[1] == x), key=lambda r: -r[2])[:3]]
             ex.append({"t": int(t * 1000 + 8 * 3600e3), "call": round(call), "put": round(put), "mp": max_pain(L), "cw": walls("C"), "pw": walls("P")})
@@ -575,7 +595,7 @@ def dex_hot(get):
             a = x["attributes"]
             sym = a["name"].split(" / ")[0]
             num = lambda v: float(v) if v is not None else None
-            age = (time.time() - time.mktime(time.strptime(a["pool_created_at"], "%Y-%m-%dT%H:%M:%SZ"))) / 86400 if a.get("pool_created_at") else 0
+            age = (time.time() - calendar.timegm(time.strptime(a["pool_created_at"], "%Y-%m-%dT%H:%M:%SZ"))) / 86400 if a.get("pool_created_at") else 0
             liq, h = num(a["reserve_in_usd"]) or 0, a["transactions"]["h24"]
             tok = x["relationships"]["base_token"]["data"]["id"]
             if sym.upper() in BIG or tok in seen:
@@ -592,7 +612,7 @@ def dex_hot(get):
     return {"l": out, "skip": skip}
 
 
-def build(tokens, get, cache, out_dir, warn, say):
+def build(tokens, get, cache, out_dir, warn, say, series=None):
     """Mỗi phần tự đứng được: phần nào lỗi thì dùng bản đã lưu trong 24 giờ, phần khác vẫn chạy."""
     keep = cache / "onchain_parts"
     keep.mkdir(parents=True, exist_ok=True)
@@ -646,6 +666,10 @@ def build(tokens, get, cache, out_dir, warn, say):
     with ThreadPoolExecutor(2) as ex:
         got |= dict(ex.map(one, late))
     got.pop("hold", None)                                  # có tệp riêng holders.json
+    try:                                                   # cần cả nạp rút sàn lẫn danh sách ví nên chạy sau cùng, ghi gom.json
+        GOM.update(tokens, platforms(), post, node, encode_calls, decode_calls, MULTICALL, cache, out_dir, (got.get("flow") or {}).get("d"), series, say)
+    except Exception as e:
+        warn.append(f"Bóng gom hàng: không cập nhật được ({type(e).__name__}: {e})")
     data = {"built": int(time.time() * 1000), "at": {k: int(v["t"] * 1000) for k, v in got.items() if v},
             **{k: v["d"] for k, v in got.items() if v}}
     out_dir.mkdir(parents=True, exist_ok=True)

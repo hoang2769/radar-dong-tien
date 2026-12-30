@@ -6,7 +6,7 @@
 Tùy chọn: đặt biến môi trường COINGECKO_KEY (key Demo miễn phí) để tải nhanh hơn.
 """
 import traceback
-import argparse, base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, base64, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from statistics import median
@@ -111,6 +111,9 @@ def universe(warn):
                 warn.append(f"Coin vốn hóa nhỏ (trang {p}): không tải được ({e})")
                 continue
             rows = json.loads(f.read_text("utf-8"))
+            old = round((time.time() - f.stat().st_mtime) / 60)
+            if old > 30:
+                warn.append(f"Coin vốn hóa nhỏ (trang {p}): dùng số của {old} phút trước")
         out += rows
     seen = {}
     for c in out:              # coin nhảy hạng giữa hai lần gọi có thể hiện ở cả hai trang
@@ -198,16 +201,33 @@ def dex_volumes(rows, protocols, last, top=5):
     return out
 
 
-def perp_summary(by_ex, min_oi=1e6):
+def perp_owner(x, by_sym, ids):
+    """Token thật của một hợp đồng. CoinGecko hay gắn nhầm mã: 1000SHIB thành coin riêng "1000shib",
+    PUMP của Binance thành "pumpbtc-2". Chỉ đổi khi cùng ký hiệu và giá khớp trong 8%."""
+    if x["coin_id"] in ids:
+        return x["coin_id"], ids[x["coin_id"]]
+    base, p = x["base"].upper(), float((x.get("converted_last") or {}).get("usd") or 0)
+    m = re.fullmatch(r"(1000000|10000|1000|1M)?(.+?)(1000)?", base)
+    k = {None: 1, "1M": 1e6}.get(m[1]) or float(m[1])
+    for s, q in ((base, 1), (m[2], k * (1000 if m[3] else 1))):
+        t = by_sym.get(s)
+        if t and p and abs(p / q / t["current_price"] - 1) <= .08:
+            return t["id"], s
+    return x["coin_id"], x["base"]
+
+
+def perp_summary(by_ex, min_oi=1e6, coins=()):
     """Gộp hợp đồng vĩnh cửu theo token. by_ex: {tên sàn: danh sách hợp đồng}.
     Funding là phần trăm mỗi kỳ (4 hoặc 8 giờ tùy hợp đồng), bình quân theo hợp đồng mở."""
-    out = {}
+    out, by_sym = {}, {c["symbol"].upper(): c for c in coins if c.get("current_price")}
+    ids = {c["id"]: c["symbol"].upper() for c in coins}
     for rows in by_ex.values():
         for x in rows:
             if x.get("contract_type") != "perpetual" or not x.get("coin_id") or x.get("rwa_id"):
                 continue
             oi = float(x.get("open_interest_usd") or 0)
-            c = out.setdefault(x["coin_id"], {"id": x["coin_id"], "s": x["base"], "oi": 0, "v": 0, "w": 0, "f": 0})
+            i, s = perp_owner(x, by_sym, ids)
+            c = out.setdefault(i, {"id": i, "s": s, "oi": 0, "v": 0, "w": 0, "f": 0})
             c["oi"] += oi
             c["v"] += float((x.get("converted_volume") or {}).get("usd") or 0)
             if x.get("funding_rate") is not None:
@@ -218,21 +238,21 @@ def perp_summary(by_ex, min_oi=1e6):
     return sorted(res, key=lambda c: -c["oi"])
 
 
-def derivatives(btc, last, warn):
+def derivatives(btc, last, warn, coins=()):
     out = {"ex": exchange_volumes(FUTURES, btc, last, warn)}
     saved = CACHE / "derivatives.json"
     try:
         by_ex = {n: get(f"{CG}/derivatives/exchanges/{i}?include_tickers=all", 3 if saved.exists() else 7)["tickers"] for i, n in FUTURES}
         out["oi"] = [{"name": n, "oi": round(sum(float(x.get("open_interest_usd") or 0) for x in rows))}
                      for n, rows in by_ex.items()]
-        out["perps"] = perp_summary(by_ex)
+        out["perps"] = perp_summary(by_ex, coins=coins)
         # Nguồn chỉ cho số hiện tại, nên tự lưu mỗi ngày một điểm để có lịch sử
         f = CACHE / "oi_history.json"
         h = json.loads(f.read_text("utf-8")) if f.exists() else {}
         h[time.strftime("%Y-%m-%d", time.gmtime())] = sum(x["oi"] for x in out["oi"])
         f.write_text(json.dumps(h), "utf-8")
-        out["oih"] = sorted(h.items())[-180:]
-        saved.write_text(json.dumps({k: out[k] for k in ("oi", "perps", "oih")}), "utf-8")
+        out["oih"], out["at"] = sorted(h.items())[-180:], int(time.time() * 1000)
+        saved.write_text(json.dumps({k: out[k] for k in ("oi", "perps", "oih", "at")}), "utf-8")
     except Exception as e:
         # Chỉ dùng bản cũ trong 6 giờ, cũ hơn thì thà để trống
         ok = saved.exists() and time.time() - saved.stat().st_mtime < 6 * 3600
@@ -412,6 +432,21 @@ def match(coins, prices, scales=("", "1000", "1M")):
     return out, bad
 
 
+def same_coin(c, d, now):
+    """Nến của sàn có đúng là của token này không. Sàn hay dùng lại ký hiệu của coin cũ đã chết: giá hôm nay khớp
+    nhưng lịch sử là của coin khác. So với mức tăng giảm 7, 30 ngày và 1 năm của CoinGecko. d: nến ngày (USD)."""
+    p = c.get("current_price") or 0
+    for k, n, tol in (("7d", 7, 2), ("30d", 30, 2), ("1y", 365, 4)):
+        g, at = c.get(f"price_change_percentage_{k}_in_currency"), now - n * M.DAY
+        w = [x for x in d if abs(x[0] + M.DAY / 2 - at) <= 1.6 * M.DAY]
+        if g is None or g <= -100 or not w or not p:
+            continue
+        was = p / (1 + g / 100)
+        if was * tol < min(x[3] for x in w) or was > tol * max(x[2] for x in w):
+            return False
+    return True
+
+
 def pct(a, b):
     return round((a / b - 1) * 100, 2) if a and b else None
 
@@ -464,13 +499,16 @@ def build(limit):
     if fails:
         warn.append("Không tải được nến: " + ", ".join(fails))
     last = max(d[-1][0] for _, d, _ in got if d)
-    tokens, series, panel, young = [], {}, {}, 0
+    tokens, series, panel, young, other = [], {}, {}, 0, []
     for (c, pair, mul, src), d, k4 in got:
         if not d or d[-1][0] != last:
             continue
         if mul != 1:
             d = [(k[0], *(x / mul for x in k[1:5]), *k[5:]) for k in d]
             k4 = [(k[0], *(x / mul for x in k[1:5]), *k[5:]) for k in k4]
+        if not same_coin(c, d, t0 * 1000):
+            other.append(c["symbol"].upper())
+            continue
         ind = M.indicators(d)
         L = len(d) - 1
         s = M.scores(ind, L)
@@ -514,6 +552,8 @@ def build(limit):
         panel[c["id"]] = (ind, {k[0]: i for i, k in enumerate(d)})
     if young:
         warn.append(f"{young} token niêm yết dưới {M.MIN_DAYS} ngày nên chưa chấm điểm")
+    if other:
+        warn.append("Bỏ vì lịch sử giá trên sàn là của coin khác trùng ký hiệu: " + ", ".join(other))
     say(f"Chấm điểm {len(tokens)} token")
 
     days = [last - M.DAY * i for i in range(SERIES_DAYS - 1, -1, -1)]
@@ -544,7 +584,7 @@ def build(limit):
     exv = exchange_volumes(EXCHANGES, btc_px, last, warn)
     say("Phái sinh và ETF")
     perps = exchange_volumes(PERPS, btc_px, last, warn)
-    fut, etf = derivatives(btc_px, last, warn), etf_flows(warn)
+    fut, etf = derivatives(btc_px, last, warn, [p[0] for p in pairs]), etf_flows(warn)
     images = {c["id"]: c.get("image") or "" for c, *_ in pairs}
     pics = logos(tokens, images)
     big = big_logos(tokens, images)
@@ -572,7 +612,7 @@ def build(limit):
         sectors.append({
             "id": cid, "name": name, "count": len(t), "mc": sum(x["mc"] for x in t),
             "n": {w: sum(x["n"][w] or 0 for x in t) for w in (1, 7, 30)},
-            "v": {w: sum(x["v"][w] for x in t) for w in (1, 7, 30)},
+            "v": {w: sum(x["v"][w] for x in t if x["n"][w] is not None) for w in (1, 7, 30)},
             "sp": {w: sum(x["sp"][w] > 0 for x in t) for w in (1, 7, 30, 90)},
             "sp0": {w: sum(x["sp0"][w] > 0 for x in t) for w in (1, 7, 30, 90)},
             "cg": {w: M.cap_change([(x["mc"], panel[x["id"]][0]["c"]) for x in t], w) for w in (7, 30, 90, 180)},
@@ -600,11 +640,12 @@ def build(limit):
     kept = json.loads(f.read_text("utf-8")) if f.exists() else {}
     kept |= {k: {"t": time.time(), "d": v} for k, v in extra.items()}
     f.write_text(json.dumps(kept), "utf-8")
+    at = {k: int(v["t"] * 1000) for k, v in kept.items()}
     extra = {k: v["d"] for k, v in kept.items() if time.time() - v["t"] < 2 * 86400}
 
     say("Onchain, cá voi và quyền chọn")
     try:
-        onchain.build(tokens, get, CACHE, OUT, warn, say)
+        onchain.build(tokens, get, CACHE, OUT, warn, say, series)
     except Exception as e:
         warn.append(f"Onchain: không cập nhật được ({e})")
     try:
@@ -633,13 +674,19 @@ def build(limit):
                        "eth": glob["market_cap_percentage"].get("eth")},
             "t0": days[0], "flow": flow, "vol": vol, "breadth": breadth, "heat": heat, "ex": exv, "fut": fut, "perpv": perps, "etf": etf,
             "btc": [btc_ind["c"][btc_ix[d]] for d in days[-90:]],
-            "sectors": sectors, "tokens": tokens, "backtest": bt, "warn": warn, **extra}
+            "sectors": sectors, "tokens": tokens, "backtest": bt, "warn": warn, "at": at, **extra}
     OUT.mkdir(parents=True, exist_ok=True)
     # Ghi ra file tạm rồi đổi tên, để trang không bao giờ đọc phải file dở dang
     for name, obj in (("series.json", series), ("logos.json", pics), ("radar.json", data)):
         tmp = OUT / (name + ".tmp")
         tmp.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
         tmp.replace(OUT / name)
+    try:
+        import verify                                      # chạy trước phần kết luận để coin số chưa khớp không lọt vào danh sách gợi ý
+        verify.update(data, get, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"Tự kiểm số liệu: không chạy được ({type(e).__name__}: {e})")
+        (OUT / "verify.json").write_text(json.dumps({"at": int(time.time() * 1000), "c": [], "hold": [], "why": {}, "age": []}), "utf-8")
     try:
         import view
         view.update(data, json.loads(json.dumps(series)), get, CACHE, OUT, warn, say)

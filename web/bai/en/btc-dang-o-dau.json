@@ -1,0 +1,221 @@
+{
+ "slug": "btc-dang-o-dau",
+ "title": "Where is Bitcoin in the cycle, and which numbers decide?",
+ "sum": "In late December 2026 Bitcoin trades below the average cost basis of all its holders, something that has happened only a few times. Here are the key price levels, two scenarios and the numbers that separate them.",
+ "type": "Market overview",
+ "coin": [
+  "bitcoin"
+ ],
+ "date": "2026-12-29",
+ "min": 5,
+ "key": [
+  "On Dec 29, 2026, price was around $48,283, about 62% below the October 2025 peak.",
+  "The network-wide average cost basis (realized price) is $49,362, so holders as a group are slightly underwater.",
+  "In the past, price spent anywhere from 1 week to almost 1 year below this level before leaving it for good.",
+  "Long-term holder supply is falling fast, and it is unclear how much of that is actual selling."
+ ],
+ "body": [
+  {
+   "p": "Some say Bitcoin is already cheap, others say there is more downside. Both can sound convincing if they pick just one chart. A more useful approach is to see where price stands against **what people actually paid**, then decide in advance which number would change your mind."
+  },
+  {
+   "live": "gia",
+   "id": "bitcoin"
+  },
+  {
+   "p": "Figures in this article were taken on Dec 28 and 29, 2026. The box above and the [Bitcoin](#cycle) page are always more recent."
+  },
+  {
+   "h": "The cost basis ladder"
+  },
+  {
+   "tb": {
+    "h": [
+     "Level",
+     "Price",
+     "What it means"
+    ],
+    "r": [
+     [
+      "200-week average",
+      "$68,808",
+      "The long-term line; price is below it"
+     ],
+     [
+      "Buyers of the last 5 months",
+      "$56,859",
+      "This group is down about 15%"
+     ],
+     [
+      "Realized price, whole network",
+      "$49,362",
+      "Price is 1 to 2% below it"
+     ],
+     [
+      "Long-term holders",
+      "$46,321",
+      "Still about 5% in profit"
+     ],
+     [
+      "Lowest daily close, Dec 5, 2026",
+      "$42,779",
+      "The low of this decline so far"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Realized price values every bitcoin at the price when it last moved, then averages the lot. When the market trades below it, the network as a whole is at a loss, even though 54% of coins are still in profit because they were bought long ago at lower prices."
+  },
+  {
+   "h": "How long it lasted before"
+  },
+  {
+   "tb": {
+    "h": [
+     "Since 2014",
+     "Weeks below realized price",
+     "Deepest point below it"
+    ],
+    "r": [
+     [
+      "Dec 2014 to Oct 2015",
+      "42",
+      "32% below"
+     ],
+     [
+      "Nov 2018 to Mar 2019",
+      "19",
+      "30% below"
+     ],
+     [
+      "Mar 2020",
+      "1",
+      "4% below"
+     ],
+     [
+      "Jun 2022 to Jan 2023",
+      "25",
+      "21% below"
+     ],
+     [
+      "Since Nov 30, 2026",
+      "5",
+      "11% below"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The table uses weekly closes. On daily closes, the deepest point this time was 18%, on Dec 5. This zone has been a good one for long-term buyers. But \"below realized price\" **is not the same as the bottom**: all three long stretches above fell further and dragged on for months."
+  },
+  {
+   "p": "Our valuation score, which blends 7 indicators, sits at **7/100**. In the past, weeks scoring 20 or lower were followed by a higher price one year later 91% of the time, with a worst case of −13.6%. That sounds great, but those 53 weeks really come down to just 4 episodes. Four is too few to call it a rule."
+  },
+  {
+   "h": "Two signals pulling against each other"
+  },
+  {
+   "p": "**Long-term holders.** Over 30 days, supply that has not moved for more than 5 months fell from 16.09M to 14.32M BTC, a drop of 1.77M. If all of that were selling, it would be a very large wave of distribution. But the figure also counts exchanges and funds moving wallets. In Nov 2025 it dropped 527,600 BTC in one day because [Coinbase changed wallets](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/), and price did not react. What is more certain is that people are selling at a loss: on Dec 28 alone, realized losses came to **$2.46B**."
+  },
+  {
+   "p": "**ETFs.** Over 20 sessions from Nov 30 to Dec 28, US spot Bitcoin ETFs had net outflows of $1.97B. The last two sessions turned: +$282M, then +$148M. The funds hold Bitcoin worth $49.2B, less than the $56.1B of net money put in since launch, so ETF buyers as a group are also underwater."
+  },
+  {
+   "bar": [
+    [
+     "Net money put in",
+     56.1
+    ],
+    [
+     "Value of holdings",
+     49.2
+    ]
+   ],
+   "u": "",
+   "t": "US spot Bitcoin ETFs, in billions of USD"
+  },
+  {
+   "h": "Scenario 1: a bottom is forming"
+  },
+  {
+   "ul": [
+    "Price closes the week back above realized price, around $49,400, and holds there for several weeks.",
+    "Long-term holder supply stops falling.",
+    "ETFs see net inflows for several weeks in a row, not just two sessions.",
+    "It gets clearer still above $56,900, where recent buyers are back to even and have less reason to sell."
+   ]
+  },
+  {
+   "h": "Scenario 2: another leg down"
+  },
+  {
+   "ul": [
+    "Price closes the week below $46,300, putting even long-term holders at a loss. After that comes the $42,779 low.",
+    "ETFs return to net outflows and daily realized losses stay in the billions."
+   ]
+  },
+  {
+   "p": "For a sense of depth: if price fell as far below realized price as it did in 2022, that would be about $38,900. A repeat of 2015 would be about $33,500. That is plain multiplication to show how large the loss could get, **not a forecast**."
+  },
+  {
+   "h": "Turning this into a decision"
+  },
+  {
+   "flow": [
+    "Pick the scenario you find more likely",
+    "Write down the number that would change your mind",
+    "Split your buying into several parts",
+    "Review 4 numbers every Monday"
+   ]
+  },
+  {
+   "p": "Altcoins tend to follow Bitcoin, so this applies to your altcoin bag too. While neither scenario is clear, buying small and in stages makes more sense than trying to nail the exact bottom."
+  },
+  {
+   "q": "So is this the bottom?",
+   "a": "Nobody knows, and neither do we. The data only says price is in a historically cheap zone, and a cheap zone can last many months and get cheaper."
+  },
+  {
+   "note": "Price is boxed in between $46,300 and $56,900. Only a weekly close outside that range is a reason to change your view."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Weekly close",
+   "Above $49,400 is improving, below $46,300 is worsening"
+  ],
+  [
+   "Recent buyers' cost basis",
+   "Above $56,900, sell pressure eases"
+  ],
+  [
+   "Bitcoin ETFs, 5 sessions",
+   "Positive for several weeks in a row"
+  ],
+  [
+   "Long-term holder supply",
+   "Stops falling around 14.3M BTC"
+  ]
+ ],
+ "src": [
+  [
+   "Bitcoin page",
+   "#cycle"
+  ],
+  [
+   "ETF flows",
+   "#etf"
+  ],
+  [
+   "Exchange flows",
+   "#exflow"
+  ],
+  [
+   "CryptoSlate: Coinbase wallet reshuffle, November 2025",
+   "https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/"
+  ]
+ ]
+}
