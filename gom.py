@@ -22,6 +22,7 @@ import wallets as W
 DAY = 86400
 WIN = (7, 30, 90)
 HIST = 181                  # số ngày giữ lại cho biểu đồ, bằng số ngày giá web đang có
+OWN = (.001, 1e5)            # cá voi của riêng một coin: phần nguồn cung và số USD tối thiểu đang nắm
 TRACK, LEAST = 20, .01      # mỗi coin dựng lịch sử cho ngần này ví; ví nắm dưới ngần này % thì bỏ qua
 COVER = .6                  # ví đủ lịch sử phải nắm từ ngần này phần hàng của các ví theo dõi thì mới kết luận
 MOVE = .05                  # đổi từ ngần này điểm % nguồn cung mới gọi là gom hoặc xả
@@ -222,8 +223,13 @@ def fish(row, bal, tags):
     return W.size(max(bal or 0, usd if into else 0))
 
 
+def own_fish(row, tags, share, usd):
+    """Cá voi của riêng một coin: 0.5 nếu ví nắm từ 0,1% nguồn cung và từ 100 nghìn USD coin đó, dù tổng tài sản chưa tới 1 triệu."""
+    return .5 if share >= OWN[0] and usd >= OWN[1] and fish(row, 1e12, tags) else 0
+
+
 def day_sum(rows, now, hours=24):
-    """Tóm tắt cá trong 24 giờ: {r|n: [số ví cá voi, số ví siêu cá voi, usd]}, r là rút, n là nạp."""
+    """Tóm tắt cá trong 24 giờ: {r|n: [số ví cá voi, số ví siêu cá voi, usd, số cá voi của riêng coin]}, r là rút, n là nạp."""
     out = {}
     for k, into in (("r", 0), ("n", 1)):
         R = [r for r in rows if r[1] == into and r[0] > now - hours * 3600]
@@ -231,7 +237,7 @@ def day_sum(rows, now, hours=24):
         for r in R:
             z[r[4]] = max(z.get(r[4], 0), r[6])
         if R:
-            out[k] = [sum(x == 1 for x in z.values()), sum(x == 2 for x in z.values()), round(sum(r[2] for r in R))]
+            out[k] = [sum(x == 1 for x in z.values()), sum(x == 2 for x in z.values()), round(sum(r[2] for r in R)), sum(x == .5 for x in z.values())]
     return out
 
 
@@ -667,12 +673,16 @@ def whales(st, cache, T, plat, H, flow, q, now, err):
                     M[a] = [round(usd), round(now), 1 if code.get(a, 1) else 0]
         except Exception as e:
             err.append(f"đo ví: {type(e).__name__} {str(e)[:60]}")
+    tops = {(i, a.lower()): v for i, h in H["t"].items() if h.get("c") == "ethereum" for a, v in h.get("top", [])}
     for r in ok:
         a = who(r)
         if a not in M:
             continue
         b, _, tag = M[a]
-        z = fish(r, b, tag)
+        u, p = sup.get(r[1]), T[r[1]]["p"]
+        n = int(u[0]) / 10 ** u[1] * p if u else 0         # trị giá cả nguồn cung
+        s = max(r[3] / n if now - r[0] < DAY else 0, tops.get((r[1], a), 0) / 100) if n else 0
+        z = fish(r, b, tag) or own_fish(r, tag, s, s * n)
         L = st["whale"].setdefault(r[1], {}).setdefault(str(r[0] // DAY), [])
         if z and not any(x[5] == r[6] and x[1] == r[2] and x[4] == a and x[2] == r[3] for x in L):
             L.append([r[0], r[2], r[3], r[4], a, r[6], z, max(b, r[3] if r[2] else 0)])

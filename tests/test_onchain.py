@@ -203,6 +203,23 @@ class Onchain(unittest.TestCase):
         self.assertEqual((b["l"], b["s"], b["n"]), (800, 400, 5))
         self.assertEqual(b["b"], {-10: round(2 * 90 + 90.2), 10: round(3 * 110.5)})
 
+    def test_hl_hist(self):
+        """Sổ long short: mở, đóng, đảo chiều; ví chỉ có ở một lần đọc thì bỏ; cách quá lâu hoặc sang ngày mới thì không cộng sai."""
+        import onchain as O
+        mark = {"BTC": (100.0, 5e6, 40)}
+        a, b = {"x": {"BTC": 2}, "y": {"BTC": -5}, "z": {"BTC": 9}}, {"x": {"BTC": -3}, "y": {"BTC": -4}, "moi": {"BTC": 50}}
+        self.assertEqual(O.hl_moves(a, b, mark), {"BTC": [0, 200, 300, 100]})
+        self.assertEqual(O.hl_moves({"x": {"BTC": 1}}, {"x": {}}, mark), {"BTC": [0, 100, 0, 0]})
+        B, d = {"BTC": {"l": 2e6, "s": 1e6}}, 20000 * 86400
+        st = O.hl_hist({}, d + 100, a, B, mark)
+        self.assertEqual(st["d"]["20000"]["BTC"], [2e6, 1e6, 2, 1, 0, 0, 0, 0])
+        st = O.hl_hist(json.loads(json.dumps(st)), d + 3700, b, B, mark)
+        self.assertEqual(st["d"]["20000"]["BTC"][2:], [1, 2, 0, 200, 300, 100])
+        st = O.hl_hist(st, d + 7300, a, B, mark)
+        self.assertEqual(st["d"]["20000"]["BTC"][4:], [200, 200, 400, 400])
+        st = O.hl_hist(st, d + 86400 + 7300, b, B, mark)
+        self.assertEqual((st["d"]["20001"]["BTC"][4:], len(st["d"]), st["t0"]), ([0, 0, 0, 0], 2, d + 100))
+
     def test_wallets_are_unique(self):
         L = [a for v in json.loads((O.ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in v]
         self.assertEqual(len(L), len(set(L)))

@@ -608,7 +608,43 @@ def liq_bins(pos, mark):
     return out
 
 
-def liq_map(get, say, top=900):
+def hl_moves(a, b, mark):
+    """Mở thêm và đóng bớt giữa hai lần đọc, chỉ xét tài khoản có mặt ở cả hai lần. a, b: {ví: {coin: khối lượng có dấu}}.
+
+    Trả {coin: [mở long, đóng long, mở short, đóng short]} theo USD. Tính trên khối lượng nên giá đổi không làm sai."""
+    out = {}
+    for w in a.keys() & b.keys():
+        for c in a[w].keys() | b[w].keys():
+            x, y = a[w].get(c, 0), b[w].get(c, 0)
+            if x == y or c not in mark:
+                continue
+            k, l, s = out.setdefault(c, [0, 0, 0, 0]), max(y, 0) - max(x, 0), max(-y, 0) - max(-x, 0)
+            for i, v in ((0, l), (2, s)):
+                k[i + (v < 0)] += abs(v) * mark[c][0]
+    return out
+
+
+def hl_hist(st, now, P, B, mark, keep=400, gap=6):
+    """Sổ từng ngày (giờ UTC): {ngày: {coin: [long, short, ví long, ví short, mở long, đóng long, mở short, đóng short]}}.
+
+    Bốn số đầu là lần đọc cuối trong ngày, bốn số sau cộng dồn qua các lần đọc. Hai lần đọc cách nhau quá xa thì không cộng."""
+    d, last = str(int(now // 86400)), st.get("last") or {}
+    D = st.setdefault("d", {})
+    old = D.get(d, {})
+    M = hl_moves(last["p"], P, mark) if last and 0 < now - last["t"] <= gap * HOUR else {}
+    new = {}
+    for c in {*old, *M, *(c for c, k in B.items() if k["l"] + k["s"] > 1e6)}:
+        k, f = B.get(c), old.get(c, [0] * 8)[4:]
+        z = [w[c] for w in P.values() if w.get(c)]
+        new[c] = [k["l"] if k else 0, k["s"] if k else 0, sum(x > 0 for x in z), sum(x < 0 for x in z), *(round(x + y) for x, y in zip(f, M.get(c, [0] * 4)))]
+    D[d] = {c: v for c, v in sorted(new.items(), key=lambda x: -(x[1][0] + x[1][1]))[:70]}
+    st["d"] = {k: v for k, v in D.items() if int(k) > int(d) - keep}
+    st.setdefault("t0", round(now))
+    st["last"] = {"t": now, "p": P}
+    return st
+
+
+def liq_map(get, say, top=900, book=None):
     """Bản đồ thanh lý thật: giá cháy của các tài khoản nhiều vốn nhất trên Hyperliquid."""
     rows = get("https://stats-data.hyperliquid.xyz/Mainnet/leaderboard")["leaderboardRows"]
     vlm = lambda r: float(dict(map(tuple, r["windowPerformances"]))["month"]["vlm"])
@@ -628,12 +664,20 @@ def liq_map(get, say, top=900):
         except Exception:
             return None
         time.sleep(max(0, .45 - time.time() + t))                        # 4 luồng, khoảng 530 lần gọi mỗi phút
-        return [[x["position"]["coin"], float(x["position"]["szi"]), float(x["position"]["liquidationPx"] or 0) or None] for x in s["assetPositions"]]
+        return r["ethAddress"], [[x["position"]["coin"], float(x["position"]["szi"]), float(x["position"]["liquidationPx"] or 0) or None] for x in s["assetPositions"]]
     with ThreadPoolExecutor(4) as ex:
         W = [w for w in ex.map(one, L) if w is not None]
     if len(W) < len(L) * .7:
         raise RuntimeError("nguồn trả thiếu")
-    B = liq_bins([p for w in W for p in w], mark)
+    B = liq_bins([p for _, w in W for p in w], mark)
+    if book:                                               # ghi sổ từng ngày, vì nguồn không cho xem lại vị thế ngày cũ
+        try:
+            st = hl_hist(json.loads(book.read_text("utf-8")) if book.exists() else {}, time.time(), {a: {c: z for c, z, _ in w} for a, w in W}, B, mark)
+            tmp = book.with_suffix(".tmp")
+            tmp.write_text(json.dumps(st | {"n": len(W)}, separators=(",", ":"), allow_nan=False), "utf-8")
+            tmp.replace(book)
+        except Exception as e:
+            say(f"  Sổ long short: lỗi {type(e).__name__} {e}")
     say(f"  Bản đồ thanh lý: {len(W)} tài khoản")
     return {"n": len(W), "c": dict(sorted(((c, k) for c, k in B.items() if k["l"] + k["s"] > 1e6), key=lambda x: -x[1]["oi"])[:50])}
 
@@ -715,10 +759,13 @@ def build(tokens, get, cache, out_dir, warn, say, series=None):
         got = dict(ex.map(one, parts))
     # Chạy sau: bản đồ thanh lý khỏi giành lượt gọi với phần cá voi, người nắm giữ cần sẵn địa chỉ hợp đồng
     node = {"ethereum": RPC} | {c: u for c, (_, u) in C.RPC.items()}
-    late = [("liq", "Bản đồ thanh lý", .9, lambda: liq_map(get, say)),
+    late = [("liq", "Bản đồ thanh lý", .9, lambda: liq_map(get, say, book=cache / "hlhist.json")),
             ("hold", "Người nắm giữ", 0, lambda: HD.update(tokens, platforms(), post, node, cache, out_dir, say))]
     with ThreadPoolExecutor(2) as ex:
         got |= dict(ex.map(one, late))
+    if (f := cache / "hlhist.json").exists():              # bản đồ thanh lý không đọc lại mỗi lượt, nhưng trang thì dựng lại mỗi lượt
+        st = json.loads(f.read_text("utf-8"))
+        (out_dir / "hlh.json").write_text(json.dumps({k: st.get(k) for k in ("t0", "n", "d")}, separators=(",", ":")), "utf-8")
     got.pop("hold", None)                                  # có tệp riêng holders.json
     try:                                                   # cần cả nạp rút sàn lẫn danh sách ví nên chạy sau cùng, ghi gom.json
         GOM.update(tokens, platforms(), post, node, encode_calls, decode_calls, MULTICALL, cache, out_dir, (got.get("flow") or {}).get("d"), series, say)

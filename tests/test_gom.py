@@ -115,7 +115,11 @@ class GomTest(unittest.TestCase):
         self.assertEqual([G.fish(r(1, 2e6), 5e7, 0), G.fish(r(0, 2e6, tx=""), 5e7, 0), G.fish(r(1, 2e6, MAN, "OKX"), 5e7, 0), G.fish(r(0, 2e6), 5e7, 1)], [0] * 4)
         now = 10 * D
         L = [[now - 9, 0, 5, "S", ME, "t", 1, 0], [now - 8, 0, 6, "S", ME, "u", 1, 0], [now - 7, 1, 7, "S", MAN, "v", 2, 0], [now - 2 * D, 0, 9, "S", EX, "w", 2, 0]]
-        self.assertEqual(G.day_sum(L, now), {"r": [1, 0, 11], "n": [0, 1, 7]})
+        self.assertEqual(G.day_sum(L, now), {"r": [1, 0, 11, 0], "n": [0, 1, 7, 0]})
+        # Cá voi của riêng coin: đủ phần nguồn cung và đủ tiền, vẫn phải qua các điều kiện của một con cá thật
+        self.assertEqual([G.own_fish(r(0, 6e4), t, s, u) for t, s, u in ((0, .001, 1e5), (0, .0009, 1e7), (0, .5, 9e4), (1, .5, 1e6))], [.5, 0, 0, 0])
+        self.assertEqual(G.own_fish(r(0, 6e4, tx=""), 0, .5, 1e6), 0)
+        self.assertEqual(G.day_sum([[now - 9, 0, 5, "S", ME, "t", .5, 0], [now - 8, 0, 6, "S", MAN, "u", 1, 0]], now), {"r": [1, 0, 11, 1]})
 
     def test_sync(self):
         """Lần sau đọc bù phải khớp đúng số dư cũ, không khớp thì báo hỏng."""
@@ -177,7 +181,7 @@ class GomTest(unittest.TestCase):
         w = c["w"]["7"]
         self.assertEqual((w["n"], w["hs"]), (2, 50))
         self.assertEqual((w["st"], w["g"], w["usd"], w["ex"], w["en"], w["fl"]), ("gom", 10, 200, -1, 1, 22.22))
-        self.assertEqual((c["f"], c["fx"][0][5], c["s0"]), ({"r": [1, 0, 90]}, "0xabc", day - 2))
+        self.assertEqual((c["f"], c["fx"][0][5], c["s0"]), ({"r": [1, 0, 90, 0]}, "0xabc", day - 2))
         self.assertEqual((sum(y["g"][0]["n"]), y["g"][0]["n"][day - 2 - y["d0"]], x["h"]["x"][0]), (100, 100, 181))
         self.assertEqual(len(c["fx"]), 1)                               # cùng một lệnh ở hai nguồn chỉ tính một lần
 

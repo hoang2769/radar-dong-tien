@@ -29,7 +29,7 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 
 | Công cụ | Đã có | Còn thiếu, vì sao |
 |---|---|---|
-| Perp Trades Analysis | Lệnh lớn đang khớp trực tiếp trên Hyperliquid, tỷ lệ long short của các ví lãi nhiều | Tổng long short từng ngày của mọi lệnh, và lệnh là mở hay đóng: nguồn miễn phí không cho lấy lại lịch sử |
+| Perp Trades Analysis | Cá voi Hyperliquid; trang coin → Mua bán trên sàn | Đủ, nhưng chỉ có lịch sử từ 30/12/2026 (tự ghi mỗi giờ, nguồn không cho xem lại ngày cũ) |
 | Mốc "Diamond", "Undervalue" | Delta, Balanced, CVDD, Terminal, Realized | Tên riêng của trang khác, họ không công bố cách tính |
 
 ## Chưa chứng minh

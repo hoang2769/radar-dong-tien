@@ -21,7 +21,7 @@ const CG=[
 ['Thị trường',[
  ['Ngành đang nóng','Narrative Heat Radar','Ngành nào nóng lên, token nào hút tiền','sector','','','<path d="M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 4-5z"/>'],
  ['Nhiệt thị trường','Fear & Greed','Thị trường nóng hay lạnh, vì sao','nhiet','','','<path d="M4 17a8 8 0 0 1 16 0"/><path d="M12 17l4-5"/>'],
- ['Cá voi Hyperliquid','Perp Trades Analysis','Tài khoản lãi nhất đang long hay short, lệnh lớn trực tiếp','hl','','','<path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/>','Chưa có lịch sử từng ngày']]]];
+ ['Cá voi Hyperliquid','Perp Trades Analysis','Tài khoản lớn mở và đóng long, short mỗi ngày','hl','','','<path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/>','']]]];
 let cgAt=null,cgCo=mem('cgc','ethena');
 const cgCoins=()=>D.tokens.filter(t=>t.id!='ethereum'&&gOf(t.id)?.c=='ethereum').sort((a,b)=>b.mc-a.mc),cgC=()=>{const L=cgCoins();return L.some(t=>t.id==cgCo)?cgCo:L[0]?.id||'bitcoin'},
  cgA=(x,cl,h)=>`<a class="${cl}" href="#${x[3]=='coin'?'token-'+cgC():x[3]}" data-cg="${esc(x[0])}">${h}</a>`;
