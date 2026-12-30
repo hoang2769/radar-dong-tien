@@ -145,7 +145,7 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
             a, h = plat[t["id"]][c].lower(), H.setdefault(t["id"], {})
             try:
                 sup, dec = int(S[c][t["id"]][0]), S[c][t["id"]][1]
-                L = fetch(f"{API[c]}/getTopTokenHolders/{a}?apiKey={KEY}&limit=100").get("holders", [])
+                L = fetch(f"{API[c]}/getTopTokenHolders/{a}?apiKey={KEY}&limit={100 if KEY == 'freekey' else 1000}").get("holders", [])
                 time.sleep(STEP)
             except Exception as e:
                 why.append(str(getattr(e, "code", type(e).__name__)))
@@ -162,7 +162,7 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
             W = sorted(((x, round(s / live * 100, 4)) for x, s in W if x not in BURN), key=lambda x: -x[1])
             if h.get("c") != c:
                 h.update(c=c, d={}, n=[])
-            h.update(t=now, top=W)
+            h.update(t=now, top=W[:TOP], more=[x for x, _ in W[TOP:]])   # hạng 101 trở đi chỉ dùng cho nhóm hạng ví (rank.py)
             h["d"][str(today)] = {x[2:14]: s for x, s in W[:TOP]}
             h["d"] = {k: v for k, v in h["d"].items() if int(k) > today - KEEP}
             if len(h["d"]) > 1 and (not h.get("n") or today - h["n"][-1][0] >= 3):   # số người giữ đổi chậm: 3 ngày hỏi một lần, ngày đầu thì khỏi

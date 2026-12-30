@@ -192,14 +192,14 @@ def btc(get):
     for n, L in COH:
         a, b = add(X, L), add(W, L)
         G.append({"n": n, "now": rnd(a[-1], 7), "d30": rnd(a[-1] - a[-31], 4), "d90": rnd(a[-1] - a[-91], 4), "t": [rnd(x, 3) for x in trend(a, 30, 365)[-364:]],
-                  "ch": [rnd(y - x, 5) for x, y in zip(a[:done], a[1:done])][-180:]})   # đổi mỗi ngày, bỏ ngày chưa xong; ngày cuối là d0 + số ngày của d
+                  "ch": [rnd(y - x, 5) for x, y in zip(a[:done], a[1:done])][-371:]})   # đổi mỗi ngày, bỏ ngày chưa xong; ngày cuối là d0 + số ngày của d
         T.append(trend(b, 4, 52))
         wt.append(b)
     mix = lambda t, s: [None if any(x[i] is None for x in t) else sum(x[i] * y[i] for x, y in zip(t, s)) / sum(y[i] for y in s) for i in range(len(t[0]))]
     ds = [add(X, L)[-364:] for _, L in COH]
     week = mix(T[:5], wt[:5])
     pct = [None if x is None else x * 100 for x in week]
-    out["coh"] = {"g": G, "all": [rnd(x, 3) for x in mix([g["t"] for g in G[:5]], ds[:5])], "w": [rnd(x, 3) for x in week], "bt13": table(pct, w["p"], 13, 4, wd), "bt52": table(pct, w["p"], 52, 8, wd)}
+    out["coh"] = {"t1": dd[-1], "g": G, "all": [rnd(x, 3) for x in mix([g["t"] for g in G[:5]], ds[:5])], "w": [rnd(x, 3) for x in week], "bt13": table(pct, w["p"], 13, 4, wd), "bt52": table(pct, w["p"], 52, 8, wd)}
     return out
 
 

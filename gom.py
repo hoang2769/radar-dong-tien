@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import holders as HD
+import rank as RK
 import wallets as W
 
 DAY = 86400
@@ -506,6 +507,24 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
         flows = {}
     for i, x in flows.items():
         st["xn"].setdefault(i, {}).update({str(d): v for d, v in x.items()})
+    def mine(i):                                           # ví được cộng vào nhóm hạng: không phải ví sàn, không phải hợp đồng
+        c = H["t"][i]["c"]
+
+        def f(A):
+            code = {**H["code"].get(c, {}), **C.setdefault(c, {})}
+            if new := [a for a in A if a not in code]:
+                got = Q[c].code(new)
+                C[c].update(got)
+                code.update(got)
+            return {a for a in A if HD.kind(a, own, {"fund": J["quy"], "other": J["hd"]}, code, many)[0] not in ("san", "hd")}
+        return f
+    try:
+        D = RK.update({i: {"c": H["t"][i]["c"], "a": plat[i][H["t"][i]["c"]].lower(), "mine": mine(i),
+                           "w": [x for x, _ in H["t"][i]["top"]] + H["t"][i].get("more", []) + list(N[i])} for i in sorted(N, key=lambda i: -T[i]["mc"])},
+                      enc, dec, multi, cache, say)
+    except Exception as e:
+        D = {}
+        err.append(f"nhóm hạng: {type(e).__name__} {str(e)[:60]}")
     (out_dir / "gom").mkdir(exist_ok=True)
     out, days = {}, {}
     for i in T:                                            # mỗi coin một tệp riêng cho biểu đồ theo ngày, chỉ tải khi mở coin đó
@@ -514,6 +533,8 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
             E = {int(d): v for d, v in st["ex"].get(i, {}).items()}
             X |= {str(d): (E[d - 1] - v) / 100 * live[i] / 10 ** unit[i] for d, v in E.items() if d < today and E.get(d - 1) and abs(v / E[d - 1] - 1) <= JUMP}
         x = chart(track[i], st["w"].get(i, {}), N[i], K[i], live[i], unit[i], today) if i in N else {}
+        if i in N and (r := RK.chart(D.get(i, {}), N[i], K[i], live[i], unit[i], today)):
+            x["r"] = r
         if X:
             x["x"] = sorted([int(d), sig6(v)] for d, v in X.items())
         else:
@@ -521,7 +542,8 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
         if x:
             (out_dir / "gom" / (i + ".json")).write_text(json.dumps(x, separators=(",", ":"), allow_nan=False), "utf-8")
             days[i] = [sum(v is not None for v in x["g"][0]["n"]) if "g" in x else 0, len(X),
-                       sum(abs(v or 0) * 10 ** unit[i] > TINY * live[i] for v in x["g"][0]["n"][-90:]) if "g" in x else 0]   # số ngày có đủ số, số ngày có nạp rút, số ngày ví lớn có đổi
+                       sum(abs(v or 0) * 10 ** unit[i] > TINY * live[i] for v in x["g"][0]["n"][-90:]) if "g" in x else 0,
+                       sum(v is not None for v in x["r"]["g"][0]["n"]) if "r" in x else 0]   # số ngày có đủ số, số ngày có nạp rút, số ngày ví lớn có đổi, số ngày có nhóm hạng
     for i in N:
         F = st["fix"].setdefault(i, [])
         if not F or today - F[-1][0] >= 7:                 # mỗi tuần chốt một nhóm ví, sau đó dù bán hết vẫn đo tiếp

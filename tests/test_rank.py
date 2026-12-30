@@ -1,0 +1,42 @@
+import unittest
+
+import rank as R
+
+
+class T(unittest.TestCase):
+    def test_split_counts_seller_and_buyer(self):
+        a = {f"w{i}": 1000 - i for i in range(100)}
+        b = dict(a, w0=0, w99=5000)                        # một ví bán sạch, một ví mua vào: cả hai phải có mặt
+        g, top = R.split(a, b, set(a))
+        self.assertEqual(g[0], sum(b.values()) - sum(a.values()))
+        self.assertEqual(top, ["w99", 5000 - 901])
+        self.assertEqual(g[0], g[5] + g[6] + g[7])         # ba nhóm nhỏ cộng lại đúng bằng nhóm 1–100
+        self.assertIsNone(g[1])                            # chưa có danh sách dài thì không bịa ra nhóm 101–200
+
+    def test_split_skips_exchange(self):
+        a = {f"w{i}": 1000 - i for i in range(100)}
+        g, _ = R.split(a, dict(a, w0=9000, w1=998), set(a) - {"w0"})
+        self.assertEqual(g[0], -1)
+
+    def test_thousand(self):
+        a = {f"w{i}": 5000 - i for i in range(1000)}
+        g, _ = R.split(a, {k: v + 1 for k, v in a.items()}, set(a))
+        self.assertEqual(g[:5], [100, 100, 100, 200, 500])
+
+    def test_end_block(self):
+        times, t = [], 0
+        for i in range(5000):
+            t += 12 if i % 97 else 36                      # có chỗ mất khối
+            times.append(t)
+        get = lambda n: times[n] if 0 <= n < len(times) else None
+        for ts in (times[1234], times[1234] + 1, 30001):
+            for guess in (0, 2500, 4999):
+                n = R.end_block(ts, get, guess, 12)
+                self.assertTrue(times[n] < ts <= times[n + 1])
+
+    def test_need(self):
+        self.assertEqual(R.need({"9": 1, "7": 0}, 10, 4), [8, 6])
+
+
+if __name__ == "__main__":
+    unittest.main()
