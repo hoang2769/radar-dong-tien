@@ -11,7 +11,7 @@ const CG=[
  ['Cá voi trên cột khối lượng','Whale Volume','Cột khối lượng nào có cá voi, họ mua hay bán','coin','order','Cột khối lượng nào có cá voi','<path d="M5 20v-6M10 20V9M15 20v-8M20 20V6"/><path d="M3 5c3-3 6-1 8 0-2 1-5 3-8 0z"/>']]],
 ['Giá',[
  ['Ai mua ở giá nào','Smart Positioning Radar','Người giữ đang lời hay lỗ, mốc nào là rẻ','coin','ta','Ai mua ở giá nào','<path d="M12 3v18" stroke-dasharray="2 3"/><circle cx="6" cy="7" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>'],
- ['Kỹ thuật','Technical Analysis','Xu hướng, đường trung bình, RSI','coin','ta','Giá và các đường trung bình','<path d="M3 18l5-7 4 4 9-10"/><path d="M3 20c6-1 10-5 18-8"/>'],
+ ['Kỹ thuật','Technical Analysis','Xu hướng, đường trung bình, RSI','coin','ta','Kỹ thuật','<path d="M3 18l5-7 4 4 9-10"/><path d="M3 20c6-1 10-5 18-8"/>'],
  ['Mô phỏng gom hàng','Market Maker Accumulation','Nếu có người gom 1, 3, 6 tháng thì họ hòa vốn ở đâu','coin','ta','Mô phỏng gom hàng','<path d="M3 6l5 9h8l5-9"/><path d="M8 19h8"/>']]],
 ['Chọn coin',[
  ['Bảng bằng chứng','DSSI, MEFI','Bảy số liệu cạnh nhau, kết luận gom hay xả ở cuối','gom','','','<path d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/>'],

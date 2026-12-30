@@ -11,7 +11,7 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 | Fear & Greed, nhiệt thị trường | Thị trường → Nhiệt thị trường | Đủ: 3 phần góp điểm, hôm qua, tuần trước, tháng trước, lịch sử từ 2018 |
 | Narrative Heat Radar | Thị trường → Ngành | Đủ: điểm nhiệt 15 ngành, đổi 1, 7, 30 ngày, trạng thái token |
 | Smart Positioning Radar | Trang coin → Giá | Đủ cho Bitcoin. Ethereum có giá vốn chung. Coin khác là ước tính từ giao dịch trên sàn |
-| Technical Analysis | Trang coin → Giá | Đủ: EMA, RSI, mốc giá, vùng rủi ro |
+| Technical Analysis | Trang coin → Giá → Kỹ thuật | Đủ: xu hướng, RSI, MFI, Bollinger, MACD, mốc giá, vùng rủi ro. Đường giá và EMA nằm chung một biểu đồ |
 | Token Health Scan | Trang coin → Tổng quan | Bảng chỉ số 5 góc, so sánh tối đa 3 coin |
 | GEM Radar | Chọn coin → Coin nhỏ | 8 điều kiện lọc coin nhỏ |
 | MEFI, DSSI | Chọn coin → Bảng bằng chứng | Cách riêng của web: 7 số liệu đặt cạnh nhau, kết luận nằm cuối |
