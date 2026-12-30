@@ -19,7 +19,7 @@ let EXTRA={},D,S,seriesP,win=7,rng=30,off=new Set,mvUp=true,vk='spot',et='BTC',q
 const mem=(k,d)=>{try{return JSON.parse(localStorage.getItem('radar.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('radar.'+k,JSON.stringify(v))}catch{}};
 let cmp=mem('cmp',[]);const watch=new Set(mem('watch',[]));let recent=mem('recent',[]);const saveW=()=>{put('watch',[...watch]);side()};
 
-function show(e,t,rich){tip.classList.toggle('rich',!!rich);if(rich)tip.innerHTML=t;else tip.textContent=t;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+'px';tip.style.top=(e.clientY+r.height+24>innerHeight?e.clientY-r.height-12:e.clientY+16)+'px'}
+function show(e,t,rich){tip.classList.toggle('rich',!!rich);if(rich)tip.innerHTML=t;else tip.textContent=t;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.translate=Math.round(Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14)))+'px '+Math.round(e.clientY+r.height+24>innerHeight?Math.max(8,e.clientY-r.height-12):e.clientY+16)+'px'}
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');if(t)show(e,t.dataset.t);else if(!e.target.closest?.('[data-x]'))tip.hidden=true});
 addEventListener('scroll',()=>tip.hidden=true,{passive:true});
 const ro=new ResizeObserver(()=>redraw.forEach(f=>f()));
@@ -137,7 +137,7 @@ const quick=()=>{const w=pick(watch).slice(0,6),r=pick(recent).slice(0,4),F=favp
 $('#fvp').onclick=()=>{const p=$('#fvp').dataset.p;if(!PG[p])return;favp=favp.includes(p)?favp.filter(x=>x!=p):[...favp,p];put('favp',favp);pgHead(p)};
 function pgHead(p){const g=PG[p],b=$('#fvp'),on=favp.includes(p);b.hidden=!g;b.dataset.p=p;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z M12 13v7"/></svg>';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Bỏ ghim trang này':'Ghim trang này')}
 const sheet=o=>{shell.classList.toggle('open',o);document.body.style.overflow=shell.classList.contains('open')?'hidden':''};
-addEventListener('hashchange',()=>sheet(false));$('#menu').onclick=$('#tabm').onclick=()=>sheet();$('#shx').onclick=()=>sheet(false);
+addEventListener('hashchange',()=>sheet(false));$('#menu').onclick=$('#tabm').onclick=()=>sheet();$('#shx').onclick=()=>sheet(false);$('#sheet').addEventListener('click',e=>{if(e.target.closest('a'))sheet(false)});
 /* Tông đêm hoặc ngày: tự đổi theo giờ, bấm nút thì giữ theo lựa chọn */
 const dayT=()=>{const m=mem('theme','');return m?m=='day':new Date().getHours()>=6&&new Date().getHours()<18},setT=()=>{const d=dayT(),r=document.documentElement;if((r.dataset.theme=='day')==d)return false;r.dataset.theme=d?'day':'night';$('meta[name=theme-color]').content=d?'#edeff3':'#121212';return true};
 $('#thm').onclick=()=>{put('theme',dayT()?'night':'day');setT();if(D)keep(route)};setInterval(()=>{if(setT()&&D)keep(route)},6e4);
@@ -158,10 +158,10 @@ function route(){if(!D)return;stopFx();stopFx=()=>{};redraw=[];ro.disconnect();t
  document.querySelectorAll('.ngr').forEach(e=>{const a=e.firstElementChild;e.dataset.g==(p=='token'?'Chọn coin':g?.g)?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
  const T0=g&&g.g in{'Thị trường':1,'Dòng tiền':1,'Chọn coin':1}?g.L[0][0]:p=='overview'?p:p=='token'?'gom':'';
  document.querySelectorAll('.dd a,#tabs a,#sheet a').forEach(a=>a.hash=='#'+(a.closest('#tabs')?T0:p)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const m=$('#tabm');T0?m.removeAttribute('aria-current'):m.setAttribute('aria-current','true')}document.activeElement?.closest?.('.dd')&&document.activeElement.blur();lay(location.hash.slice(1)||p);tick()}
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>MU.page(()=>{route();scrollTo(0,0)}));
 const keep=f=>{const y=scrollY;f();scrollTo(0,y)};
 const retable=()=>{const b=$('#tb');if(b)b.innerHTML=table(filt());else keep(route)};
-app.addEventListener('click',e=>{const x=e.target;if(x.dataset.calc){DR={s:x.dataset.calc,d:1,fx:0,e:'',sl:'',lev:3};location.hash='mine';setTimeout(suggest,60);return}const w=x.closest('[data-w]'),s=x.closest('[data-s]'),g=x.closest('[data-go]');
+app.addEventListener('click',e=>{const x=e.target;if(x.dataset.calc){DR={s:x.dataset.calc,d:1,fx:0,e:'',sl:'',lev:3};location.hash='mine';setTimeout(suggest,250);return}const w=x.closest('[data-w]'),s=x.closest('[data-s]'),g=x.closest('[data-go]');
  if(w){const id=w.dataset.w;watch.has(id)?watch.delete(id):watch.add(id);saveW();const on=watch.has(id);w.textContent=on?'★':'☆';w.setAttribute('aria-pressed',on);if(onlyW&&$('#tb'))retable()}
  else if(x.closest('[data-seg]')){const b=x.closest('[data-seg]'),k=b.dataset.seg,v=b.dataset.v;if(k=='win')win=+v;if(k=='rng')rng=+v;if(k=='mv')mvUp=v=='1';if(k=='vk')vk=v;if(k=='et')et=v;if(k.startsWith('p:'))P[k.slice(2)]=v===''?'':isNaN(v)?v:+v;keep(route);$(`[data-seg="${k}"][data-v="${v}"]`)?.focus({preventScroll:true})}
  else if(x.closest('[data-cmp]')){const i=x.closest('[data-cmp]').dataset.cmp;cmp=cmp.includes(i)?cmp.filter(c=>c!=i):[...cmp,i].slice(-3);put('cmp',cmp);keep(route)}
