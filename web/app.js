@@ -19,7 +19,7 @@ let EXTRA={},D,S,seriesP,win=7,rng=30,off=new Set,mvUp=true,vk='spot',et='BTC',q
 const mem=(k,d)=>{try{return JSON.parse(localStorage.getItem('radar.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('radar.'+k,JSON.stringify(v))}catch{}};
 let cmp=mem('cmp',[]);const watch=new Set(mem('watch',[]));let recent=mem('recent',[]);const saveW=()=>{put('watch',[...watch]);side()};
 
-function show(e,t){tip.textContent=t;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+'px';tip.style.top=(e.clientY+r.height+24>innerHeight?e.clientY-r.height-12:e.clientY+16)+'px'}
+function show(e,t,rich){tip.classList.toggle('rich',!!rich);if(rich)tip.innerHTML=t;else tip.textContent=t;tip.hidden=false;const r=tip.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-r.width-8,e.clientX+14))+'px';tip.style.top=(e.clientY+r.height+24>innerHeight?e.clientY-r.height-12:e.clientY+16)+'px'}
 document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');if(t)show(e,t.dataset.t);else if(!e.target.closest?.('[data-x]'))tip.hidden=true});
 addEventListener('scroll',()=>tip.hidden=true,{passive:true});
 const ro=new ResizeObserver(()=>redraw.forEach(f=>f()));
@@ -146,7 +146,7 @@ const norm=s=>s.toLowerCase(),sw=(t,k)=>norm(t.s).startsWith(k)||norm(t.name).st
 const shut=()=>{jump.value='';res.hidden=true;jump.blur()};jump.oninput=jump.onfocus=()=>{at=0;hits()};
 jump.onkeydown=e=>{if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();at=(at+(e.key=='ArrowDown'?1:-1)+found.length)%(found.length||1);hits()}else if(e.key=='Enter'&&found[at]){location.hash='token-'+found[at].id;shut()}else if(e.key=='Escape')shut()};
 res.onclick=e=>{if(e.target.closest('a'))shut()};document.addEventListener('click',e=>{if(!e.target.closest('.jump'))res.hidden=true});
-document.addEventListener('keydown',e=>{if(e.key=='/'&&!document.body.classList.contains('full')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();jump.focus()}if(e.key=='Escape')sheet(false)});
+document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();jump.focus()}if(e.key=='Escape')sheet(false)});
 
 const OLD={today:'overview',flow:'sector',accmap:'gom',money:'sector',sectors:'sector',trend:'sector',momentum:'sector',narrative:'sector'};
 function route(){if(!D)return;stopFx();stopFx=()=>{};redraw=[];ro.disconnect();tip.hidden=true;document.body.classList.remove('nha');let h=location.hash.slice(1);h=OLD[h]||h;let p=h;

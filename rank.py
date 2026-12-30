@@ -41,6 +41,18 @@ def need(have, today, n=HIST):
     return [d for d in range(today - 1, today - 1 - n, -1) if str(d) not in have]
 
 
+def merge(st, sd, lo):
+    """Coin nào bộ dựng sẵn có nhiều ngày hơn phần đã đọc thì lấy của bộ dựng sẵn, và giữ các ngày mới đã đọc thêm."""
+    n = lambda x: sum(int(d) >= lo for d in x.get("d", {}))
+    T, B = st.setdefault("t", {}), st.setdefault("b", {})
+    for i, x in sd.get("t", {}).items():
+        y = T.get(i, {})
+        if n(x) > n(y) and x.get("k", 0) >= y.get("k", 0):
+            T[i] = {**x, "d": {**x["d"], **(y["d"] if y.get("a") == x["a"] and y.get("k") == x.get("k") else {})}}
+    for c, b in sd.get("b", {}).items():
+        B[c] = {**b, **B.get(c, {})}
+
+
 def end_block(ts, get, guess, step):
     """Khối cuối cùng có giờ < ts. get(số khối) -> giờ của khối, None nếu chưa có khối đó."""
     lo, hi, n = None, None, guess
@@ -93,10 +105,11 @@ class Node:
 def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
     """jobs: {coin: {"c": chain, "a": hợp đồng, "w": [ví], "mine": hàm nhận danh sách ví, trả về các ví được cộng}}. Ghi cache/rank.json, trả về {coin: {ngày: [nhóm…, ví]}}."""
     f, gz = cache / "rank.json", Path(__file__).with_name("rank_seed.json.gz")
-    st = json.loads(f.read_text("utf-8")) if f.exists() else json.loads(gzip.decompress(gz.read_bytes())) if seed and gz.exists() else {}
-    if st.get("v") != V:                                   # bản cũ lẫn các coin chỉ có 20 ví: lấy lại từ bộ dựng sẵn
-        st = json.loads(gzip.decompress(gz.read_bytes())) if seed and gz.exists() else {}
-        st["v"] = V
+    st = json.loads(f.read_text("utf-8")) if f.exists() else {}
+    if st.get("v") != V:                                   # bản cũ lẫn các coin chỉ có 20 ví: bỏ, lấy lại từ bộ dựng sẵn
+        st = {"v": V}
+    if seed and gz.exists():
+        merge(st, json.loads(gzip.decompress(gz.read_bytes())), int(time.time() // DAY) - HIST)
     T, B = st.setdefault("t", {}), st.setdefault("b", {})
     today, t0, why, done = int(time.time() // DAY), time.time(), [], 0
     for i, j in jobs.items():
@@ -137,8 +150,10 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
                     try:
                         return dec(N.ask("eth_call", [{"to": multi, "data": enc(q)}, n]))
                     except RuntimeError as e:              # hợp đồng tốn tài nguyên: chia đôi rồi hỏi lại
-                        if "gas" not in str(e) or len(q) < 2:
+                        if "gas" not in str(e):
                             raise
+                        if len(q) < 2:                     # một ví cũng không đọc nổi: để trống, ngày đó của coin này bỏ
+                            return [None]
                         return part(q[:len(q) // 2]) + part(q[len(q) // 2:])
                 for k in range(0, len(Q), SIZE):
                     R += part(Q[k:k + SIZE])

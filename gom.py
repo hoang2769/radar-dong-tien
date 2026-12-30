@@ -264,7 +264,15 @@ class Chain:
                 if "result" in x:
                     out[A[i + x["id"]]] = int(x["result"] not in ("0x", "") and not x["result"].startswith("0xef0100"))
         C = [a for a in out if out[a]]
-        for a, t0 in zip(C, self.many([(a, "0dfe1681") for a in C], "latest") if C else []):
+
+        def pool(L):                                       # hợp đồng ngốn hết tài nguyên khi bị hỏi thì chia đôi để tìm ra, coi như không phải bể
+            try:
+                return self.many([(a, "0dfe1681") for a in L], "latest") if L else []
+            except Exception as e:
+                if "gas" not in str(e):
+                    raise
+                return [None] if len(L) < 2 else pool(L[:len(L) // 2]) + pool(L[len(L) // 2:])
+        for a, t0 in zip(C, pool(C)):
             if t0:                                         # có hàm token0() là bể của Uniswap, PancakeSwap và các bản sao
                 out[a] = 2
         return out

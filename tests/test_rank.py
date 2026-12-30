@@ -41,6 +41,11 @@ class T(unittest.TestCase):
             c = R.chart({str(d): [*g, top] for d in range(1, 9)}, a, {x: ("lon",) for x in a}, 10 ** 9, 0, 9)
             self.assertEqual(bool(c), ok)
 
+    def test_merge(self):
+        st = {"t": {"x": {"a": "0", "k": 100, "d": {"9": 1}}, "y": {"a": "0", "k": 1000, "d": {"9": 1}}}, "b": {}}
+        R.merge(st, {"t": {i: {"a": "0", "k": 100, "d": {"7": 2, "8": 2}} for i in "xyz"}, "b": {"e": {"7": 1}}}, 0)
+        self.assertEqual([len(st["t"][i]["d"]) for i in "xyz"], [3, 1, 2])   # y có danh sách dài hơn nên giữ nguyên
+
     def test_need(self):
         self.assertEqual(R.need({"9": 1, "7": 0}, 10, 4), [8, 6])
 
