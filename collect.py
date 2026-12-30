@@ -570,14 +570,15 @@ def build(limit):
         flow.append(round(f)); vol.append(round(v))
         breadth.append(round(up / cnt * 100, 1) if cnt else None)
 
-    say("Nhiệt thị trường 90 ngày")
-    heat, bulls = [], {}
-    for k in range(SERIES_DAYS - 90, SERIES_DAYS):
+    say("Nhiệt thị trường 150 ngày")
+    heat, parts, bulls = [], [], {}
+    for k in range(SERIES_DAYS - 150, SERIES_DAYS):
         bulls[k] = {i: s["bull"] for i, (ind, ix) in panel.items() if days[k] in ix
                     and (s := M.scores(ind, ix[days[k]]))}
         b = list(bulls[k].values())
-        heat.append(M.market_heat(breadth[k], sum(b) / len(b),
-                                  sum(vol[k - 6:k + 1]) / 7, sum(vol[k - 29:k + 1]) / 30))
+        p = M.heat_parts(breadth[k], sum(b) / len(b), sum(vol[k - 6:k + 1]) / 7, sum(vol[k - 29:k + 1]) / 30)
+        parts.append([round(x, 1) for x in p])
+        heat.append(M.market_heat(*p))
     btc_ind, btc_ix = panel["bitcoin"]
     say("Khối lượng theo sàn và logo")
     btc_px = {d: btc_ind["c"][i] for d, i in btc_ix.items()}
@@ -602,7 +603,7 @@ def build(limit):
             cnt += 1; up += ind["c"][j] > ind["e50"][j]
             v7 += sum(ind["v"][j - 6:j + 1]) / 7; v30 += sum(ind["v"][j - 29:j + 1]) / 30
         b = [bulls[k][i] for i in ids if i in bulls[k]]
-        return M.market_heat(up / cnt * 100, sum(b) / len(b), v7, v30) if cnt >= 3 and v30 else None
+        return M.market_heat(*M.heat_parts(up / cnt * 100, sum(b) / len(b), v7, v30)) if cnt >= 3 and v30 else None
 
     sectors = []
     for cid, name in SECTORS:
@@ -672,7 +673,7 @@ def build(limit):
                        "d1": glob.get("market_cap_change_percentage_24h_usd"),
                        "btc": glob["market_cap_percentage"]["btc"],
                        "eth": glob["market_cap_percentage"].get("eth")},
-            "t0": days[0], "flow": flow, "vol": vol, "breadth": breadth, "heat": heat, "ex": exv, "fut": fut, "perpv": perps, "etf": etf,
+            "t0": days[0], "flow": flow, "vol": vol, "breadth": breadth, "heat": heat, "heatp": parts, "ex": exv, "fut": fut, "perpv": perps, "etf": etf,
             "btc": [btc_ind["c"][btc_ix[d]] for d in days[-90:]],
             "sectors": sectors, "tokens": tokens, "backtest": bt, "warn": warn, "at": at, **extra}
     OUT.mkdir(parents=True, exist_ok=True)

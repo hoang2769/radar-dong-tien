@@ -87,11 +87,26 @@ class ViewTest(unittest.TestCase):
     def test_alerts(self):
         import alerts
         r = {"tokens": [tok(d1=0, st="Giảm")]}
-        oc = {"view": {"tk": {"x": {"ph": "gom", "ev": [[1, "rút sàn"], [0, "bối cảnh"]]}}, "ls": {"gom": ["x"]}, "vote": {"x": [[1, "Vote", "https://s/1", "active"]]}}}
+        oc = {"view": {"tk": {"x": {"ph": "gom", "bc": ["gom", 4, 0, 6, [["san", 1, "rút sàn"], ["gia", 0, "bối cảnh"]]]}}, "ls": {"bc": ["x"]}, "vote": {"x": [[1, "Vote", "https://s/1", "active"]]}}}
         ev = dict(alerts.events(r, oc, {"XXX"}, {}, 0))
         self.assertIn("rút sàn", ev["gxgom"]); self.assertNotIn("bối cảnh", ev["gxgom"])
         self.assertEqual(len(ev), 2)
-        self.assertIn("Ví lớn đang gom: XXX", alerts.brief(r, oc, set()))
+        self.assertIn("Bằng chứng nghiêng về gom: XXX", alerts.brief(r, oc, set()))
+
+    def test_evidence(self):
+        s = {"c": [10 + (k % 2) for k in range(60)], "v": [3 if k % 2 else 1 for k in range(60)]}
+        t = tok(n={"30": 5}, v={"30": 100}, sc={"accum": 70}, circ=100, p=1, mc=1e9)
+        oc = {"flow": {"t": {t["id"]: {"i": 0, "o": 0, "i7": 0, "o7": 4e6, "res": 1e8, "cov": 168, "w1": [10, "0x"]}}}}
+        rk = lambda x: {"g": [{"n": [x] * 30}]}
+        e = lambda x, oc=oc, ps=dict(self.PS, ma=True, new_lo=False), **k: V.evidence(dict(t, **k), s, ps, oc, ({}, {}, {}), None, rk(x), 1e9)
+        g = e(1e5)                                          # 0,3% nguồn cung
+        self.assertEqual((g[0], [d for _, d, _ in g[4]]), ("gom", [1, 1, 0, 1, 1, 1, 0]))
+        self.assertEqual(e(-1e5)[0], "chua")                # ví lớn ngược chiều với nạp rút thì phe ví không nghiêng
+        n = e(0, {})
+        self.assertEqual((n[0], n[1]), ("chua", 3))         # chỉ có lệnh và giá thì chưa được kết luận
+        self.assertEqual(V.evidence(t, s, self.PS, {}, ({}, {}, {}), None)[0], "thieu")
+        one = {"g": [{"n": [0] * 29 + [5e6]}]}              # cả tháng chỉ một ngày chuyển lớn
+        self.assertEqual(V.evidence(t, s, self.PS, oc, ({}, {}, {}), None, one, 1e9)[4][0][1], 0)
 
     def test_wallets(self):
         f = {"wal": {"a": {"z": 2}, "b": {"k": "fund"}, "c": {"z": 1, "ho": "Binance"}},
@@ -128,6 +143,15 @@ class ViewTest(unittest.TestCase):
         self.assertEqual(r["gom"]["7"], [1, 10.0, 100])   # lên 20%, trung bình thị trường lên 10%
         V.ledger(st, 131, L, px)
         self.assertEqual(len(st["log"]), 2)
+
+    def test_back(self):
+        """b7 phải là bảng của đúng 7 ngày trước, và lịch sử không dài quá 9 ngày."""
+        st = {}
+        for d in range(100, 112):
+            x = {"bc": ["chua", 0, 0, 2, [["vi", 1 if d == 104 else -1, ""], ["san", None, ""], ["ca", 0, ""]]]}
+            V.back(st, d, {"a": x, "b": {}})
+        self.assertEqual(x["b7"], "+?0")
+        self.assertEqual(sorted(map(int, st["bh"])), list(range(103, 112)))
 
     def test_news_names(self):
         import tempfile

@@ -34,13 +34,13 @@ class T(unittest.TestCase):
         """Coin số chưa khớp: không báo tín hiệu, không nằm trong bản tóm tắt, nhưng lệnh thật vẫn được canh cắt lỗ."""
         r = {"tokens": [{"id": "near", "s": "NEAR", "p": 1.8, "mc": 1e9, "st": "Tăng", "d1": 12}, {"id": "bitcoin", "s": "BTC", "p": 80000, "mc": 1e12, "st": "x", "d1": 1}]}
         f = {"i": 9e6, "o": 0, "res": 2e7}
-        oc = {"flow": {"t": {"near": f, "bitcoin": f}}, "view": {"ls": {"gom": ["near", "bitcoin"], "tot": ["near"]}, "tk": {"near": {"ph": "gom", "ev": [[1, "rút", 2]]}}}}
+        oc = {"flow": {"t": {"near": f, "bitcoin": f}}, "view": {"ls": {"bc": ["near", "bitcoin"], "tot": ["near"]}, "tk": {"near": {"bc": ["gom", 4, 0, 6, [["san", 1, "rút"]]]}}}}
         keys = lambda o: [k for k, _ in A.events(r, o, {"NEAR"}, {"near": "Giảm"}, 0)]
         self.assertEqual(keys(oc), ["fnearTrue", "fbitcoinTrue", "pnearTrue", "gneargom", "snearTăng"])
         oc["verify"] = {"hold": ["near"]}
         self.assertEqual(keys(oc), ["fbitcoinTrue", "hnear"])
         b = A.brief(r, oc, {"NEAR"})
-        self.assertIn("Ví lớn đang gom: BTC", b)
+        self.assertIn("Bằng chứng nghiêng về gom: BTC", b)
         self.assertNotIn("Dự án tốt", b)
         self.assertIn("NEAR đang kiểm tra lại", b)
         self.assertEqual(len(A.held([{"s": "NEAR", "d": 1, "e": 2.1, "sl": 1.85}], r)), 1)

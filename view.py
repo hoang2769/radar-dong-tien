@@ -20,7 +20,7 @@ from verify import fair, supply_year
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
 MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
-LISTS = ("gom", "xa", "tien", "tot", "bp", "du", "gem", "vi", "dg")
+LISTS = ("gom", "xa", "tien", "tot", "bp", "du", "gem", "vi", "dg", "bc", "bx")
 RULE = 2                                                  # tăng lên mỗi khi đổi cách xét gom và xả
 
 
@@ -186,6 +186,101 @@ def accum(t, ps, oc, w, unlock):
     else:
         ph = "im"
     return ph, ev
+
+
+def evidence(t, s, ps, oc, wal, unlock, rank=None, sup=None, coh=None, known=False):
+    """Bảng bằng chứng: bảy số liệu, mỗi số liệu tự nói 1 (nghiêng gom), 0 (đứng giữa), −1 (nghiêng xả) hoặc None (chưa có số).
+    Ba nhóm khác nguồn: ví trên blockchain (vi, san, ca), lệnh trên sàn (lenh, kl), giá và nguồn cung (gia, mk).
+    Chỉ kết luận khi có từ bốn số liệu, chênh từ ba, ví cùng chiều, và có ít nhất hai nhóm nguồn cùng chiều.
+    Các ngưỡng đặt theo lẽ thường, chưa chứng minh báo trước giá; sổ chấm (bc, bx) đang tự kiểm."""
+    i, out = t["id"], []
+    add = lambda k, d, x: out.append([k, d, x])
+    sign = lambda x, a: 1 if x >= a else -1 if x <= -a else 0
+    # 1. Số dư ví lớn, 30 ngày
+    v = [x for x in ((rank or {}).get("g") or [{}])[0].get("n", [])[-30:] if x is not None]
+    if i == "bitcoin" and coh is not None:
+        add("vi", 1 if coh > .6 else -1 if coh < .4 else 0, f"Điểm chung của các nhóm ví dưới 10k BTC là {coh:.2f}, mức đứng yên là 0,50".replace(".", ","))
+    elif len(v) >= 20 and sup:
+        n, m = sum(v), max(v, key=abs)
+        one = n and m / n > .5
+        q = (n - m if one else n) / sup * 100
+        add("vi", sign(q, .2), f"100 ví lớn nhất {'nắm thêm' if q > 0 else 'nắm bớt'} {abs(q):.2f}% nguồn cung trong 30 ngày".replace(".", ",") + (", đã bỏ một ngày chuyển lớn bất thường" if one else ""))
+    else:
+        add("vi", None, "Chưa đọc được số dư ví lớn của coin này")
+    # 2. Nạp rút sàn, 7 ngày
+    f = ((oc.get("flow") or {}).get("t") or {}).get(i)
+    cyc = (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(i, ""))
+    n = res = None
+    if cyc:
+        n, res = -btc_net(cyc), next((x for x in reversed(cyc.get("ex") or []) if x), 0) * t["p"]
+    elif f and f["res"] > 1e6 and f.get("cov", 99) >= 24:
+        n, res = f["o7"] - f["i7"], f["res"]
+    if n is None or not res:
+        n = None
+        add("san", None, "Chưa đọc được nạp rút sàn của coin này")
+    else:
+        p, one = n / res * 100, None if cyc else one_wallet(i, oc.get("flow") or {})
+        d = sign(p, 1) if abs(n) >= 25e4 else 0
+        add("san", 0 if one and d > 0 else d, f"{usd(n)} {'rút khỏi' if n > 0 else 'nạp lên'} sàn trong 7 ngày, bằng {abs(p):.1f}% lượng trên sàn".replace(".", ",")
+            + (". Một ví chiếm phần lớn nên không tính là gom" if one and d > 0 else ""))
+    # 3. Cá voi, quỹ và MM, 3 ngày
+    big, fund, _ = wal
+    if n is None or cyc:
+        add("ca", None, "Chưa theo dõi được cá voi của coin này")
+    else:
+        q, floor = big.get(i, 0) + fund.get(i, 0), max(3e5, (t.get("vol") or 0) * .005)
+        if abs(q) < floor:
+            add("ca", 0, "Không có lệnh cá voi hay quỹ đáng kể trong 3 ngày")
+        else:
+            even = n * q <= 0
+            add("ca", 0 if even else sign(q, floor), f"Cá voi và quỹ {'rút về ví' if q > 0 else 'nạp lên sàn'} {usd(q)}" + (", nhưng tổng nạp rút lại ngược chiều" if even else " trong 3 ngày"))
+    # 4. Lệnh mua bán chủ động, 30 ngày
+    a = (t.get("sc") or {}).get("accum")
+    if a is None or t.get("x"):
+        add("lenh", None, "Coin không có trên Binance")
+    else:
+        r = t["n"]["30"] / t["v"]["30"] * 100 if t["v"].get("30") else 0
+        add("lenh", 1 if a >= 60 and r > 0 else -1 if a <= 40 and r < 0 else 0, f"{'Mua' if r > 0 else 'Bán'} chủ động nhiều hơn {abs(r):.1f}% khối lượng trong 30 ngày".replace(".", ","))
+    # 5. Khối lượng dồn vào ngày tăng hay ngày giảm
+    c, w = s["c"], s["v"]
+    up = sum(w[k] for k in range(-30, 0) if len(c) > 31 and c[k] and c[k - 1] and c[k] > c[k - 1])
+    dn = sum(w[k] for k in range(-30, 0) if len(c) > 31 and c[k] and c[k - 1] and c[k] < c[k - 1])
+    if not up or not dn:
+        add("kl", None, "Chưa đủ 30 ngày khối lượng")
+    else:
+        r = up / dn
+        add("kl", 1 if r >= 1.3 else -1 if r <= 1 / 1.3 else 0, f"Khối lượng ngày tăng bằng {r:.1f} lần ngày giảm trong 30 ngày".replace(".", ","))
+    # 6. Giá
+    if not ps:
+        add("gia", None, "Chưa đủ 60 ngày giá")
+    elif ps["new_lo"]:
+        add("gia", -1, "Vừa thủng đáy 20 ngày")
+    elif ps["ma"]:
+        add("gia", 1, "Đứng trên giá trung bình 50 ngày")
+    else:
+        add("gia", 0, "Chưa thủng đáy mới, nhưng còn dưới giá trung bình 50 ngày")
+    # 7. Mở khóa, 30 ngày tới
+    if unlock and unlock[0] <= 30 and unlock[1] >= 1:
+        add("mk", -1, f"Sắp mở khóa {unlock[1]:.1f}% lượng lưu hành trong {max(1, unlock[0])} ngày".replace(".", ","))
+    elif known or (t.get("circ") or 0) >= 98:
+        add("mk", 0, "Không có đợt mở khóa lớn trong 30 ngày tới")
+    else:
+        add("mk", None, "Chưa có lịch mở khóa của coin này")
+    D = {k: d for k, d, _ in out}
+    P, N, K = (sum(d == 1 for d in D.values()), sum(d == -1 for d in D.values()), sum(d is not None for d in D.values()))
+    G = [[D[k] or 0 for k in g] for g in (("vi", "san", "ca"), ("lenh", "kl"), ("gia", "mk"))]
+    side = lambda z: sum(sum(g) * z > 0 for g in G)
+    if K < 4 or all(D[k] is None for k in ("vi", "san", "ca")):
+        r = "thieu"
+    elif P - N >= 3 and sum(G[0]) > 0 and side(1) >= 2:
+        r = "gom"
+    elif N - P >= 3 and sum(G[0]) < 0 and side(-1) >= 2:
+        r = "xa"
+    elif P >= 2 and N >= 2:
+        r = "trai"
+    else:
+        r = "chua"
+    return [r, P, N, K, out]
 
 
 def quality(t, fund, sup, unlock, vol30, dev=None):
@@ -441,7 +536,7 @@ def state(cache):
         return {"log": [], "from": int(time.time() // DAY)}
 
 
-def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
+def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=(), ranks=None, coh=None):
     """Phần tính toán thuần, không gọi mạng. S: series.json, sup: unlock.json.
     hold: coin có số liệu chưa khớp nguồn thứ hai, không đưa vào danh sách gợi ý nào."""
     W, today, fund = wallets(oc.get("flow") or {}), int(time.time() // DAY), oc.get("fund") or {}
@@ -466,6 +561,8 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
         x = tk[t["id"]] = {"ph": ph, "ev": ev, "q": q, "qc": checks, "m": m, "mc": ml, **burst(s["c"], s["v"], t["p"]), "qd": quadrant(q, m), "ps": ps,
                        "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
                        "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else (((oc.get("flow") or {}).get("t", {}).get(t["id"]) or {}).get("cov") or (oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
+        g, sp = (ranks or {}).get(t["id"]) or (None, None)
+        x["bc"] = evidence(t, s, ps, oc, W, nx, g, sp or t["mc"] / t["p"], coh, bool(u))
         w = ((own or {}).get(t["id"]) or {}).get("w")
         if w and w["n"] >= 5:                              # đủ 5 ngày mới tính là ví lớn đang gom thêm
             x["vi"] = w["d"]
@@ -491,9 +588,22 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
              "bp": pick(lambda x: "bp" in x, lambda i: -key[i]), "du": pick(lambda x: "du" in x, lambda i: -tk[i]["du"]),
              "gem": sorted((i for i, x in tk.items() if i not in hold and x.get("gem") and x["gem"][0] and sum(x["gem"]) >= 7), key=lambda i: (-sum(tk[i]["gem"]), -tk[i]["q"])),
              "dg": pick(lambda x: x.get("dg", [0])[0] >= 65 and "dgw" not in x, lambda i: -tk[i]["dg"][0]),
+             "bc": pick(lambda x: x["bc"][0] == "gom", lambda i: (tk[i]["bc"][2] - tk[i]["bc"][1], -key[i])),
+             "bx": pick(lambda x: x["bc"][0] == "xa", lambda i: (tk[i]["bc"][1] - tk[i]["bc"][2], -key[i])),
              "vi": pick(lambda x: x.get("vi", 0) >= .5, lambda i: -tk[i]["vi"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
     return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}
+
+
+def back(st, today, tk):
+    """Ghi chiều của bảy bằng chứng mỗi ngày, giữ 9 ngày; b7 là bảng của đúng 7 ngày trước, để thấy mục nào vừa đổi."""
+    H = st.setdefault("bh", {})
+    H[str(today)] = {i: "".join("?" if d is None else "0+-"[d] for _, d, _ in x["bc"][4]) for i, x in tk.items() if x.get("bc")}
+    for d in [d for d in H if int(d) < today - 8]:
+        del H[d]
+    for i, x in tk.items():
+        if (b := H.get(str(today - 7), {}).get(i)):
+            x["b7"] = b
 
 
 def update(radar, S, get, cache, out_dir, warn, say):
@@ -517,10 +627,21 @@ def update(radar, S, get, cache, out_dir, warn, say):
             return json.loads(f.read_text("utf-8")) if f.exists() else {}
     proj = part("proj", lambda: projects(radar["tokens"], get, cache))
     dev = part("dev", lambda: coders(proj, cache, github))
-    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"), set(read("verify.json").get("hold") or ()))
+    G, R = read("gom.json").get("t") or {}, {}
+    for t in radar["tokens"]:                              # số dư từng ngày của 100 ví lớn nhất, cùng nguồn với biểu đồ ở mục Ví
+        try:
+            if (r := read(f"gom/{t['id']}.json").get("r")):
+                R[t["id"]] = r, (G.get(t["id"]) or {}).get("sup")
+        except ValueError:
+            continue
+    coh = [x for x in ((read("majors.json").get("btc") or {}).get("coh") or {}).get("all") or [] if x is not None]
+    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"), set(read("verify.json").get("hold") or ()), R, coh[-1] if coh else None)
     st.setdefault("from5", today)                          # ngày bắt đầu ghi điểm gom
     st.setdefault("from4", today)                          # ngày bắt đầu ghi gem và ví lớn gom thêm
     st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
+    st.setdefault("from6", today)                          # ngày bắt đầu ghi bảng bằng chứng
+    V["from6"] = st["from6"]
+    back(st, today, V["tk"])
     V["led"], V["from"], V["from2"], V["from3"], V["from4"], V["from5"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"], st["from4"], st["from5"]
     txt = json.dumps(st, separators=(",", ":"))
     (cache / "view_state.json").write_text(txt, "utf-8")

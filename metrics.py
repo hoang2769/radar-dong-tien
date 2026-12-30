@@ -120,9 +120,14 @@ def state(s, net30):
     return "Trung tính"
 
 
-def market_heat(breadth, bull, vol7, vol30):
-    """Nhiệt thị trường 0–100: 40% độ rộng, 35% đà tăng trung bình, 25% khối lượng so với 30 ngày."""
-    return round(.4 * breadth + .35 * bull + .25 * lin(vol7 / vol30, .5, 1.5), 1)
+def heat_parts(breadth, bull, vol7, vol30):
+    """Ba thành phần của Nhiệt thị trường, mỗi phần 0–100: độ rộng, đà giá trung bình, khối lượng 7 ngày so với 30 ngày."""
+    return breadth, bull, lin(vol7 / vol30, .5, 1.5)
+
+
+def market_heat(breadth, bull, vol):
+    """Nhiệt thị trường 0–100: 40% độ rộng, 35% đà giá, 25% khối lượng."""
+    return round(.4 * breadth + .35 * bull + .25 * vol, 1)
 
 
 def zones(k4, price, bins=28):

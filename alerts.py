@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 STATE = ROOT / "cache" / "alerts.json"
 SITE = "https://hoang2769.github.io/radar-dong-tien/"
 STABLE = {"tether": "USDT", "usd-coin": "USDC"}
-PHASE = {"gom": "ví lớn đang gom", "keo": "có gom và giá bắt đầu chạy", "xa": "có nguy cơ xả"}
+PHASE = {"gom": "🟢 {}: bằng chứng nghiêng về gom", "xa": "🔴 {}: bằng chứng nghiêng về xả"}
 COOL = 12 * 3600          # mỗi sự kiện chỉ báo một lần trong 12 giờ
 BIG, BIG_STABLE = 5e6, 5e7
 
@@ -88,8 +88,10 @@ def events(radar, oc, watch, old, since):
         if t.get("d1") is not None and abs(t["d1"]) >= 8:
             out.append((f"p{t['id']}{t['d1'] > 0}", f"{'📈' if t['d1'] > 0 else '📉'} {t['s']} {pct(t['d1'])} trong 24 giờ"))
         v = ((oc.get("view") or {}).get("tk") or {}).get(t["id"]) or {}
-        if v.get("ph") in ("gom", "keo", "xa"):
-            out.append((f"g{t['id']}{v['ph']}", f"{'🔴' if v['ph'] == 'xa' else '🟢'} {t['s']}: {PHASE[v['ph']]}\n" + "\n".join("• " + e[1] for e in v["ev"] if e[0]) + f"\n{SITE}#token-{t['id']}"))
+        r = v.get("bc") or [""]
+        if r[0] in PHASE:                                  # chỉ báo khi cả bảng bằng chứng cùng nghiêng một phía
+            out.append((f"g{t['id']}{r[0]}", f"{PHASE[r[0]].format(t['s'])} ({r[1]} gom, {r[2]} xả, trên {r[3]} số liệu)\n"
+                        + "\n".join(f"{'▲' if d > 0 else '▼'} {x}" for _, d, x in r[4] if d) + f"\n{SITE}#token-{t['id']}"))
         if v.get("bp"):
             out.append((f"b{t['id']}", f"🚀 {t['s']} vừa vượt đỉnh 20 ngày, khối lượng gấp {v['bp'][1]:g} lần. Thử lại quá khứ: vẫn trượt nhiều hơn trúng, nhớ đặt cắt lỗ\n{SITE}#token-{t['id']}"))
         if v.get("du"):
@@ -184,7 +186,7 @@ def brief(radar, oc, watch):
         L.append("Rút khỏi sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[:3] if n < 0) or "không có"))
         L.append("Nạp lên sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[::-1][:3] if n > 0) or "không có"))
     ls = (oc.get("view") or {}).get("ls") or {}
-    for k, name in (("gom", "Ví lớn đang gom"), ("xa", "Nguy cơ xả"), ("tot", "Dự án tốt, đang có tiền")):
+    for k, name in (("bc", "Bằng chứng nghiêng về gom"), ("bx", "Bằng chứng nghiêng về xả"), ("tot", "Dự án tốt, đang có tiền")):
         if any(i in T and i not in hold for i in ls.get(k) or ()):
             L.append(f"{name}: " + ", ".join(T[i]["s"] for i in [i for i in ls[k] if i in T and i not in hold][:6]))
     lab = oc.get("lab") or {}

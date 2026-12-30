@@ -36,7 +36,7 @@
    "id": "bitcoin"
   },
   {
-   "p": "Các con số trong bài chụp ngày 28 và 29/12/2026. Ô ở trên và trang [Bitcoin](#cycle) luôn mới hơn."
+   "p": "Các con số trong bài chụp ngày 28 và 29/12/2026. Ô ở trên và trang [Bitcoin](#token-bitcoin) luôn mới hơn."
   },
   {
    "h": "1. Bậc thang giá vốn"
@@ -232,7 +232,7 @@
  "src": [
   [
    "Trang Bitcoin",
-   "#cycle"
+   "#token-bitcoin"
   ],
   [
    "Dòng tiền ETF",

@@ -56,9 +56,9 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(sum(b for _, _, b, *_ in z) / sum(x[6] for x in k), 1, 6)
 
     def test_market_heat(self):
-        self.assertEqual(M.market_heat(100, 100, 1.5, 1), 100)
-        self.assertEqual(M.market_heat(0, 0, .5, 1), 0)
-        self.assertEqual(M.market_heat(50, 50, 1, 1), 50)
+        self.assertEqual(M.market_heat(*M.heat_parts(100, 100, 1.5, 1)), 100)
+        self.assertEqual(M.market_heat(*M.heat_parts(0, 0, .5, 1)), 0)
+        self.assertEqual(M.market_heat(*M.heat_parts(50, 50, 1, 1)), 50)
 
     def test_rank_ic(self):
         self.assertAlmostEqual(M.rank_ic([1, 2, 3, 4], [10, 20, 30, 40]), 1)

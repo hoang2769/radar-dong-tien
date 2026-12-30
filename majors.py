@@ -18,12 +18,13 @@ FRESH = 3 * 3600
 # Tên ngắn: mã trên Bitview
 WEEK = {"p": "price_close", "mvrv": "mvrv", "nupl": "nupl", "rp": "realized_price", "tmm": "true_market_mean", "sthp": "sth_realized_price",
         "lthp": "lth_realized_price", "ma200": "price_sma_200w", "sthm": "sth_mvrv", "puell": "puell_multiple", "rr": "reserve_risk", "rhodl": "rhodl_ratio",
-        "mayer": "mayer_multiple", "prof": "supply_in_profit_share", "lths": "lth_supply", "old": "age_over_1y_supply_share", "cap": "realized_cap"}
+        "mayer": "mayer_multiple", "prof": "supply_in_profit_share", "lths": "lth_supply", "old": "age_over_1y_supply_share", "cap": "realized_cap",
+        "bal": "balanced_price", "dlt": "delta_price", "cvdd": "cvdd", "term": "terminal_price"}
 DAYS = {"p": "price_close", "rp": "realized_price", "tmm": "true_market_mean", "sthp": "sth_realized_price", "lthp": "lth_realized_price", "ma200": "price_sma_200w",
         "sopr": "adjusted_sopr_24h", "ssopr": "sth_sopr_24h", "lsopr": "lth_sopr_24h", "lths": "lth_supply", "sths": "sth_supply", "prof": "supply_in_profit_share",
         "gain": "realized_profit_sum_24h", "loss": "realized_loss_sum_24h", "cap": "realized_cap", "cdd": "coindays_destroyed", "hash": "hashrate_sma_1m",
         "mvrv": "mvrv", "nupl": "nupl", "sthm": "sth_mvrv", "puell": "puell_multiple", "rr": "reserve_risk", "rhodl": "rhodl_ratio", "mayer": "mayer_multiple",
-        "bal": "balanced_price", "dlt": "delta_price"}
+        "bal": "balanced_price", "dlt": "delta_price", "cvdd": "cvdd", "term": "terminal_price"}
 # Tuổi coin: từ lần chuyển gần nhất tới nay
 AGE = [["Dưới 1 ngày", ["1h_to_1d"]], ["1–7 ngày", ["1d_to_1w"]], ["1–4 tuần", ["1w_to_1m"]], ["1–3 tháng", ["1m_to_2m", "2m_to_3m"]],
        ["3–6 tháng", ["3m_to_4m", "4m_to_5m", "5m_to_6m"]], ["6–12 tháng", ["6m_to_9m", "9m_to_1y"]], ["1–2 năm", ["1y_to_18m", "18m_to_2y"]], ["2–3 năm", ["2y_to_3y"]],
@@ -31,8 +32,8 @@ AGE = [["Dưới 1 ngày", ["1h_to_1d"]], ["1–7 ngày", ["1d_to_1w"]], ["1–4
 CB = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]
 # Nhóm ví theo số BTC đang giữ. Nhóm trên 10.000 BTC phần lớn là ví lạnh của sàn và quỹ
 COH = [["Dưới 1 BTC", ["balance_1m_to_10m_sats_supply", "balance_10m_to_100m_sats_supply"]], ["1–10 BTC", ["balance_1_to_10_btc_supply"]],
-       ["10–100 BTC", ["balance_10_to_100_btc_supply"]], ["100–1.000 BTC", ["balance_100_to_1k_btc_supply"]],
-       ["1.000–10.000 BTC", ["balance_1k_to_10k_btc_supply"]], ["Trên 10.000 BTC", ["balance_10k_to_100k_btc_supply", "balance_over_100k_btc_supply"]]]
+       ["10–100 BTC", ["balance_10_to_100_btc_supply"]], ["100–1k BTC", ["balance_100_to_1k_btc_supply"]],
+       ["1k–10k BTC", ["balance_1k_to_10k_btc_supply"]], ["Trên 10k BTC", ["balance_10k_to_100k_btc_supply", "balance_over_100k_btc_supply"]]]
 SCORE = {"btc": ("mvrv", "sthm", "mayer", "puell", "rr", "rhodl", "prof"), "eth": ("mvrv", "mayer", "r200", "dd"), "sol": ("mayer", "r200", "dd")}
 
 
@@ -289,6 +290,19 @@ def solnet():
             "tps": round(sum(x.get("numNonVoteTransactions") or 0 for x in t) / sum(x["samplePeriodSecs"] for x in t))}
 
 
+def fear(get):
+    """Chỉ số Sợ hãi và Tham lam của alternative.me từ 2018, kèm giá Bitcoin cùng ngày và giá 90 ngày sau mỗi mức."""
+    L = {int(x["timestamp"]) // 86400: int(x["value"]) for x in get("https://api.alternative.me/fng/?limit=0", 2)["data"]}
+    if len(L) < 1000:
+        raise RuntimeError("alternative.me trả thiếu")
+    a, z = min(L), max(L)
+    dates, X = bitview(get, ["price_close"], "day1", date.fromordinal(a + 719163).isoformat())
+    px = {date.fromisoformat(d).toordinal() - 719163: v for d, v in zip(dates, X["price_close"])}
+    v, p = [L.get(d) for d in range(a, z + 1)], [px.get(d) for d in range(a, z + 1)]
+    F = [(0, 24), (25, 44), (45, 55), (56, 75), (76, 100)]
+    return {"d0": a, "v": v, "p": [rnd(x) for x in p], "bt": {"b": [after(v, p, lo, hi, 90, 30) for lo, hi in F], "all": after(v, p, 0, 100, 90, 30)}}
+
+
 def ratio(e, b):
     """Giá so với Bitcoin, theo tuần, 3 năm."""
     n = min(len(e), len(b), 156)
@@ -299,7 +313,7 @@ def update(get, cache, out_dir, warn, say):
     f = cache / "majors.json"
     st, now = json.loads(f.read_text("utf-8")) if f.exists() else {}, time.time()
     at, bad = st.setdefault("at", {}), []
-    jobs = (("btc", lambda: btc(get)), ("eth", lambda: eth(get)), ("sol", lambda: sol(get)), ("ethst", lambda: ethstake(get)), ("solnet", solnet),
+    jobs = (("btc", lambda: btc(get)), ("eth", lambda: eth(get)), ("sol", lambda: sol(get)), ("fng", lambda: fear(get)), ("ethst", lambda: ethstake(get)), ("solnet", solnet),
                   ("ethc", lambda: chain(get, "Ethereum")), ("solc", lambda: chain(get, "Solana")))
 
     def one(j):

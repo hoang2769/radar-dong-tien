@@ -15,10 +15,10 @@ function plan(){const t=tkS(DR.s),e=mnum(DR.e),sl=mnum(DR.sl),d=+DR.d,L=d&&DR.fx
  return{t,e,sl,d,L,g,n,lose:n*g,cut:lose/g>room*1.001,room,liq,tp:e*(1+2*g*d),bad:liq!=null&&(d>0?liq>=sl:liq<=sl)}}
 function warns(r){const t=r.t,v=vk1(t)||{},W=[],u=unext(t).filter(x=>x.left<=14&&x.pc>=1)[0],f=perp(t.id)?.f,add=(k,x)=>W.push([k,x]),up=(r.d??+DR.d)>0;
  if(up&&v.du)add(-1,`Đã tăng gấp ${nf(v.du)} lần trong 3 ngày. Trước đây chỉ 16% số lần còn lời sau 30 ngày`);
- if(up&&v.ph=='xa')add(-1,'Ví lớn đang nạp lên sàn hoặc sắp mở khóa: nguy cơ xả');
+ if(up&&v.bc?.[0]=='xa')add(-1,`Bảng bằng chứng nghiêng về xả: ${v.bc[2]} trên ${v.bc[3]} mục`);
  if(up&&v.ps?.new_lo)add(-1,'Giá vẫn đang tạo đáy mới');
  if(up&&u)add(-1,`Dự kiến mở khóa ${nf(u.pc)}% lượng lưu hành, ${uleft(u.left)}`);
- if(up&&v.bp)add(1,buE(v));if(up&&(v.ph=='gom'||v.ph=='keo'))add(1,PH[v.ph][2]);
+ if(up&&v.bp)add(1,buE(v));if(up&&v.bc?.[0]=='gom')add(1,`Bảng bằng chứng nghiêng về gom: ${v.bc[1]} trên ${v.bc[3]} mục`);
  if(r.g>.25)add(-1,`Cắt lỗ cách tới ${nf(r.g*100,0)}%, nên số tiền vào phải nhỏ`);
  if(r.g&&r.g<.02)add(-1,'Cắt lỗ quá sát, dễ bị quét chỉ vì dao động thường ngày');
  if(r.n&&t.vol&&r.n>t.vol*.001)add(-1,'Lệnh lớn hơn 0,1% khối lượng ngày, dễ bị trượt giá');
@@ -37,7 +37,7 @@ async function suggest(){const t=tkS(DR.s);if(!t)return;DR.e=raw(t.p);const k=we
 function advice(p,t){const m=mpl(p,t.p),v=vk1(t)||{},o=[];
  if((t.p-p.sl)*p.d<=0)o.push([-1,'Đã thủng cắt lỗ, nên đóng']);
  else if(m.R>=2&&!p.half)o.push([1,'Lời gấp 2 lần rủi ro: có thể chốt nửa và dời cắt lỗ về giá vào']);
- if(p.d>0&&v.ph=='xa')o.push([-1,'Nguy cơ xả']);if(p.d>0&&v.du)o.push([-1,'Tăng quá nhanh, nên chốt bớt']);
+ if(p.d>0&&v.bc?.[0]=='xa')o.push([-1,'Nghiêng về xả']);if(p.d>0&&v.du)o.push([-1,'Tăng quá nhanh, nên chốt bớt']);
  const u=unext(t).find(x=>x.left<=7&&x.pc>=1);if(p.d>0&&u)o.push([-1,`Mở khóa ${nf(u.pc)}%, ${uleft(u.left)}`]);
  return o}
 /* Tin dán cho bot Telegram: máy chủ đọc và canh giúp mỗi 30 phút */
