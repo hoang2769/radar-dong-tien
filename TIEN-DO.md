@@ -10,6 +10,7 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 |---|---|---|
 | Lịch sử tín hiệu | Của tôi → Độ chính xác → Lịch sử tín hiệu | Ghi giá lúc báo từ 30/12/2026, chấm sau 24 giờ, 3, 7, 14, 30 ngày. Sổ chỉ ghi thêm, bản sao ở nhánh `so-tin-hieu` |
 | Bộ lọc coin | Chọn coin → Bộ lọc | 17 điều kiện tự chọn, phễu số coin còn lại, bốn mẫu, lưu trong trình duyệt. Bốn mẫu được sổ tín hiệu tự chấm, chưa thử lại trên quá khứ |
+| Sao lưu lịch sử | Bản phát hành `sao-luu` của kho mã | Mỗi ngày một gói, giữ 14 ngày và gói đầu mỗi tháng. Mất bộ nhớ đệm thì lượt chạy sau tự lấy lại |
 | Fear & Greed, nhiệt thị trường | Thị trường → Nhiệt thị trường | Đủ: 3 phần góp điểm, hôm qua, tuần trước, tháng trước, lịch sử từ 2018 |
 | Narrative Heat Radar | Thị trường → Ngành | Đủ: điểm nhiệt 15 ngành, đổi 1, 7, 30 ngày, trạng thái token |
 | Smart Positioning Radar | Trang coin → Giá | Đủ cho Bitcoin. Ethereum có giá vốn chung. Coin khác là ước tính từ giao dịch trên sàn |

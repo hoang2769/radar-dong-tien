@@ -11,13 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}"}
+    outputs: {sl: "${{ steps.sl.outputs.co }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - uses: actions/cache/restore@v4
         with: {path: cache, key: "radar-${{ github.run_id }}", restore-keys: radar-}
-      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu
+      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu
+      # Bộ nhớ đệm bị xóa hay hỏng thì lấy lại lịch sử từ bản sao lưu gần nhất; không lấy được thì dừng, lượt sau thử lại
+      - run: python sao_luu.py lay
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
       - run: python bai.py
       # Lỗi nguồn dữ liệu thì dừng ở đây, trang đang chạy giữ nguyên bản trước
       - run: python collect.py
@@ -26,6 +30,15 @@ jobs:
       - run: python alerts.py
         continue-on-error: true
         env: {TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}", WATCH: "${{ vars.WATCH }}"}
+      # Mỗi ngày một gói lịch sử, việc đưa lên nằm ở job luu
+      - id: sl
+        continue-on-error: true
+        run: python sao_luu.py goi goi-sao-luu
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
+      - if: steps.sl.outputs.co == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with: {name: goi-sao-luu, path: goi-sao-luu, retention-days: 1, compression-level: 0}
       # Giữ phần đã tải kể cả khi hỏng giữa chừng, lần sau khỏi tải lại từ đầu
       - if: always()
         uses: actions/cache/save@v4
@@ -63,3 +76,17 @@ jobs:
           git diff --cached --quiet && exit 0
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Sổ tín hiệu $(date -u +%FT%H:%MZ)"
           git push -q origin HEAD:refs/heads/so-tin-hieu
+  # Đưa gói lịch sử của ngày lên bản phát hành sao-luu, chỉ chạy ở lượt đầu tiên mỗi ngày
+  luu:
+    needs: web
+    if: needs.web.outputs.sl == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: goi-sao-luu, path: goi}
+      - run: python3 sao_luu.py dang goi
+        env: {GITHUB_TOKEN: "${{ github.token }}", GH_TOKEN: "${{ github.token }}"}
