@@ -16,6 +16,9 @@ function bnMark(i){const S=[...document.querySelectorAll('.bns')];if(!S.length)r
 function bnGo(i,by){const R=bnR(),n=R?.children.length;if(!n)return;i=(i+n)%n;bnMark(i);R.scrollTo({left:i*R.clientWidth,behavior:by=='init'||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});bnRun()}
 function bnRun(){clearInterval(bnT);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)bnT=setInterval(()=>{if(!document.hidden&&!bnR()?.dataset.hold&&!$('.bnr')?.matches(':hover,:focus-within'))bnGo(bnI+1)},7e3)}
 function bnSet(){const R=bnR();if(!R)return;const hold=v=>()=>{v?R.dataset.hold=1:delete R.dataset.hold;bnRun()};R.addEventListener('touchstart',hold(1),{passive:true});for(const k of['touchend','touchcancel'])R.addEventListener(k,hold(0),{passive:true});
+ /* Vuốt ngắn (trên 40px) cũng sang tấm: trình duyệt chỉ tự sang khi kéo quá nửa hoặc hất nhanh. Đã đang trôi đúng hướng thì để yên */
+ let x0=0,i0=0;R.addEventListener('touchstart',()=>{x0=R.scrollLeft;i0=Math.round(x0/R.clientWidth)},{passive:true});
+ R.addEventListener('touchend',()=>{const x=R.scrollLeft,d=x-x0,i=i0+Math.sign(d);if(Math.abs(d)<40||!R.children[i])return;setTimeout(()=>{if(R.isConnected&&!R.dataset.hold&&(R.scrollLeft-x)*Math.sign(d)<=0)bnGo(i)},70)},{passive:true});
  let st=0;R.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(R.scrollLeft/R.clientWidth);if(i!=bnI&&R.children[i])bnMark(i)},60)},{passive:true});
  redraw.push(()=>R.scrollTo({left:bnI*R.clientWidth,behavior:'instant'}));bnGo(Math.min(bnI,R.children.length-1),'init')}
 /* Dải nhiệt: mỗi ô một ngày, màu theo mức nóng lạnh */
