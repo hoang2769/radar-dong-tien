@@ -30,6 +30,21 @@ class T(unittest.TestCase):
         self.assertEqual(k(("BTC", -1, 90000, 95000)), ["xt"])
         self.assertEqual(k(("NEAR", 1, 1.7, 1.6), ("NEAR", 1, 1.5, 1.5), ("LA", 1, 1, 2)), [])
 
+    def test_coin_on_hold_is_not_suggested(self):
+        """Coin số chưa khớp: không báo tín hiệu, không nằm trong bản tóm tắt, nhưng lệnh thật vẫn được canh cắt lỗ."""
+        r = {"tokens": [{"id": "near", "s": "NEAR", "p": 1.8, "mc": 1e9, "st": "Tăng", "d1": 12}, {"id": "bitcoin", "s": "BTC", "p": 80000, "mc": 1e12, "st": "x", "d1": 1}]}
+        f = {"i": 9e6, "o": 0, "res": 2e7}
+        oc = {"flow": {"t": {"near": f, "bitcoin": f}}, "view": {"ls": {"gom": ["near", "bitcoin"], "tot": ["near"]}, "tk": {"near": {"ph": "gom", "ev": [[1, "rút", 2]]}}}}
+        keys = lambda o: [k for k, _ in A.events(r, o, {"NEAR"}, {"near": "Giảm"}, 0)]
+        self.assertEqual(keys(oc), ["fnearTrue", "fbitcoinTrue", "pnearTrue", "gneargom", "snearTăng"])
+        oc["verify"] = {"hold": ["near"]}
+        self.assertEqual(keys(oc), ["fbitcoinTrue", "hnear"])
+        b = A.brief(r, oc, {"NEAR"})
+        self.assertIn("Ví lớn đang gom: BTC", b)
+        self.assertNotIn("Dự án tốt", b)
+        self.assertIn("NEAR đang kiểm tra lại", b)
+        self.assertEqual(len(A.held([{"s": "NEAR", "d": 1, "e": 2.1, "sl": 1.85}], r)), 1)
+
     def test_main_round_trip(self):
         """Gửi /lenh, chạy một lượt: bot xác nhận, báo thủng cắt lỗ, ghi nhớ lệnh; lượt sau không báo lại."""
         sent, ups = [], [{"update_id": 7, "message": {"chat": {"id": 5, "type": "private"}, "text": "/lenh\nNEAR mua 2.1 cat 1.85"}}]

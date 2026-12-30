@@ -1,7 +1,9 @@
 // Lệnh của tôi: tính số tiền nên vào, theo dõi lệnh thật, tự chấm kết quả. Mọi thứ chỉ lưu trong trình duyệt này.
 let ME=mem('me',{cap:1000,risk:1,pos:[],done:[]}),DR=null;
 const mavg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-const saveMe=()=>put('me',ME),mnum=s=>{let x=String(s??'').trim().replace(/[\s$]/g,'');x=x.includes(',')?x.includes('.')?x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,''):x.replace(',','.'):x;x=+x;return isFinite(x)&&x>0?x:null},raw=x=>x==null?'':String(+x.toPrecision(5)),
+const saveMe=()=>put('me',ME),mnum=s=>{let x=String(s??'').trim().replace(/[\s$]/g,'');x=x.includes(',')?x.includes('.')?x.lastIndexOf(',')>x.lastIndexOf('.')?x.replace(/\./g,'').replace(',','.'):x.replace(/,/g,''):x.replace(',','.'):x;x=+x;return isFinite(x)&&x>0?x:null},
+ /* Ô tiền: 10.000 hay 10,000 đều là mười nghìn */
+ mcash=s=>{const x=String(s??'').trim().replace(/[\s$]/g,'');return/^[1-9]\d{0,2}([.,]\d{3})+$/.test(x)?+x.replace(/[.,]/g,''):mnum(s)},raw=x=>x==null?'':String(+x.toPrecision(5)),
  tkS=s=>{s=String(s||'').trim().toUpperCase();return s?D.tokens.filter(t=>t.s.toUpperCase()==s).sort((a,b)=>b.mc-a.mc)[0]:null};
 /* Lãi lỗ của một lệnh, tính bằng USD, phần trăm và số lần số tiền chấp nhận mất (R) */
 const mpl=(p,x)=>{const k=(x/p.e-1)*p.d,r=Math.abs(p.e-p.sl0)/p.e;return{u:p.n*k,k:k*100,R:r?k/r:null}};
@@ -20,7 +22,7 @@ function warns(r){const t=r.t,v=vk1(t)||{},W=[],u=unext(t).filter(x=>x.left<=14&
  if(r.g>.25)add(-1,`Cắt lỗ cách tới ${nf(r.g*100,0)}%, nên số tiền vào phải nhỏ`);
  if(r.g&&r.g<.02)add(-1,'Cắt lỗ quá sát, dễ bị quét chỉ vì dao động thường ngày');
  if(r.n&&t.vol&&r.n>t.vol*.001)add(-1,'Lệnh lớn hơn 0,1% khối lượng ngày, dễ bị trượt giá');
- if(DR.fx&&f!=null&&f*(up?1:-1)>.02)add(-1,`Bạn đang phải trả phí funding ${pc(Math.abs(f),3)} mỗi 8 giờ`);
+ if(DR.fx&&f!=null&&f*(up?1:-1)>.02)add(-1,`Bạn đang phải trả phí funding ${pc(Math.abs(f),3)} mỗi kỳ, 4 hoặc 8 giờ một kỳ`);
  if(r.bad)add(-1,'Sàn sẽ thanh lý trước khi chạm cắt lỗ. Hãy giảm đòn bẩy');
  if(r.cut)add(0,DR.fx?'Đã giới hạn ở 3 lần vốn':'Đã giới hạn ở số tiền mặt còn lại');
  return W}
@@ -50,7 +52,7 @@ function mine(){head('Lệnh của tôi','Vào bao nhiêu, thoát ở đâu, đa
  ${X.length?`<section class="card"><h2>Đã đóng</h2>${TB(['<Token','<Loại','Ngày đóng','Giá vào','Giá ra','Lãi lỗ','R'],[...X].reverse().map(x=>`<tr><td class="name"><b>${esc(x.s)}</b></td><td class="name">${x.lev?x.d>0?'Long':'Short':'Spot'}${x.part?' (nửa)':''}</td><td>${day(x.t1,1)}</td><td>${price(x.e)}</td><td>${price(x.x)}</td><td>${sg(x.u)}</td><td>${x.R==null?'–':nf(x.R,2)}</td></tr>`),'',15)}<p class="mut">${X.length<20?`Cần khoảng 20 lệnh mới biết cách đánh của bạn có lãi thật không. Còn ${20-X.length} lệnh.`:mavg(R)>0?'Từ 20 lệnh trở lên và trung bình dương: cách đánh của bạn đang có hiệu quả.':'Từ 20 lệnh trở lên mà trung bình âm: nên giảm số tiền và xem lại cách vào lệnh.'}</p></section>`:''}
  <details class="how"><summary>Sao lưu và cách đọc</summary><div><p>Lệnh chỉ nằm trong trình duyệt này, không gửi đi đâu. iPhone có thể tự xóa nếu lâu không mở trang, nên hãy sao lưu.</p><div class="ctl"><button id="mexp">Chép bản sao lưu</button><button id="mimp">Khôi phục từ bản sao lưu</button></div><p><b>R</b> là số tiền bạn chấp nhận mất ở lệnh đó. +2R là lời gấp đôi số đó. Thắng 40% số lệnh mà mỗi lần thắng được 2R thì vẫn có lãi.</p><p><b>Cắt lỗ gợi ý</b> cách giá vào 3 lần biên dao động ngày của chính coin đó, trong khoảng 4% tới 35%. <b>Số tiền nên vào</b> tính ngược từ cắt lỗ, để thua một lệnh chỉ mất đúng phần bạn chọn. Phí sàn và trượt giá chưa tính.</p><p><b>Chốt nửa hay giữ trọn?</b> Thử trên khoảng 2.000 lệnh altcoin, hai cách cho kết quả gần như nhau. Chốt nửa chỉ giúp bạn đỡ căng thẳng hơn. Quan trọng nhất là luôn cắt lỗ và không để một lệnh làm mất quá 1–2% vốn.</p></div></details>`;
  planBox();const say=x=>{$('#mcok').textContent=x},copy=async(x,ok)=>{try{await navigator.clipboard.writeText(x);say(ok)}catch{const r=document.createRange();r.selectNodeContents($('#mbm'));getSelection().removeAllRanges();getSelection().addRange(r);say('Trình duyệt không cho chép tự động. Hãy giữ vào khung trên để chép.')}};
- $('#mcap').onchange=e=>{ME.cap=mnum(e.target.value)||ME.cap;saveMe();keep(mine)};$('#mrisk').onchange=e=>{ME.risk=Math.min(10,mnum(e.target.value)||1);saveMe();keep(mine)};
+ $('#mcap').onchange=e=>{ME.cap=mcash(e.target.value)||ME.cap;saveMe();keep(mine)};$('#mrisk').onchange=e=>{ME.risk=Math.min(10,mnum(e.target.value)||1);saveMe();keep(mine)};
  $('#mtk').onchange=e=>{DR.s=e.target.value.trim().toUpperCase();DR.e=DR.sl='';$('#men').value=$('#msl').value='';planBox();suggest()};
  $('#men').oninput=e=>{DR.e=e.target.value;planBox()};$('#msl').oninput=e=>{DR.sl=e.target.value;planBox()};if($('#mlev'))$('#mlev').oninput=e=>{DR.lev=e.target.value;planBox()};
  app.querySelectorAll('[data-seg="mkind"]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;DR.fx=+(v!='1');DR.d=v=='S'?-1:1;keep(mine);suggest()});

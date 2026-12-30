@@ -36,6 +36,7 @@ def pct(x):
 def events(radar, oc, watch, old, since):
     """Trả về [(khóa, câu)] những việc đáng báo. `old`: trạng thái lần trước của token theo dõi."""
     T, out = {t["id"]: t for t in radar["tokens"]}, []
+    hold = set((oc.get("verify") or {}).get("hold") or ())     # số chưa khớp nguồn thứ hai: không gợi ý mua bán từ số đó
     flow = oc.get("flow") or {}
     wal = flow.get("wal", {})
     for ts, i, inn, v, ex, dep, tx, *more in flow.get("whales", []):
@@ -55,7 +56,7 @@ def events(radar, oc, watch, old, since):
                                       + f"\nhttps://etherscan.io/tx/{tx}"))
     for i, f in flow.get("t", {}).items():
         t, net = T.get(i), f["i"] - f["o"]
-        if not t or i in STABLE or not f["res"] or abs(net) < (3e5 if t["s"] in watch else 1e6):
+        if not t or i in hold or i in STABLE or not f["res"] or abs(net) < (3e5 if t["s"] in watch else 1e6):
             continue
         p = net / f["res"] * 100
         if abs(p) >= (1.5 if t["s"] in watch else 4):
@@ -80,6 +81,9 @@ def events(radar, oc, watch, old, since):
                                                     + (f", chốt lời {p['tp']:.4g}" if p["tp"] else "") + f"\nLý do: {p['why']}"))
     for t in T.values():
         if t["s"] not in watch:
+            continue
+        if t["id"] in hold:                                # nói rõ để người theo dõi biết vì sao im lặng, thay vì báo số có thể sai
+            out.append((f"h{t['id']}", f"⏸ {t['s']}: số liệu đang được kiểm tra lại, tạm chưa báo tín hiệu\n{SITE}#dung"))
             continue
         if t.get("d1") is not None and abs(t["d1"]) >= 8:
             out.append((f"p{t['id']}{t['d1'] > 0}", f"{'📈' if t['d1'] > 0 else '📉'} {t['s']} {pct(t['d1'])} trong 24 giờ"))
@@ -162,6 +166,7 @@ def held(P, radar):
 def brief(radar, oc, watch):
     """Bản tóm tắt buổi sáng."""
     T, L = {t["id"]: t for t in radar["tokens"]}, ["☀️ Tóm tắt buổi sáng"]
+    hold = set((oc.get("verify") or {}).get("hold") or ())
     b = T.get("bitcoin")
     if b:
         L.append(f"Bitcoin: {b['d1'] or 0:+.1f}% trong 24 giờ, {b['st'].lower()}".replace(".", ","))
@@ -174,14 +179,14 @@ def brief(radar, oc, watch):
     if "tether" in F:
         n = sum(F[i]["i"] - F[i]["o"] for i in STABLE if i in F)
         L.append(f"Stablecoin {'vào' if n > 0 else 'rời'} sàn 24 giờ: {usd(n)}")
-    N = sorted(((f["i"] - f["o"], T[i]["s"]) for i, f in F.items() if i in T and i not in STABLE and i != "ethereum"))
+    N = sorted(((f["i"] - f["o"], T[i]["s"]) for i, f in F.items() if i in T and i not in hold and i not in STABLE and i != "ethereum"))
     if N:
         L.append("Rút khỏi sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[:3] if n < 0) or "không có"))
         L.append("Nạp lên sàn nhiều: " + (", ".join(f"{s} {usd(n)}" for n, s in N[::-1][:3] if n > 0) or "không có"))
     ls = (oc.get("view") or {}).get("ls") or {}
     for k, name in (("gom", "Ví lớn đang gom"), ("xa", "Nguy cơ xả"), ("tot", "Dự án tốt, đang có tiền")):
-        if ls.get(k):
-            L.append(f"{name}: " + ", ".join(T[i]["s"] for i in ls[k][:6] if i in T))
+        if any(i in T and i not in hold for i in ls.get(k) or ()):
+            L.append(f"{name}: " + ", ".join(T[i]["s"] for i in [i for i in ls[k] if i in T and i not in hold][:6]))
     lab = oc.get("lab") or {}
     if lab.get("days"):
         d, S = lab["days"][-1], lab["s"]
@@ -191,7 +196,7 @@ def brief(radar, oc, watch):
             L.append("Tốt nhất: " + f"{r[0][1]} {pct(r[0][0])}" + ". Kém nhất: " + f"{r[-1][1]} {pct(r[-1][0])}")
     W = [t for t in T.values() if t["s"] in watch]
     if W:
-        L.append("Đang theo dõi: " + ", ".join(f"{t['s']} {pct(t['d1'] or 0)}" for t in W[:12]))
+        L.append("Đang theo dõi: " + ", ".join(f"{t['s']} " + ("đang kiểm tra lại" if t["id"] in hold else pct(t["d1"] or 0)) for t in W[:12]))
     return "\n".join(L + [SITE])
 
 
@@ -231,6 +236,8 @@ def main():
         oc["lab"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
         b = ROOT / "web/data/view.json"
         oc["view"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
+        b = ROOT / "web/data/verify.json"
+        oc["verify"] = json.loads(b.read_text("utf-8")) if b.exists() else {}
         oc["unlock"] = json.loads(u.read_text("utf-8")) if u.exists() else {}
         watch = set(re.findall(r"[^\s,;]+", os.environ.get("WATCH", "").upper()))
         # Đọc tin /lenh của chủ bot: danh sách lệnh đang giữ và coin theo dõi, chỉ lưu trong bộ nhớ đệm, không lên trang
