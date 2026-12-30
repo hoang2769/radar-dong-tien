@@ -17,7 +17,7 @@ const Sort=(()=>{const mem=new Map,open=new Set;
    else if(R.some((r,i)=>r._i!=i))R.sort((a,b)=>a._i-b._i).forEach(r=>B.append(r))}
   const lim=+t.dataset.lim||0,all=open.has(k);if(lim){[...B.rows].forEach((r,i)=>r.hidden=!all&&i>=lim);let b=t.closest('.scroll').nextElementSibling;if(R.length>lim){if(!b?.matches('.more')){b=document.createElement('button');b.className='more';t.closest('.scroll').after(b)}const s=all?'Thu gọn':`Hiện cả ${R.length} dòng`;if(b.textContent!=s)b.textContent=s;b._t=t}}
   [...t.tHead.rows[0].cells].forEach((h,i)=>{const b=h.querySelector('.sh');if(!b)return;const on=s?.c==i;on?h.setAttribute('aria-sort',s.d<0?'descending':'ascending'):h.removeAttribute('aria-sort');b.lastChild.textContent=on?s.d<0?' ↓':' ↑':' ↕'})}
- function setup(t){if(t._s||!t.tHead||!t.tBodies[0])return;t._s=1;const H=[...t.tHead.rows[0].cells];if(H.some(h=>h.querySelector('button'))||H[0].textContent=='Chỉ số')return;const R=[...t.tBodies[0].rows];if(R.length<2&&!R[0]?.hidden)return;
+ function setup(t){if(t._s||!t.tHead||!t.tBodies[0])return;t._s=1;const H=[...t.tHead.rows[0].cells];if(!H.length||H.some(h=>h.querySelector('button'))||H[0].textContent=='Chỉ số')return;const R=[...t.tBodies[0].rows];if(R.length<2&&!R[0]?.hidden)return;
   H.forEach((h,i)=>{const s=h.textContent.trim();h.dataset.h=s;if(!s||!R.some(r=>txt(r.cells[i])))return;const b=document.createElement('button');b.className='sh';b.append(...h.childNodes);b.append(Object.assign(document.createElement('span'),{ariaHidden:'true'}));h.append(b)});apply(t);
   if(foc&&foc[0]==id(t)){H[foc[1]]?.querySelector('.sh')?.focus({preventScroll:true})}}
  let foc=null;

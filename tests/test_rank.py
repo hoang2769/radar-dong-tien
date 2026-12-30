@@ -34,6 +34,13 @@ class T(unittest.TestCase):
                 n = R.end_block(ts, get, guess, 12)
                 self.assertTrue(times[n] < ts <= times[n + 1])
 
+    def test_chart_needs_hundred(self):
+        for n, ok in ((20, False), (100, True)):
+            a = {f"w{i}": 10 ** 6 - i for i in range(n)}
+            g, top = R.split(a, dict(a, w3=2 * 10 ** 6), set(a))
+            c = R.chart({str(d): [*g, top] for d in range(1, 9)}, a, {x: ("lon",) for x in a}, 10 ** 9, 0, 9)
+            self.assertEqual(bool(c), ok)
+
     def test_need(self):
         self.assertEqual(R.need({"9": 1, "7": 0}, 10, 4), [8, 6])
 

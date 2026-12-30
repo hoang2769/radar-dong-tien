@@ -19,6 +19,7 @@ GR = [(1, 100), (101, 200), (201, 300), (301, 500), (501, 1000), (1, 10), (11, 5
 HIST = 180                  # số ngày giữ
 SIZE = 1000                 # số ví hỏi mỗi lần
 SPAN = 100                  # giây tối đa mỗi lượt chạy
+V = 2                       # đổi số này khi cách lưu đổi
 KEEP = 1400                 # số ví theo dõi tối đa mỗi coin
 bal = lambda a: "70a08231" + "0" * 24 + a[2:].lower()
 
@@ -93,6 +94,9 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
     """jobs: {coin: {"c": chain, "a": hợp đồng, "w": [ví], "mine": hàm nhận danh sách ví, trả về các ví được cộng}}. Ghi cache/rank.json, trả về {coin: {ngày: [nhóm…, ví]}}."""
     f, gz = cache / "rank.json", Path(__file__).with_name("rank_seed.json.gz")
     st = json.loads(f.read_text("utf-8")) if f.exists() else json.loads(gzip.decompress(gz.read_bytes())) if seed and gz.exists() else {}
+    if st.get("v") != V:                                   # bản cũ lẫn các coin chỉ có 20 ví: lấy lại từ bộ dựng sẵn
+        st = json.loads(gzip.decompress(gz.read_bytes())) if seed and gz.exists() else {}
+        st["v"] = V
     T, B = st.setdefault("t", {}), st.setdefault("b", {})
     today, t0, why, done = int(time.time() // DAY), time.time(), [], 0
     for i, j in jobs.items():
@@ -100,7 +104,7 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
         if x.get("a") != j["a"]:                           # đổi hợp đồng thì số cũ không còn dùng được
             x.update(a=j["a"], d={}, w=[])
         x["w"] = list(dict.fromkeys([*j["w"], *x["w"]]))[:KEEP]
-        k = 1000 if len(j["w"]) >= 900 else 100
+        k = next((n for n in (1000, 100) if len(j["w"]) >= .9 * n), 20)
         if k > x.get("k", 0):                              # danh sách vừa dài ra thì đọc lại cả các ngày cũ, từ mới tới cũ
             x["old"], x["d"], x["k"] = x["d"], {}, k
         x["d"] = {d: v for d, v in x["d"].items() if int(d) >= today - HIST}
@@ -196,6 +200,8 @@ def chart(D, now_, kinds, live, unit, today):
     t = [who(D.get(d)) for d in R]
     G = [{"k": k, "n": [None if d not in D or D[d][j] is None else float(f"{D[d][j] / u:.5g}") for d in R]} for j, k in enumerate(GR)]
     G = [g for g in G if any(v is not None for v in g["n"])]
+    if not any(g["k"] == (1, 100) for g in G):             # danh sách chưa đủ 100 ví thì chưa đủ để chia nhóm
+        return {}
     if any(g["k"][0] > 100 for g in G):                    # đã có đủ các nhóm lớn thì không chia nhỏ nhóm đầu nữa
         G = [g for g in G if g["k"] == (1, 100) or g["k"][0] > 100]
     top = sorted((a for a in now_), key=lambda a: -now_[a])[:100]
