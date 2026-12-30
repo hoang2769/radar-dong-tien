@@ -364,8 +364,8 @@ const sec=(id,t,s,h)=>`<section class="hd1-s" id="hd1-${id}"><div class="hd1-h" 
 const S=[['a',b('Bắt đầu','Start')],['b',b('Theo mục tiêu','By goal')],['c',b('Từng công cụ','Every tool')],['d',b('Từ điển','Glossary')],['e',b('Nhãn và biểu tượng','Labels and icons')],['f',b('Giới hạn','Limits')]];
 const pl=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 let cat='',off=()=>{};
-function filt(){const k=pl($('#hd1q').value.trim()).split(/\s+/).filter(Boolean);let n=0;app.querySelectorAll('.hd1-t article').forEach((e,i)=>{const s=G[i][7]??=pl([G[i][1],G[i][2],G[i][3].vi,G[i][3].en].join(' '));const ok=(!cat||G[i][0]==cat)&&k.every(w=>s.includes(w));e.hidden=!ok;n+=ok});
- $('#hd1n').textContent=n?LANG=='en'?`${n} ${n==1?'term':'terms'}`:`${n} thuật ngữ`:x(b('Không thấy từ này. Thử gõ ngắn hơn.','No match. Try a shorter word.'));app.querySelectorAll('[data-hdg]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.hdg==cat))}
+function filt(){const k=pl($('#hd1q').value.trim()).split(/\s+/).filter(Boolean);let n=0;app.querySelectorAll('.hd1-t article').forEach((e,i)=>{const s=G[i][7]??=pl([G[i][1],G[i][2],G[i][3].vi,G[i][3].en].join(' '));const ok=(!cat||G[i][0]==cat)&&k.every(w=>s.includes(w));n+=ok;e.hidden=!ok||phone.matches&&!k.length&&!cat&&n>6});
+ $('#hd1n').textContent=phone.matches&&!k.length&&!cat?LANG=='en'?`${n} terms. Search or pick a group to see the rest.`:`${n} thuật ngữ. Gõ từ hoặc chọn nhóm để xem hết.`:n?LANG=='en'?`${n} ${n==1?'term':'terms'}`:`${n} thuật ngữ`:x(b('Không thấy từ này. Thử gõ ngắn hơn.','No match. Try a shorter word.'));app.querySelectorAll('[data-hdg]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.hdg==cat))}
 function draw(){off();cat='';
  head(x(b('Hướng dẫn','Guide')),x(b('Dùng web thế nào, và mọi thuật ngữ nghĩa là gì','How to use the site, and what every term means')));
  app.innerHTML=CSS+`<div class="hd1-wrap"><nav class="hd1-nav" data-notr aria-label="${x(b('Mục lục','Contents'))}">${S.map((s,i)=>`<button data-hds="${s[0]}"${i?'':' aria-current="true"'}>${x(s[1])}</button>`).join('')}</nav>`
