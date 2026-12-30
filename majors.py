@@ -313,6 +313,8 @@ def update(get, cache, out_dir, warn, say):
     f = cache / "majors.json"
     st, now = json.loads(f.read_text("utf-8")) if f.exists() else {}, time.time()
     at, bad = st.setdefault("at", {}), []
+    if DAYS.keys() - st.get("btc", {}).get("d", {}).keys() or WEEK.keys() - st.get("btc", {}).get("w", {}).keys():
+        at.pop("btc", None)                                # bản nhớ tạm thiếu chỉ số mới thêm: tải lại ngay
     jobs = (("btc", lambda: btc(get)), ("eth", lambda: eth(get)), ("sol", lambda: sol(get)), ("fng", lambda: fear(get)), ("ethst", lambda: ethstake(get)), ("solnet", solnet),
                   ("ethc", lambda: chain(get, "Ethereum")), ("solc", lambda: chain(get, "Solana")))
 

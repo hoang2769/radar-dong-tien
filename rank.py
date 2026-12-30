@@ -9,7 +9,7 @@ Cách tính, để kiểm lại được:
 4. Danh sách ví là 100 (có khóa riêng: 1.000) ví đầu của hôm nay cộng các ví từng nằm trong đó mà web đã ghi lại. Ví lớn đã bán hết
    từ trước khi web bắt đầu ghi thì không có mặt, nên các ngày cũ vẫn hơi nghiêng về bên gom.
 """
-import gzip, itertools, json, math, time, urllib.error, urllib.request
+import gzip, json, math, time, urllib.error, urllib.request
 from pathlib import Path
 
 DAY = 86400
@@ -21,7 +21,7 @@ HIST = 180                  # số ngày giữ
 SIZE = 2500                 # số ví hỏi mỗi lần
 SPAN = 240                  # giây tối đa mỗi lượt chạy
 V = 2                       # đổi số này khi cách lưu đổi
-CLUS = (7, 30)              # cụm ví: có đủ mọi thứ khác rồi mới đọc lùi, tối đa 30 ngày
+CLUS = 30                   # số ngày đọc lùi để tìm cụm ví
 BACK = (1, 7, 30)           # so số dư hết hôm qua với hết ngày của mấy ngày trước đó
 KEEP = 1400                 # số ví theo dõi tối đa mỗi coin
 bal = lambda a: "70a08231" + "0" * 24 + a[2:].lower()
@@ -180,7 +180,7 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
             x["old"], x["d"], x["k"], x["q"] = x["d"], {}, k, {}
         x["d"] = {d: v for d, v in x["d"].items() if int(d) >= today - HIST}
         x["q"] = {d: v for d, v in x.get("q", {}).items() if int(d) >= today - 90}
-    for c, url in node.items():
+    for c, url in (list(node.items())[::-1] if today * 24 + int(time.time() % DAY // 3600) & 1 else node.items()):   # đổi chain đi trước theo giờ, để chain sau không bị bỏ đói
         N, S = Node(url), B.setdefault(c, {})
         L = [i for i in jobs if jobs[i]["c"] == c]
         if not L:
@@ -222,8 +222,24 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
                     out[i] = dict(zip(A, R[k:k + len(A)]))
                     k += len(A)
                 return out
+            P, t1, late = [], time.time(), [i for i in L if T[i].get("m", {}).get("d") != today - 1 or T[i]["m"].get("k") != T[i].get("k")]
+            for i in [*late, None]:                    # mỗi ngày một lần: ví nào đổi nhiều nhất, từ hạng mấy sang hạng mấy
+                if P and (i is None or sum(len(T[x]["w"]) for x in P) + len(T[i]["w"]) > SIZE):
+                    if time.time() - t1 > span * .5:
+                        break
+                    try:
+                        z, w = read(P, today - 1), {n: read(P, today - 1 - n) for n in BACK}
+                        for y in P:
+                            m = jobs[y]["mine"](T[y]["w"])
+                            T[y]["m"] = {"d": today - 1, "k": T[y].get("k"), "w": {str(n): movers(w[n][y], z[y], m, T[y].get("k") or 100) for n in BACK if any(w[n][y].values())}}
+                    except Exception as e:
+                        why.append(f"{c} đổi hạng: {type(e).__name__} {str(e)[:50]}")
+                    P = []
+                if i:
+                    P.append(i)
             TL = {i: T[i] for i in L}
-            for P, h, key in itertools.chain(((*p, "d") for p in plan(TL, today)), ((*p, "q") for p in plan(TL, today, "q", CLUS))):
+            order = (("d", 7), ("q", 7), ("d", 30), ("q", 30), ("d", 90), ("d", 180))   # ngày gần trước, ngày xa sau
+            for P, h, key in ((*p, k) for k, n in order for p in plan(TL, today, k, (n,))):
                 if time.time() - t0 > span:
                     break
                 try:
@@ -252,21 +268,6 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
                     why.append(f"{c}: {type(e).__name__} {str(e)[:50]}")
                     if len(why) > 2:
                         break
-                P, late = [], [i for i in L if T[i].get("m", {}).get("d") != today - 1 or T[i]["m"].get("k") != T[i].get("k")]
-                for i in [*late, None]:                    # mỗi ngày một lần: ví nào đổi nhiều nhất, từ hạng mấy sang hạng mấy
-                    if P and (i is None or sum(len(T[x]["w"]) for x in P) + len(T[i]["w"]) > SIZE):
-                        if time.time() - t0 > span:
-                            break
-                        try:
-                            z, w = read(P, today - 1), {n: read(P, today - 1 - n) for n in BACK}
-                            for y in P:
-                                m = jobs[y]["mine"](T[y]["w"])
-                                T[y]["m"] = {"d": today - 1, "k": T[y].get("k"), "w": {str(n): movers(w[n][y], z[y], m, T[y].get("k") or 100) for n in BACK if any(w[n][y].values())}}
-                        except Exception as e:
-                            why.append(f"{c} đổi hạng: {type(e).__name__} {str(e)[:50]}")
-                        P = []
-                    if i:
-                        P.append(i)
                 st["b"][c] = S
                 f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")   # lưu dần, đứt giữa chừng không mất phần đã đọc
         except Exception as e:
@@ -276,7 +277,7 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
         if x.get("old") and (len(x["d"]) >= HIST or i not in jobs):
             x.pop("old")
     f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
-    left, lq = sum(len(need(T[i]["d"], today)) for i in jobs), sum(len(need(T[i]["q"], today, CLUS[-1])) for i in jobs)
+    left, lq = sum(len(need(T[i]["d"], today)) for i in jobs), sum(len(need(T[i]["q"], today, CLUS)) for i in jobs)
     say(f"  nhóm hạng ví: {len(jobs)} coin, thêm {done} ngày, còn {left} ngày chưa đọc, cụm ví còn {lq}, {time.time() - t0:.0f}s" + "".join("; " + x for x in why))
     return {i: {**T[i].get("old", {}), **T[i]["d"]} for i in jobs}, {i: (T[i]["q"], T[i].get("m")) for i in jobs}
 
