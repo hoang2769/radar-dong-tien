@@ -2,6 +2,8 @@
 
 Cập nhật 30/12/2026. Bảng này so web với các công cụ tham khảo, để biết cái gì đã có, có tới đâu, và cái gì chưa làm được bằng nguồn miễn phí.
 
+Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm công cụ, web đưa tới đúng khung.
+
 ## Đã có
 
 | Công cụ tham khảo | Ở đâu trên web | Làm được tới đâu |

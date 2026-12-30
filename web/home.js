@@ -79,6 +79,5 @@ function checkP(){head('Kiểm chứng','Tín hiệu nào có tác dụng thật
  <section class="card"><h2>Sổ chấm đang chạy</h2>${TB(['<Danh sách','<Đã ghi','Sau 7 ngày','Sau 30 ngày'],K.map(k=>`<tr><td class="name"><b>${LN[k]}</b></td><td class="name"><span class="rcp"><i><u style="width:${VW.led[k].n/M*100}%"></u></i><b class="num">${VW.led[k].n}</b></span></td><td>${c(VW.led[k]['7'])}</td><td>${c(VW.led[k]['30'])}</td></tr>`))}<small class="mut">Từ ${day(VW.from*DAY,1)}, mỗi token vào danh sách đều được ghi lại, rồi so với trung bình mọi token sau 7 và 30 ngày. Các danh sách Nghiêng về xả, Coin lên sàn và Đừng đuổi đúng khi số âm. Dữ liệu rút nạp sàn mới gom được vài ngày nên chưa thể thử lại trên quá khứ.</small></section>`}
 
 /* Tất cả các trang: giữ nguyên mọi trang cũ, xếp theo việc cần làm */
-function toolsP(){head('Tất cả các trang','Chọn theo việc bạn muốn làm');app.innerHTML=NAV.map(([g,L])=>`<section class="tg"><h2>${g}</h2><div class="tgg">${L.map(n=>`<a class="card tc" href="#${n[0]}"><b>${n[1]}</b><small class="mut">${n[2]}</small></a>`).join('')}</div></section>`).join('')}
 
 /* Hồ sơ một coin */

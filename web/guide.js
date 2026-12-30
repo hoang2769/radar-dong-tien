@@ -3,7 +3,7 @@
 const HD1=(()=>{
 const b=(vi,en)=>({vi,en}),x=o=>o==null?'':o[LANG]??o.vi;
 /* Tên tiếng Anh của nhóm trong menu, dùng khi bộ dịch chung chưa có */
-const GE={'Thị trường':'Market','Dòng tiền':'Money flow','Chọn coin':'Pick coins','Futures':'Futures','Tin và bài':'News and articles','Của tôi':'My stuff'};
+const GE={'Công cụ':'Tools','Thị trường':'Market','Dòng tiền':'Money flow','Chọn coin':'Pick coins','Futures':'Futures','Tin và bài':'News and articles','Của tôi':'My stuff'};
 /* Từng trang: [tên tiếng Anh, để làm gì, cách đọc, hay hiểu lầm]. Dòng cách đọc mở đầu bằng + là tốt, - là xấu, = là trung tính */
 const T={
 nhiet:['Market heat, Fear & Greed',b(`Biết thị trường đang nóng hay lạnh, và điểm đó đến từ những số nào.`,`See whether the market is hot or cold, and which numbers make up that score.`),
@@ -173,7 +173,7 @@ method:['Accuracy: five scores',b(`Kiểm xem năm điểm số có báo trướ
  b([`=Thống kê t dưới 2: chưa thấy tác dụng. Từ 2 tới 3: yếu. Từ 3: có liên hệ.`,`=Tương quan hạng càng xa 0 càng mạnh. Dưới 0,1 là rất nhỏ.`],
    [`=t-statistic under 2: no visible effect. 2 to 3: weak. 3 and up: a real link.`,`=The further rank correlation is from 0, the stronger. Under 0.1 is very small.`]),
  b(`Có liên hệ về thống kê vẫn chưa đủ để lãi sau phí.`,`A statistical link is still not enough to profit after fees.`)],
-tools:['All pages',b(`Danh sách đầy đủ mọi trang, khi bạn quên một công cụ nằm ở đâu.`,`The full list of pages, for when you forget where a tool lives.`),b([],[]),null],
+tools:['Tools',b(`Mọi công cụ ở một chỗ. Chọn coin rồi bấm công cụ, web đưa bạn tới đúng khung.`,`Every tool in one place. Pick a coin, press a tool, and the site takes you to the right panel.`),b([],[]),null],
 overview:['Home',b(`Tóm tắt trong ngày: coin nóng, bóng gom hàng, tin nóng, thị trường khỏe hay yếu.`,`The day in brief: hot coins, accumulation, top news, and how healthy the market is.`),
  b([`=Nhiệt thị trường: dưới 25 lạnh, 25 tới 45 mát, 45 tới 60 trung tính, 60 tới 75 ấm, từ 75 nóng.`,`=Câu bên dưới đồng hồ nhiệt ghép ba câu hỏi: Bitcoin đắt hay rẻ, thị trường khỏe hay yếu, đòn bẩy có nóng không.`,`-Đòn bẩy nóng khi funding Bitcoin trên 0,02% hoặc số người long gấp trên 3 lần số người short.`],
    [`=Market heat: under 25 cold, 25 to 45 cool, 45 to 60 neutral, 60 to 75 warm, 75 and up hot.`,`=The What to do card combines three questions: is Bitcoin cheap, is the market healthy, is leverage hot.`,`-Leverage is hot when Bitcoin funding tops 0.02% or longs outnumber shorts by more than 3 to 1.`]),
