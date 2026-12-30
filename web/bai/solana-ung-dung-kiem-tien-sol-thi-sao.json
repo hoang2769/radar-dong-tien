@@ -7,7 +7,7 @@
   "solana"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "30 ngày tới 29/12/2026, ứng dụng trên Solana thu khoảng 72 triệu USD, còn SOL bị đốt chỉ khoảng 0,7 triệu USD.",
   "Lượng SOL in mới mỗi tháng có giá trị gấp khoảng 150 lần lượng bị đốt.",
@@ -16,10 +16,20 @@
  ],
  "body": [
   {
-   "p": "Năm 2026, Solana làm được gần hết những gì kỹ sư hứa. Tháng 10, bản nâng cấp Alpenglow lên mạng chính, thời gian chốt giao dịch từ khoảng 12,8 giây xuống quanh 150 phần nghìn giây. Vậy mà SOL đang ở {{solana.gia}}, cách rất xa đỉnh 293,31 USD của tháng 1/2025. **Mạng tốt lên không tự làm token đáng giá hơn.** Muốn biết vì sao, hãy lần theo tiền."
+   "p": "Mạng nhanh hơn, ứng dụng đông hơn, tên tuổi lớn kéo vào, mà SOL vẫn ở {{solana.gia}}, cách rất xa đỉnh 293,31 USD của tháng 1/2025. Nếu đang cầm SOL, bạn hẳn đã tự hỏi mình mua sai lúc hay hiểu sai thứ mình mua. Bài này lần theo tiền trên Solana để bạn biết **phần nào thật sự thuộc về SOL**."
   },
   {
-   "h": "Ai kiếm tiền trên Solana"
+   "p": "**Đọc xong bài này, bạn trả lời được:**"
+  },
+  {
+   "ul": [
+    "Ứng dụng trên Solana kiếm tiền, vậy SOL được bao nhiêu?",
+    "Mỗi tháng có thêm bao nhiêu SOL mới, ai nhận?",
+    "Giữ SOL mà không stake thì mất gì?"
+   ]
+  },
+  {
+   "h": "1. Ai kiếm tiền trên Solana"
   },
   {
    "p": "Solana là nơi đặt ứng dụng: sàn đổi coin, nơi tạo memecoin, ví, công cụ giao dịch. Quý 3/2026, mạng dẫn đầu khối lượng sàn phi tập trung với 208,6 tỷ USD, hơn gấp đôi Ethereum."
@@ -39,46 +49,45 @@
    ]
   },
   {
-   "live": "doanhthu",
+   "live": "gia",
    "id": "solana"
   },
   {
    "note": "\"Doanh thu\" của Solana trên các trang số liệu là giá trị SOL bị đốt. Đừng so thẳng với doanh thu của Aave hay Hyperliquid, vì chúng đo hai việc khác nhau."
   },
   {
-   "h": "Mặt kia của phép tính: SOL in thêm"
+   "h": "2. Mặt kia của phép tính: SOL in thêm"
   },
   {
    "p": "Chúng tôi hỏi thẳng mạng Solana ngày 29/12/2026. Lạm phát hiện khoảng **3,49% một năm** trên tổng cung 640 triệu SOL. Tính ra mỗi 30 ngày có thêm khoảng 1,8 triệu SOL, theo giá hôm đó là quanh 109 triệu USD."
   },
   {
-   "tb": {
-    "h": [
-     "30 ngày, tới 29/12/2026",
-     "Giá trị ước tính"
+   "bar": [
+    [
+     "Ứng dụng trên Solana thu",
+     72
     ],
-    "r": [
-     [
-      "Ứng dụng trên Solana thu",
-      "khoảng 72 triệu USD"
-     ],
-     [
-      "Phí trả cho mạng",
-      "khoảng 9,4 triệu USD"
-     ],
-     [
-      "SOL bị đốt",
-      "khoảng 0,7 triệu USD"
-     ],
-     [
-      "SOL in mới (chúng tôi tự tính)",
-      "khoảng 109 triệu USD"
-     ]
+    [
+     "Phí trả cho mạng",
+     9.4
+    ],
+    [
+     "SOL bị đốt",
+     0.7
+    ],
+    [
+     "SOL in mới",
+     109
     ]
-   }
+   ],
+   "t": "30 ngày tới 29/12/2026, triệu USD (SOL in mới là số tự tính)",
+   "u": " tr"
   },
   {
    "p": "Số SOL in mới không biến mất. Nó trả cho validator và người ủy quyền stake. Nếu bạn stake, phần thưởng bù lại phần pha loãng. Nếu bạn để SOL trên sàn hoặc trong ví, bạn đang lặng lẽ trả tiền cho người stake. Lãi stake vì vậy phần lớn là SOL chuyển từ túi người này sang túi người kia, không phải lợi nhuận kinh doanh."
+  },
+  {
+   "note": "**Hiểu đơn giản:** một hợp tác xã phát thêm phiếu góp vốn cho người trực ca. Ai trực thì giữ được phần của mình. Ai ngồi nhà, số phiếu vẫn thế nhưng phần sở hữu nhỏ dần."
   },
   {
    "live": "noitai",
@@ -92,7 +101,7 @@
    "id": "solana"
   },
   {
-   "h": "Cuộc bỏ phiếu nói lên điều gì"
+   "h": "3. Cuộc bỏ phiếu nói lên điều gì"
   },
   {
    "p": "Ngày 28/8/2026, cộng đồng bỏ phiếu hai việc quan trọng. Đề xuất **giảm in nhanh gấp đôi**, từ 15% lên 30% mỗi năm, qua sát nút với 67% phiếu, ngưỡng là hai phần ba. Ước tính sẽ có ít hơn khoảng 18,9 triệu SOL trong sáu năm, và lạm phát chạm đáy 1,5% vào khoảng năm 2029 thay vì 2032."
@@ -104,7 +113,36 @@
    "p": "Khi chúng tôi kiểm tra ngày 29/12, tham số mạng vẫn trả về tốc độ giảm 15% mỗi năm. Bỏ phiếu xong và chạy thật là hai mốc khác nhau. Đừng tính lợi ích này vào giá như thể nó đã xảy ra."
   },
   {
-   "h": "Người giữ SOL nên hiểu gì từ đây"
+   "h": "4. Các mốc trong năm 2026"
+  },
+  {
+   "tb": {
+    "h": [
+     "Ngày",
+     "Chuyện gì xảy ra"
+    ],
+    "r": [
+     [
+      "Tháng 5",
+      "[Western Union phát hành đồng đô la số trên Solana](https://decrypt.co/385516/year-in-solana-2026-faster-than-ever-brutal-market)"
+     ],
+     [
+      "28/8",
+      "[Thông qua giảm in nhanh gấp đôi, bác bỏ đốt thêm phí](https://www.coindesk.com/tech/2026/08/28/solana-vote-to-double-disinflation-passes-by-a-hair-in-dramatic-finish)"
+     ],
+     [
+      "Tháng 10",
+      "[CoinShares bán nửa số SOL dự trữ](https://cointelegraph.com/news/coinshares-sells-eth-treasury-holdings-halves-sol-share-buybacks)"
+     ],
+     [
+      "21/10",
+      "[Alpenglow chạy trên mạng chính](https://decrypt.co/385516/year-in-solana-2026-faster-than-ever-brutal-market)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. Người giữ SOL nên hiểu gì từ đây"
   },
   {
    "ul": [
@@ -117,7 +155,7 @@
    "p": "Khi tốc độ in giảm nhanh hơn, lãi stake cũng giảm theo. 21Shares ước tính lãi stake từ khoảng 5,25% về khoảng 2,25% trong ba năm. Người không stake được lợi vì ít bị pha loãng, người sống bằng lãi stake thì mất. Đó là lý do cuộc bỏ phiếu sát nút tới vậy."
   },
   {
-   "h": "Ai đang gom, ai đang kẹt"
+   "h": "6. Ai đang gom, ai đang kẹt"
   },
   {
    "p": "Phía mua dễ thấy nhất là các quỹ ETF tại Mỹ, dòng tiền ròng cộng dồn khoảng 1,7 tỷ USD tính đến cuối tháng 8. Phía đang đau là các công ty gom SOL làm tài sản dự trữ. Forward Industries chi khoảng 1,6 tỷ USD hồi tháng 9/2025; đến tháng 6/2026, khoản đó còn khoảng 486 triệu."
@@ -126,14 +164,27 @@
    "p": "Người giữ lớn đang lỗ sâu là nguồn cung tiềm ẩn: họ có thể buộc phải bán khi cần tiền. Đã có ví dụ nhỏ: CoinShares bán nửa số SOL dự trữ trong tháng 10 để mua lại cổ phiếu của chính mình."
   },
   {
+   "p": "Biểu đồ dưới cho thấy lệnh mua bán chủ động trên Binance từng ngày. Nó không phải số ví lớn gom."
+  },
+  {
+   "live": "gom",
+   "id": "solana"
+  },
+  {
    "q": "Vậy hoạt động trên mạng vô ích với SOL sao?",
    "a": "Không. Ai dùng mạng cũng cần một ít SOL, nhiều cặp giao dịch dùng SOL, và SOL được đem thế chấp. Đó là nhu cầu thật, nhưng khó đo và không tự tăng cùng doanh thu ứng dụng. Coi SOL như tiền tệ của một thành phố thì hợp hơn là cổ phiếu của các cửa hàng trong đó."
   },
   {
-   "h": "Điều gì làm luận điểm này sai"
+   "h": "7. Ai hợp, ai nên tránh"
   },
   {
-   "p": "Luận điểm yếu đi nếu Solana thông qua một cách thu phí mới đưa nhiều tiền về SOL hơn, hoặc phí mạng tăng mạnh nhờ thanh toán và tài sản token hóa. Western Union đã phát hành đồng đô la số trên Solana hồi tháng 5. Hãy nhìn phí mạng để biết các tên tuổi đó có tạo ra tiền hay không, ở [trang SOL](#token-solana)."
+   "ul": [
+    "**Hợp** với người coi SOL là tiền tệ của một mạng đông người, sẵn sàng stake và chờ nhiều năm.",
+    "**Nên tránh** nếu bạn mua SOL vì thấy ứng dụng trên đó lãi lớn, hoặc để SOL nằm im trên sàn mà không biết mình đang bị pha loãng."
+   ]
+  },
+  {
+   "p": "Ba dấu hiệu: giá trị SOL đốt vượt **10 triệu USD** mỗi 30 ngày; mạng đổi tốc độ giảm in từ **15% sang 30%** một năm; có đề xuất phí mới được thông qua. Đủ cả ba thì luận điểm \"SOL được chia rất ít\" phải viết lại. Xem dòng tiền từng ngày trên biểu đồ Bong bóng trên đường giá ở [trang SOL](#token-solana)."
   }
  ],
  "good": [

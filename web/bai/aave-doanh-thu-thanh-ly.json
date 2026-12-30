@@ -7,7 +7,7 @@
   "aave"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Doanh thu tháng 12/2026 cao bất thường vì năm ngày thanh lý dồn dập, không phải vì cho vay tăng đều.",
   "Tiền của Aave về kho chung do người giữ AAVE bỏ phiếu quản lý, không tự chảy vào ví ai.",
@@ -16,13 +16,26 @@
  ],
  "body": [
   {
-   "p": "Mở bảng nội tại của AAVE, bạn thấy doanh thu 30 ngày là **{{aave.doanhthu}}**, đặt cạnh vốn hóa {{aave.vonhoa}}. Nhìn thoáng qua thì đây là một trong những token rẻ nhất DeFi. Trước khi tin, hãy hỏi một câu: số tiền đó có lặp lại vào tháng sau không?"
+   "p": "Bạn đang cầm AAVE, hoặc thấy nó có vẻ rẻ: doanh thu 30 ngày **{{aave.doanhthu}}**, vốn hóa {{aave.vonhoa}}. Thu nhiều vậy mà giá chưa theo. Thị trường bỏ sót, hay con số doanh thu kia có vấn đề? Bài này giúp bạn quyết định nên tin vào phần nào của con số đó."
   },
   {
-   "h": "Aave làm gì mà có người trả tiền"
+   "p": "**Đọc xong bài này, bạn trả lời được:**"
+  },
+  {
+   "ul": [
+    "Doanh thu ấy có lặp lại vào tháng sau không?",
+    "Tiền Aave kiếm được có về tay người giữ AAVE không?",
+    "Con số nào cho biết AAVE khỏe lên thật?"
+   ]
+  },
+  {
+   "h": "1. Aave làm gì mà có người trả tiền"
   },
   {
    "p": "Aave là chợ vay và cho vay không cần ngân hàng. Người có USDC hay ETH gửi vào để nhận lãi. Người cần tiền thì thế chấp coin và vay ra. Khoản vay luôn nhỏ hơn tài sản thế chấp, nên khi giá rớt quá ngưỡng, hệ thống cho người khác trả nợ thay và lấy tài sản thế chấp với giá ưu đãi. Việc đó gọi là **thanh lý**."
+  },
+  {
+   "note": "**Hiểu đơn giản:** Aave giống tiệm cầm đồ. Bạn cầm chiếc xe 50 triệu để vay 30 triệu. Xe rớt giá sát số nợ thì tiệm bán xe để thu tiền về và ăn thêm phí. Tháng nào nhiều xe bị bán, tiệm lãi to, nhưng không ai mong tháng nào cũng vậy."
   },
   {
    "p": "Aave sống nhờ hai khoản. Khoản đều đặn là phần cắt lại từ lãi người vay trả. Khoản thất thường là phần chia từ thanh lý, chỉ lớn khi thị trường sập. Phần còn lại, cũng là phần lớn, thuộc về người gửi tiền."
@@ -40,7 +53,7 @@
    "id": "aave"
   },
   {
-   "h": "Bóc tháng 12 ra từng ngày"
+   "h": "2. Bóc tháng 12 ra từng ngày"
   },
   {
    "p": "Theo dữ liệu từng ngày của DefiLlama, doanh thu Aave từ 2/12 đến 6/12/2026 cộng lại khoảng **12,9 triệu USD**. Cả tháng 12, tính đến ngày 29, là khoảng 20,9 triệu. Nghĩa là năm ngày chiếm hơn sáu phần mười. Những ngày yên ắng sau đó, Aave chỉ thu quanh 125 đến 250 nghìn USD một ngày."
@@ -49,30 +62,34 @@
    "p": "Chuyện gì đã xảy ra? ETH mất khoảng 17% trong 48 giờ. Cointelegraph ghi nhận hơn 3.200 lượt thanh lý, xử lý hơn 370 triệu USD nợ trên Ethereum. Aave kiếm đậm vì người vay bị xử lý tài sản."
   },
   {
-   "tb": {
-    "h": [
-     "Tháng (2026)",
-     "Doanh thu Aave giữ lại"
+   "bar": [
+    [
+     "Tháng 7",
+     4.7
     ],
-    "r": [
-     [
-      "Tháng 7",
-      "khoảng 4,7 triệu USD"
-     ],
-     [
-      "Tháng 9",
-      "khoảng 5,8 triệu USD"
-     ],
-     [
-      "Tháng 11",
-      "khoảng 7,4 triệu USD"
-     ],
-     [
-      "Tháng 12, đến ngày 29",
-      "khoảng 20,9 triệu USD"
-     ]
+    [
+     "Tháng 8",
+     5.2
+    ],
+    [
+     "Tháng 9",
+     5.8
+    ],
+    [
+     "Tháng 10",
+     6.2
+    ],
+    [
+     "Tháng 11",
+     7.4
+    ],
+    [
+     "Tháng 12, tới ngày 29",
+     20.9
     ]
-   }
+   ],
+   "t": "Doanh thu Aave giữ lại năm 2026, triệu USD",
+   "u": " tr"
   },
   {
    "note": "Doanh thu thanh lý là thật, nhưng không lặp đều. Muốn định giá AAVE, hãy nhìn những tháng yên ắng như tháng 7 đến tháng 11, đừng nhân 12 tháng đẹp nhất."
@@ -81,7 +98,7 @@
    "p": "Phải công bằng: nền thu cũng đang nhích lên. Từ tháng 7 đến tháng 11, doanh thu mỗi tháng đều cao hơn tháng trước. Đó mới là phần đáng theo dõi, dù nó kém bắt mắt hơn nhiều."
   },
   {
-   "h": "Tiền có về tay người giữ AAVE không?"
+   "h": "3. Tiền có về tay người giữ AAVE không?"
   },
   {
    "p": "Người giữ AAVE có quyền với kho chung qua lá phiếu. Tháng 4/2026, khung Aave Will Win được bỏ phiếu thông qua, cam kết đưa 100% doanh thu các sản phẩm mang tên Aave về kho đó. Trước đấy, tiền từ giao diện web do công ty Aave Labs thu. Đây là bước tiến thật: chỉ còn một nơi nhận tiền."
@@ -97,7 +114,44 @@
    "id": "aave"
   },
   {
-   "h": "Vụ Kelp: vì sao kho phải trả nợ trước"
+   "h": "4. Các mốc trong năm 2026"
+  },
+  {
+   "tb": {
+    "h": [
+     "Ngày",
+     "Chuyện gì xảy ra"
+    ],
+    "r": [
+     [
+      "4/4",
+      "[Thông qua khung Aave Will Win](https://snapshot.box/#/s:aavedao.eth/proposal/0x35901c1a7cd2baf56dfd120024793b30dd73c52e1c0a9810ff78efbca3b5fbcb)"
+     ],
+     [
+      "18/4",
+      "[Cầu nối của Kelp bị khai thác, Aave ôm nợ xấu](https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt)"
+     ],
+     [
+      "19/4",
+      "[Dừng mua lại AAVE](https://snapshot.box/#/s:aavedao.eth/proposal/0x10a2af0110b1ad6f4afd7a3a052b2a119d102cc22949e80e9bbd5132587107c8)"
+     ],
+     [
+      "25/6",
+      "[Nhà sáng lập nói đang thiết kế mua lại tự động](https://cointelegraph.com/news/crypto-valuations-protocol-revenue-token-buybacks)"
+     ],
+     [
+      "2 đến 6/12",
+      "[ETH rơi mạnh, phí thanh lý dồn về](https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt)"
+     ],
+     [
+      "26/12",
+      "[Duyệt chi tới 39.639 ETH trả nợ xấu](https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. Vụ Kelp: vì sao kho phải trả nợ trước"
   },
   {
    "p": "Ngày 18/4/2026, kẻ tấn công lợi dụng cầu nối của Kelp để tạo ra 116.500 rsETH không có tài sản bảo chứng, rồi đem 89.567 trong số đó thế chấp trên Aave để vay ETH thật. Mã của Aave không bị phá, nhưng Aave ôm khoản nợ không ai trả. Trong hai ngày, người dùng rút khoảng 8,45 tỷ USD."
@@ -106,10 +160,10 @@
    "p": "Tháng 12, đề xuất 565 được thông qua với 99,18% phiếu thuận, cho phép kho góp tối đa **39.639 ETH** để dọn phần nợ trên Ethereum. Một phân tích được Cointelegraph dẫn lại ước tính mức góp tối đa quanh 63 triệu USD, sau đó kho còn khoảng 31 triệu USD, chưa tính AAVE kho tự giữ. Trong khi đó, thặng dư hoạt động từ đầu năm đến 14/12 là 37,9 triệu USD."
   },
   {
-   "p": "Đặt ba con số cạnh nhau sẽ thấy luận điểm của bài này: một sự cố có thể lấy đi nhiều hơn số tiền Aave để dành được trong gần cả năm. Người giữ AAVE hưởng lợi từ kho, và cũng là người đứng sau cùng khi có nợ xấu."
+   "p": "Đặt mấy con số đó cạnh nhau: một sự cố có thể lấy đi nhiều hơn số tiền Aave để dành được trong gần cả năm. Người giữ AAVE hưởng lợi từ kho, và cũng đứng sau cùng khi có nợ xấu."
   },
   {
-   "h": "Ba dòng tiền cần tách riêng khi đọc AAVE"
+   "h": "6. Ba dòng tiền cần tách riêng khi đọc AAVE"
   },
   {
    "ul": [
@@ -122,10 +176,10 @@
    "p": "Nhiều bài khen AAVE rẻ dừng ở dòng thứ hai. Muốn đi từ dòng hai sang dòng ba, kho phải trả xong chi phí vận hành, để dành đủ tiền phòng nợ xấu, rồi mới còn phần để mua. Vụ Kelp cho thấy khoản phòng nợ xấu có thể rất lớn. Khi đề xuất 565 được duyệt, câu hỏi kho cần giữ tối thiểu bao nhiêu stablecoin vẫn chưa ai trả lời."
   },
   {
-   "h": "Ai đang gom, ai đang bán"
+   "h": "7. Ai đang gom, ai đang bán"
   },
   {
-   "p": "Khối dưới đây lấy thẳng từ blockchain. Khi đọc, nhớ rằng ví lớn nhất của AAVE là hợp đồng stake (nơi nhiều người cùng khóa AAVE), không phải một cá mập. AAVE rời sàn chỉ cho biết có người rút về ví, chưa chứng minh họ sẽ giữ lâu."
+   "p": "Phần đầu khối dưới là lệnh mua bán chủ động trên Binance, phần sau là ví lấy từ blockchain. Khi đọc, nhớ rằng ví lớn nhất của AAVE là hợp đồng stake (nơi nhiều người cùng khóa AAVE), không phải một cá mập. AAVE rời sàn chỉ cho biết có người rút về ví, chưa chứng minh họ sẽ giữ lâu."
   },
   {
    "live": "gom",
@@ -136,7 +190,16 @@
    "a": "Tính theo tháng vừa rồi thì rẻ, tính theo mùa hè 2026 thì kém rẻ hơn nhiều. Khoảng cách giữa hai cách tính chính là phần bạn đang đánh cược: nền thu đều có tiếp tục đi lên hay không."
   },
   {
-   "p": "Còn một việc chưa xong. Ngày 28/12, đơn vị tư vấn rủi ro LlamaRisk đề xuất thu hẹp nhanh hơn 477 triệu USD khoản vay dựa trên các loại ETH stake lại, gồm 314 triệu dựa trên chính rsETH. Dọn bớt rủi ro thì an toàn hơn, nhưng cũng làm bớt khoản vay sinh lãi. Xem số mới nhất ở [trang AAVE](#token-aave)."
+   "h": "8. Ai hợp, ai nên tránh"
+  },
+  {
+   "ul": [
+    "**Hợp** với người chấp nhận chờ kho chung hồi lại, chịu đọc kết quả bỏ phiếu và nhìn doanh thu theo tháng yên ắng.",
+    "**Nên tránh** nếu bạn mua chỉ vì doanh thu 30 ngày trông rẻ, hoặc cần token trả tiền ngay cho mình."
+   ]
+  },
+  {
+   "p": "Ba dấu hiệu đáng nhìn: doanh thu một tháng không có cú sập vượt **7,4 triệu USD** của tháng 11; phần về người giữ AAVE khác 0; và khoản vay rủi ro 477 triệu USD mà LlamaRisk đề xuất thu hẹp hôm 28/12 giảm dần. Muốn xem ngày nào bên mua hay bên bán chủ động thắng, mở biểu đồ Bong bóng trên đường giá ở [trang AAVE](#token-aave)."
   }
  ],
  "good": [

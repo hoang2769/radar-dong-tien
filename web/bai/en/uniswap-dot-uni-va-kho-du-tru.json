@@ -7,7 +7,7 @@
   "uniswap"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Since late December 2025, part of the trading fees has gone toward burning UNI, and you can verify it on-chain.",
   "On top of a one-time burn of 100 million UNI from the treasury, fees burned about 16.4 million more in a year.",
@@ -16,16 +16,29 @@
  ],
  "body": [
   {
-   "p": "For years, UNI was the textbook case of \"great protocol, useless token\". The exchange handled enormous volume while UNI holders got a vote and nothing else. That changed in late 2025. Now the question is harder: **how much burning is enough?**"
+   "p": "If you have held UNI for years, you know the feeling: huge exchange, useless token. Since late 2025, trading fees have been used to burn UNI, so the old complaint no longer holds. Is {{uniswap.gia}} an opportunity, then, or is the burn still too small? This article scores the first year of burning so you can weigh it yourself."
   },
   {
-   "h": "Where the fees go"
+   "p": "**By the end you will be able to answer:**"
+  },
+  {
+   "ul": [
+    "How much UNI does the burn really remove?",
+    "Why has circulating supply not fallen after a full year?",
+    "Should you value UNI on September revenue or December revenue?"
+   ]
+  },
+  {
+   "h": "1. Where the fees go"
   },
   {
    "p": "Uniswap lets people swap tokens without a middleman. Liquidity providers put tokens into pools for others to trade against, and earn fees. All of those fees used to be theirs. Since the vote known as UNIfication, the protocol takes a share. In v2 pools, for example, it is 0.05% out of the 0.3% fee."
   },
   {
    "p": "Nobody is paid that share directly. It collects in an on-chain jar. Anyone who wants the assets in the jar has to **burn UNI** to claim them. The fuller the jar, the more UNI gets burned. As a holder you receive no cash. You benefit because the total number of UNI goes down."
+  },
+  {
+   "note": "**In plain terms:** the jar is like a prize counter and UNI is the ticket. To take a prize you hand in tickets, and they get shredded. You are not given a prize, but fewer tickets remain."
   },
   {
    "flow": [
@@ -40,7 +53,7 @@
    "id": "uniswap"
   },
   {
-   "h": "One year in: the scorecard"
+   "h": "2. One year in: the scorecard"
   },
   {
    "p": "We read the burn address on Ethereum on Dec 29, 2026 and found about 116.4 million UNI. Take away the 100 million burned straight from the treasury to make up for past years, and about **16.4 million UNI** came from fees. That fits the roughly $74 million in revenue DefiLlama has recorded over the same period."
@@ -78,16 +91,46 @@
    "note": "The 100 million UNI burn came from treasury tokens that were never in the market. It made total supply smaller, but took no UNI away from anyone who might sell."
   },
   {
-   "h": "September was not normal"
+   "h": "3. September was not normal"
   },
   {
    "p": "Midway through 2026, Uniswap landed a new source of fees: Robinhood Chain, the network run by the brokerage Robinhood, which launched on July 1. Nearly all of its liquidity sits on Uniswap. Once fees were switched on there in late July, it became the largest source of UNI burns, and the burn rate roughly doubled."
   },
   {
-   "p": "Monthly revenue went from $4.4 million in July to **$15.3 million in September**, then back to $8.6 million in October, $6.4 million in November and about $6.1 million through Dec 29. Anyone who valued UNI on September paid for a fever. December is closer to reality."
+   "p": "September reached **$15.3 million**, then it fell fast. Anyone who valued UNI on that month paid for a fever. December is closer to reality."
   },
   {
-   "h": "The real upside is in v4"
+   "bar": [
+    [
+     "July",
+     4.4
+    ],
+    [
+     "August",
+     9.3
+    ],
+    [
+     "September",
+     15.3
+    ],
+    [
+     "October",
+     8.6
+    ],
+    [
+     "November",
+     6.4
+    ],
+    [
+     "December, to the 29th",
+     6.1
+    ]
+   ],
+   "t": "Value of UNI burned with fees in 2026, $ million",
+   "u": "M"
+  },
+  {
+   "h": "4. The real upside is in v4"
   },
   {
    "p": "Uniswap v4 now carries almost as much volume as v3: about $23.9 billion versus $24.8 billion in the 30 days to Dec 29, according to DefiLlama. But v4 accounted for only about $0.8 million of burns, against $5.2 million for v3. Similar volume, yet UNI gets more than six times less from v4."
@@ -96,7 +139,47 @@
    "p": "The reason is that v4 fees only started in July, and only on certain types of pools. In November, UNI holders backed extending v4 fees to five more networks in a preliminary vote. If v4 ever pays at close to the v3 rate, revenue could rise substantially without a single new user. That is the best argument the bulls have."
   },
   {
-   "h": "What charging fees costs"
+   "bar": [
+    [
+     "Version v3",
+     5.2
+    ],
+    [
+     "Version v4",
+     0.8
+    ]
+   ],
+   "t": "$ million burned with fees, 30 days to Dec 29, 2026",
+   "u": "M"
+  },
+  {
+   "tb": {
+    "h": [
+     "Date",
+     "What happened"
+    ],
+    "r": [
+     [
+      "Dec 28, 2025",
+      "[100 million UNI burned, fees switched on](https://cointelegraph.com/news/uniswap-executes-100m-uni-burn-after-fee-switch-approval)"
+     ],
+     [
+      "Jul 1, 2026",
+      "[Robinhood Chain opens its mainnet](https://cointelegraph.com/news/robinhood-chain-uniswap-liquidity-uni-burns)"
+     ],
+     [
+      "Jul 27, 2026",
+      "[Fees switched on for Robinhood Chain](https://cointelegraph.com/news/robinhood-chain-uniswap-liquidity-uni-burns)"
+     ],
+     [
+      "Nov 21, 2026",
+      "[Preliminary vote backs v4 fees on five more networks](https://snapshot.box/#/s:uniswapgovernance.eth/proposal/0x28780882407a7a45326f0d72a036c02cb4a48591813d7847afd87e30e8e17f8c)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. What charging fees costs"
   },
   {
    "p": "The protocol's share worries liquidity providers. Founder Hayden Adams says the fee is added on top and does not cut into their earnings. Whichever side you take, one thing is hard to avoid: higher total fees push orders toward cheaper venues. Rival Aerodrome did about $22.7 billion in 30-day volume on its main product line, level with v3 or v4 taken alone."
@@ -106,7 +189,7 @@
    "a": "Not automatically. The burn is a steady buyer, as large as the revenue behind it. If the treasury or early investors sell more at the same time, the price still falls. Compare the burn rate with the UNI entering the market, and never look at the burn column alone."
   },
   {
-   "h": "Check it yourself in three steps"
+   "h": "6. Check it yourself in three steps"
   },
   {
    "ul": [
@@ -119,7 +202,7 @@
    "p": "This works for any token with a burn or a buyback. \"Hundreds of millions of dollars burned\" sounds huge, but what matters is the burn that **repeats every month** against new supply. For UNI, the one-time burn is close to nine tenths of everything burned so far."
   },
   {
-   "h": "Who is accumulating, who is holding"
+   "h": "7. Who is accumulating, who is holding"
   },
   {
    "p": "The address with the most UNI is the treasury, and spending from it takes a vote. So watching UNI means watching two things: whether large outside wallets are withdrawing from exchanges or depositing, and whether there is a new proposal to spend from the treasury."
@@ -133,7 +216,16 @@
    "id": "uniswap"
   },
   {
-   "p": "The bottom line: UNI now has real cash flow behind it, but at today's level that cash flow only nearly offsets dilution. It is not enough to create scarcity. Updated numbers are on the [UNI page](#token-uniswap)."
+   "h": "8. Who it suits, who should stay away"
+  },
+  {
+   "ul": [
+    "**It suits** people who want exposure to a major decentralized exchange, accept slow gains through the burn, and believe v4 will earn more.",
+    "**Stay away** if you price it on September, or think a token burn means the price must rise."
+   ]
+  },
+  {
+   "p": "Two main signs: 30-day revenue back above **$15 million** without a mania, and circulating supply falling for two straight quarters. Until both happen, the cash flow only nearly offsets dilution. Also watch for any treasury grant above 16 million UNI. To see which days active buying or selling dominated, open the bubbles on the price chart on the [UNI page](#token-uniswap)."
   }
  ],
  "good": [

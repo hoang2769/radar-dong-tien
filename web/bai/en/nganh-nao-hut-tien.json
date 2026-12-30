@@ -9,7 +9,7 @@
   "catizen"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "On Dec 29, 2026, no sector qualified as \"Money flowing in\". Altcoin volume over the past week was 31% below normal.",
   "Gaming's share of volume rose 30%, but because of one coin, CATI. The sector's total trading volume actually fell.",
@@ -17,6 +17,19 @@
   "Ask two questions of any sector table: how many coins are driving it, and is price going up?"
  ],
  "body": [
+  {
+   "p": "One person says it is AI season, another says gaming, and the coins you hold go nowhere. This article helps you decide whether to rotate into the \"hot\" sector."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "Is money coming into altcoins at all?",
+    "Is the whole sector rising, or just one coin?",
+    "When is it worth rotating?"
+   ]
+  },
   {
    "p": "Open the [Sectors](#sector) page and Gaming is on top at +30%. The natural reflex is to go looking for a gaming coin to buy. Hold on. The number is correct, but it does not mean what you think it means."
   },
@@ -27,16 +40,19 @@
    "p": "The box above shows each sector's latest 7-day price change. All other figures in this article were taken on Dec 29, 2026. Sectors rotate quickly, so check the Sectors page again before you act."
   },
   {
-   "h": "Where Gaming's +30% comes from"
+   "h": "1. Where Gaming's +30% comes from"
   },
   {
    "p": "We measure **share**: how much of total altcoin volume a sector made up over the last 7 days, compared with the 30 days before. Gaming went from 1.3% to 1.7%."
   },
   {
+   "p": "**In plain terms:** if the market loses half its shoppers and your stall loses a third, your share goes up even though you sold less than yesterday."
+  },
+  {
    "p": "But the sector's total trading volume actually **fell**, from an average of $136M to $123M a week. Its share rose only because everything else dropped more. And of that $123M, Catizen (CATI) alone accounts for **$37M**, when it normally trades under $3M a week. The median gaming coin lost 0.7% on the week. We label Gaming \"Busy but not rising\"."
   },
   {
-   "h": "The bigger picture: less money overall"
+   "h": "2. The bigger picture: less money overall"
   },
   {
    "p": "Altcoin volume over 7 days was 31% below normal. The year-end holidays may explain part of it, but we cannot separate that out. Total stablecoin supply, the cash waiting inside crypto, is $281B, down 0.5% in 30 days. Only 101 of 413 coins rose over 30 days. When the pie shrinks, the sector \"attracting money\" is often just the one losing less."
@@ -100,7 +116,7 @@
    "p": "One coin can belong to several sectors, so the shares add up to more than 100%. The last column is market buys minus market sells on the spot exchanges we track."
   },
   {
-   "h": "Three places worth a closer look"
+   "h": "3. Three places worth a closer look"
   },
   {
    "p": "**Perpetual DEXs.** This sector had the largest positive net market buying over 30 days. But **$22.2M of the $23.2M** was Hyperliquid (HYPE). There is real revenue behind it: the protocol took in $85.3M over 30 days, all of it recorded as going to token holders, which annualizes to about 6.4% of market cap. HYPE rose 7.3% while Bitcoin fell 18.2%."
@@ -141,7 +157,7 @@
    "t": "One coin's share of its sector's 7-day volume"
   },
   {
-   "h": "How to read a sector table"
+   "h": "4. How to read a sector table"
   },
   {
    "flow": [
@@ -155,7 +171,7 @@
    "p": "These four questions are our own rule of thumb for filtering out mistakes. Only when all four say yes would we call it money flowing into a sector. If the third fails, you are looking at one coin, so judge that coin on its own. Buy the whole basket because the sector looks \"hot\" and you will mostly own coins nobody is buying."
   },
   {
-   "h": "What this article cannot tell you"
+   "h": "5. What this article cannot tell you"
   },
   {
    "ul": [
@@ -167,6 +183,16 @@
   {
    "q": "Share is rising but price is not. Good or bad?",
    "a": "Unclear. Large players could be accumulating, or they could be selling to newcomers. In our [signal tests](#check), coins with a volume surge and no price rise beat the market by 0.6% over the past year but lagged by 3.3% over the three years before, so it cannot be used to predict anything."
+  },
+  {
+   "h": "6. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "When a sector looks hot, open it and count the coins that are rising. Fewer than **3** means you should judge that coin alone.",
+    "Don't rotate just because share is up. Wait until the median coin rises too.",
+    "While total stablecoin supply is lower than 30 days ago, assume no new money, only money moving around."
+   ]
   },
   {
    "note": "\"Which sector is hot?\" tends to end in chasing. \"Which coin is driving it, and why?\" is a better question."

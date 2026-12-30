@@ -7,7 +7,7 @@
   "bitcoin"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Ngày 29/12/2026 giá khoảng $48.283, thấp hơn đỉnh tháng 10/2025 khoảng 62%.",
   "Giá vốn trung bình của toàn mạng là $49.362, nên người nắm giữ tính chung đang lỗ nhẹ.",
@@ -15,6 +15,19 @@
   "Lượng coin của người giữ lâu đang giảm mạnh, và chưa rõ bao nhiêu phần là bán thật."
  ],
  "body": [
+  {
+   "p": "Bạn cầm Bitcoin đang lỗ, hoặc cầm tiền mặt mà sợ lỡ đáy. Bài này giúp bạn quyết định nên mua từng phần hay chờ, và chờ tới con số nào."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Giá đang rẻ hay đắt so với số tiền người khác đã trả?",
+    "Vùng này từng kéo dài bao lâu?",
+    "Số nào cho biết đáy đã qua, số nào báo còn rơi?"
+   ]
+  },
   {
    "p": "Có người bảo Bitcoin đã rẻ, có người bảo còn rơi nữa. Cả hai đều có thể nói rất thuyết phục nếu chỉ chọn một biểu đồ. Cách hữu ích hơn là biết giá đang đứng ở đâu so với **số tiền mọi người đã bỏ ra**, rồi thống nhất trước xem con số nào sẽ khiến mình đổi ý."
   },
@@ -26,7 +39,7 @@
    "p": "Các con số trong bài chụp ngày 28 và 29/12/2026. Ô ở trên và trang [Bitcoin](#cycle) luôn mới hơn."
   },
   {
-   "h": "Bậc thang giá vốn"
+   "h": "1. Bậc thang giá vốn"
   },
   {
    "tb": {
@@ -68,7 +81,10 @@
    "p": "Giá vốn trung bình là giá của mỗi đồng Bitcoin ở lần chuyển gần nhất, đem cộng lại rồi chia đều. Giá thị trường thấp hơn mốc này nghĩa là tính chung cả mạng đang lỗ, dù 54% số coin vẫn còn lãi vì được mua từ lâu với giá thấp."
   },
   {
-   "h": "Các lần trước kéo dài bao lâu"
+   "p": "**Hiểu đơn giản:** cả một khu phố mua nhà với giá trung bình 5 tỷ, giờ nhà bán 4,9 tỷ. Người mua từ lâu vẫn lãi, nhưng tính chung cả phố đang lỗ."
+  },
+  {
+   "h": "2. Các lần trước kéo dài bao lâu"
   },
   {
    "tb": {
@@ -113,7 +129,10 @@
    "p": "Điểm rẻ đắt của web, gộp 7 chỉ số, đang ở **7/100**. Trong quá khứ, các tuần từ 20 điểm trở xuống có 91% lần giá cao hơn sau một năm, lần xấu nhất lỗ 13,6%. Nghe rất hấp dẫn, nhưng 53 tuần đó thực ra chỉ gom lại thành 4 đợt. Bốn lần thì chưa đủ để gọi là quy luật."
   },
   {
-   "h": "Hai dấu hiệu đang chọi nhau"
+   "live": "nhiet"
+  },
+  {
+   "h": "3. Hai dấu hiệu đang chọi nhau"
   },
   {
    "p": "**Người giữ lâu.** Trong 30 ngày, lượng coin nằm im trên 5 tháng giảm từ 16,09 xuống 14,32 triệu BTC, mất 1,77 triệu. Nếu tất cả là bán thật thì đây là đợt xả rất lớn. Nhưng con số này tính cả lúc sàn và quỹ dời ví. Tháng 11/2025 nó từng tụt 527.600 BTC trong một ngày vì [Coinbase đổi ví](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/), giá không nhúc nhích. Điều chắc hơn là có người đang bán lỗ: riêng ngày 28/12, khoản lỗ được chốt là **$2,46 tỷ**."
@@ -136,7 +155,7 @@
    "t": "Bitcoin ETF tại Mỹ, đơn vị tỷ USD"
   },
   {
-   "h": "Kịch bản 1: đáy đang hình thành"
+   "h": "4. Kịch bản 1: đáy đang hình thành"
   },
   {
    "ul": [
@@ -147,7 +166,7 @@
    ]
   },
   {
-   "h": "Kịch bản 2: còn một chặng xuống"
+   "h": "5. Kịch bản 2: còn một chặng xuống"
   },
   {
    "ul": [
@@ -159,7 +178,7 @@
    "p": "Để hình dung độ sâu: nếu lặp lại mức thấp nhất của 2022 so với giá vốn thì giá vào khoảng $38.900, của 2015 thì khoảng $33.500. Đó là phép nhân để bạn biết khoản lỗ có thể lớn cỡ nào, **không phải dự báo**."
   },
   {
-   "h": "Dùng vào quyết định ra sao"
+   "h": "6. Dùng vào quyết định ra sao"
   },
   {
    "flow": [
@@ -175,6 +194,16 @@
   {
    "q": "Vậy bây giờ có phải là đáy không?",
    "a": "Không ai biết, và web cũng không. Dữ liệu chỉ nói giá đang ở vùng rẻ so với lịch sử, còn vùng rẻ thì có thể kéo dài nhiều tháng và còn rẻ hơn."
+  },
+  {
+   "h": "7. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "Đang có tiền mặt: chia ra ít nhất 4 phần, đừng dồn hết vào một mức giá.",
+    "Tuần nào giá đóng cửa trên **$49.400** thì chấm một điểm cho kịch bản tạo đáy, dưới **$46.300** thì chấm cho kịch bản rơi thêm.",
+    "Quỹ ETF phải hút ròng nhiều tuần liền mới đáng tin, hai phiên chưa nói lên gì."
+   ]
   },
   {
    "note": "Giá đang kẹp giữa $46.300 và $56.900. Ra khỏi khoảng này theo giá đóng tuần thì mới đáng đổi quan điểm."

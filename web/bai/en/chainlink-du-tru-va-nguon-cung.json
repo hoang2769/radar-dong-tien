@@ -7,7 +7,7 @@
   "chainlink"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "The Chainlink Reserve held about 7.5 million LINK on Dec 29, 2026, less than 1% of circulating supply.",
   "Circulating supply grew by almost 70 million LINK in one year, more than 9 times the entire reserve.",
@@ -16,10 +16,20 @@
  ],
  "body": [
   {
-   "p": "LINK holders know the frustration: the partner list is full of giants, yet the token sits at {{chainlink.gia}}, {{chainlink.d30}} over 30 days. The usual explanation is that the market does not get it. There is a simpler one, and you can check it yourself with subtraction."
+   "p": "Holding LINK is tiring in one particular way: every week brings another big-name partner, yet the token sits at {{chainlink.gia}}, {{chainlink.d30}} over 30 days. Do you keep holding because \"the market does not get it\", or is there a reason the headlines leave out? This article gives you one subtraction to help you decide."
   },
   {
-   "h": "What Chainlink sells"
+   "p": "**By the end you will be able to answer:**"
+  },
+  {
+   "ul": [
+    "Does money from big clients actually reach the LINK token?",
+    "How much LINK is bought each year, and how much is released?",
+    "When is a partnership worth believing in?"
+   ]
+  },
+  {
+   "h": "1. What Chainlink sells"
   },
   {
    "p": "A blockchain does not know the price of ETH today, cannot tell whether a fund really holds its assets, and cannot talk to another blockchain. Chainlink sells exactly those three things: **price feeds, proof of reserves and cross-chain messaging**. For a lending market, a few minutes of bad prices is enough to lose money, so it pays to use the provider with the longest record."
@@ -31,7 +41,7 @@
    "p": "Its cross-chain business grew on someone else's accident. Kelp lost about $292 million through a LayerZero bridge that relied on a single verifier. Afterwards Kelp, Kraken and several other projects moved to Chainlink's CCIP. Chainlink says CCIP secures more than $84 billion, though that figure is self-reported."
   },
   {
-   "h": "How client money becomes LINK"
+   "h": "2. How client money becomes LINK"
   },
   {
    "p": "Clients can pay in USDC, ETH or ordinary cash. The system converts those payments into LINK and sends it to the **Chainlink Reserve**, launched in August 2025. Chainlink says it does not expect to withdraw from it for multiple years."
@@ -48,40 +58,39 @@
    "p": "This is where many people get confused. Data dashboards label this money as holder revenue. In practice you do not receive a cent. What you get is indirect: a steady buyer in the market that is not selling for now. The reserve still belongs to Chainlink."
   },
   {
+   "note": "**In plain terms:** a company uses sales revenue to buy back its own shares and locks them in a safe. Sounds great. But at the same time, it takes 9 times as many old shares out of storage and puts them into circulation. Your slice still gets smaller."
+  },
+  {
    "live": "doanhthu",
    "id": "chainlink"
   },
   {
-   "h": "The subtraction missing from the headlines"
+   "h": "3. The subtraction missing from the headlines"
   },
   {
    "p": "We read the reserve's balance directly on Ethereum on Dec 29, 2026: about **7.51 million LINK** after almost 17 months of accumulation. Over the past year, CoinGecko's circulating supply went from roughly 708 million to 778 million."
   },
   {
-   "tb": {
-    "h": [
-     "Item",
-     "LINK"
+   "bar": [
+    [
+     "Reserve after 17 months",
+     7.5
     ],
-    "r": [
-     [
-      "Reserve balance, Aug 2025 to Dec 29, 2026",
-      "about 7.5 million"
-     ],
-     [
-      "Added to circulating supply in 1 year",
-      "about 69.9 million"
-     ],
-     [
-      "Increase recorded on Oct 10, 2026 alone",
-      "18.75 million"
-     ],
-     [
-      "Increase recorded on Dec 20, 2026 alone",
-      "11.25 million"
-     ]
+    [
+     "Added to circulation in 1 year",
+     69.9
+    ],
+    [
+     "Increase on Oct 10, 2026",
+     18.75
+    ],
+    [
+     "Increase on Dec 20, 2026",
+     11.25
     ]
-   }
+   ],
+   "t": "Bought versus released, million LINK",
+   "u": "M"
   },
   {
    "p": "The late December increase alone was larger than everything the reserve has collected since launch. This is LINK the project held from the start and releases over time. Entering circulation does not mean it is sold right away, but new buyers have to be strong enough to absorb the difference."
@@ -94,7 +103,7 @@
    "note": "Total supply is still 1 billion LINK. Holders are diluted because the non-circulating part is being released. {{chainlink.luuhanh}} is already out."
   },
   {
-   "h": "Is revenue growing fast enough to close the gap?"
+   "h": "4. Is revenue growing fast enough to close the gap?"
   },
   {
    "p": "Not yet. DefiLlama's monthly data shows inflows to the reserve ranging from about $4.4 million to $5.8 million a month in 2026. January was $5.7 million and November was $4.4 million. In between came a run of big news: DTCC, the US securities depository, picked Chainlink for its collateral network, Kraken moved to CCIP, and CCIP 2.0 launched."
@@ -107,19 +116,53 @@
    "a": "Wait one or two months and reopen the revenue chart. A partnership that brings in money should lift the monthly bars. So far in 2026, none has done that in a lasting way."
   },
   {
-   "h": "Why the customer payments are hard to see"
+   "h": "5. Key dates in 2026"
+  },
+  {
+   "tb": {
+    "h": [
+     "Date",
+     "What happened"
+    ],
+    "r": [
+     [
+      "May 12",
+      "[DTCC says it will use Chainlink for its collateral network](https://cointelegraph.com/news/dtcc-to-use-chainlink-to-power-247-collateral-management-network)"
+     ],
+     [
+      "May 14",
+      "[Kraken moves to CCIP](https://cointelegraph.com/news/kraken-joins-layerzero-exodus-switching-chainlink-ccip)"
+     ],
+     [
+      "Sep 28",
+      "[CCIP 2.0 launches](https://decrypt.co/379463/chainlink-institutions-add-bridge-checks-kelp-hack)"
+     ],
+     [
+      "Oct 10",
+      "[Circulating supply rises by 18.75 million LINK](https://www.coingecko.com/en/coins/chainlink)"
+     ],
+     [
+      "Dec 15",
+      "[Aave's risk adviser proposes ending LINK borrowing on some networks](https://cointelegraph.com/news/aave-proposal-scale-back-token-borrowing-risks-revenue)"
+     ],
+     [
+      "Dec 20",
+      "[Circulating supply rises by another 11.25 million LINK](https://www.coingecko.com/en/coins/chainlink)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "6. Why the customer payments are hard to see"
   },
   {
    "p": "Chainlink's work happens behind the scenes. When you borrow on Aave, it is Chainlink price data that decides when your loan gets liquidated. In early December 2026, as ETH fell hard, a Chainlink mechanism helped recapture about 3,370 ETH for Aave across three networks. The sources we read do not say how much of that Chainlink kept, so we will not guess."
   },
   {
-   "p": "That example shows the strength and the weakness together. The strength is that the service is wired into places where big money sits. The weakness is that each deal decides separately how much the client keeps and how much Chainlink earns. LINK holders only see the end result: how much LINK lands in the reserve."
-  },
-  {
    "p": "So rather than trying to price every partnership, treat the reserve as the scoreboard. It is topped up once a week. In December the deposits were remarkably even, at about $1.1 million each."
   },
   {
-   "h": "Who is accumulating, who is distributing"
+   "h": "7. Who is accumulating, who is distributing"
   },
   {
    "p": "One detail stands out in the list of top holders: several contracts each hold almost exactly 3% of the LINK on Ethereum. Such an even split looks more like project reserves than investors. Those addresses carry no official label, so this is our inference, but do not count them as whales accumulating."
@@ -132,10 +175,16 @@
    "p": "LINK held on exchanges is the more useful number. If exchange balances climb after a supply release, selling pressure is getting close. If they keep falling, someone is absorbing it."
   },
   {
-   "h": "What would prove this wrong"
+   "h": "8. Who it suits, who should stay away"
   },
   {
-   "p": "The argument here is that the company is strong, but the token is being diluted faster than it is being bought. It breaks if revenue into the reserve steps up to a new level, or if the project stops releasing supply. At current levels, buying would have to grow about tenfold to offset the 2026 pace of releases. Follow it on the [LINK page](#token-chainlink)."
+   "ul": [
+    "**It suits** people who believe the institutional business needs years to pay off and can live with dilution while they wait.",
+    "**Stay away** if you buy on partnership news and expect the price to react within weeks."
+   ]
+  },
+  {
+   "p": "The argument here is that the company is strong, but the token is being diluted faster than it is being bought. It breaks if revenue into the reserve holds above **$10 million a month**, or if circulating supply stays flat for two straight quarters. At the 2026 pace of releases, buying would have to grow about tenfold to keep up. See whether active buyers or sellers won each day with the bubbles on the price chart on the [LINK page](#token-chainlink)."
   }
  ],
  "good": [
@@ -198,6 +247,10 @@
   [
    "CoinGecko: LINK supply",
    "https://www.coingecko.com/en/coins/chainlink"
+  ],
+  [
+   "Cointelegraph, Dec 15, 2026: proposal to end LINK borrowing on some Aave markets",
+   "https://cointelegraph.com/news/aave-proposal-scale-back-token-borrowing-risks-revenue"
   ]
  ]
 }

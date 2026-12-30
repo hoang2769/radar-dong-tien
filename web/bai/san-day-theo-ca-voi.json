@@ -1,36 +1,59 @@
 {
  "slug": "san-day-theo-ca-voi",
  "title": "Săn đáy theo cá voi: dấu gom nào thật, dấu nào giả",
- "sum": "Token rời sàn nhiều chưa chắc là cá voi đang gom. Bài này soi hai coin có điểm gom rất cao hôm 29/12/2026 để thấy vì sao cả hai đều chưa đáng tin, rồi rút ra 5 bước tự kiểm.",
+ "sum": "Token rời sàn nhiều chưa chắc là cá voi đang gom. Bài này soi các coin có điểm gom cao ngày 30/12/2026, kể cả một lần chính web tính sai, rồi rút ra 5 bước tự kiểm.",
  "type": "Săn coin",
  "coin": [
+  "0x",
+  "space-id",
   "banana-gun",
-  "falcon-finance-ff",
-  "spark-2"
+  "falcon-finance-ff"
  ],
- "date": "2026-12-29",
- "min": 5,
+ "date": "2026-12-30",
+ "min": 6,
  "key": [
   "Rút khỏi sàn chỉ nói token đổi chỗ, không nói ai rút và rút để làm gì.",
-  "Ba dấu giả hay gặp nhất: sàn đổi ví, đội dự án hoặc nhà tạo lập chuyển ví, và ví lưu ký chuyển hộ khách.",
+  "Web từng chấm BANANA 88 điểm vì đếm trùng một lệnh. Đã sửa, nay còn 62 điểm.",
   "Dấu đáng xem là khi nhiều ví cùng rút trong nhiều ngày, giá thôi thủng đáy và không có đợt mở khóa nào sắp tới.",
   "Giá đóng cửa ngày dưới đáy 30 ngày thì coi như nhận định gom đã sai."
  ],
  "body": [
   {
-   "p": "Hôm 29/12/2026, Banana Gun (BANANA) có điểm gom **88/100**, cùng BIO cao nhất bảng. Trong khoảng 3 ngày, số BANANA rút khỏi sàn nhiều hơn số nạp vào **$1,04 triệu**, bằng 20,1% lượng còn nằm trên sàn. Giá tăng 47,5% trong 24 giờ. Nhìn vào ai cũng muốn mua ngay."
+   "p": "Bạn thấy tin \"cá voi vừa rút token khỏi sàn\" và phân vân có nên mua theo không. Bài này giúp bạn quyết định dấu gom nào đáng xem tiếp, dấu nào nên bỏ qua ngay."
   },
   {
-   "p": "Mở từng lệnh ra thì khác hẳn. Gần như toàn bộ số đó đến từ **một ví duy nhất**, rút hai lần từ Binance, cách nhau 96 giây, tổng cộng $958.889. Trước đó web chưa thấy ví này nạp rút sàn lần nào trong mấy ngày dữ liệu đang có. Lúc web kiểm tra lại, ví này không còn khoản BANANA nào từ $1.000 trở lên. Vậy đây là người gom, là đội dự án, hay một bên giữ hộ? Chưa biết. Điểm 88 không trả lời được câu đó."
+   "p": "**Bài này trả lời:**"
   },
   {
-   "h": "Vì sao rút khỏi sàn được coi là dấu gom"
+   "ul": [
+    "Rút khỏi sàn khi nào là gom, khi nào chỉ là đổi ví?",
+    "Gom thật rồi thì giá có chắc lên không?",
+    "Mua theo thì sai ở giá nào phải thoát?"
+   ]
   },
   {
-   "p": "Muốn bán nhanh thì token phải nằm trên sàn. Người mua rồi rút về ví riêng thường định giữ, nên hàng sẵn để bán bớt đi. Lập luận đó hợp lý, nhưng nó đứng trên một giả định: người rút là **người mua**. Khi giả định sai thì con số lớn cỡ nào cũng vô nghĩa."
+   "h": "1. Chuyện BANANA, và chỗ web đã sai"
   },
   {
-   "h": "Ba loại dấu giả"
+   "p": "Hôm 29/12/2026, web chấm Banana Gun (BANANA) **88/100** điểm gom và ghi rằng một ví đã rút hai lần từ Binance, tổng $958.889. Con số đó **sai**. Lệnh thật chỉ có một: 189.879 token, khoảng $630 nghìn theo giá ngày 30/12. Hệ thống đọc lại lệnh cũ và cộng nó hai lần."
+  },
+  {
+   "p": "Chúng tôi đã sửa lỗi đếm trùng, đồng thời hạ điểm khi một ví chiếm hơn nửa lượng rút. BANANA nay còn **62 điểm**. Trong khoảng 32 giờ, lượng rút nhiều hơn lượng nạp $373 nghìn, bằng 7,0% số đang nằm trên sàn. Riêng ví kia rút nhiều hơn cả con số ròng đó: bỏ nó ra thì BANANA đang được nạp lên sàn, không phải rút về."
+  },
+  {
+   "p": "Người đó mua để giữ, là đội dự án, hay chỉ đổi ví? Chưa biết. Điểm gom không trả lời được câu này, kể cả khi tính đúng."
+  },
+  {
+   "h": "2. Vì sao rút khỏi sàn được coi là dấu gom"
+  },
+  {
+   "p": "Muốn bán nhanh thì token phải nằm trên sàn. Người mua rồi rút về ví riêng thường định giữ, nên hàng sẵn để bán bớt đi. Lập luận đó đứng trên một giả định: người rút là **người mua**."
+  },
+  {
+   "p": "**Hiểu đơn giản:** hàng rời kệ siêu thị có thể do khách mua về, cũng có thể do siêu thị chuyển kho. Nhìn kệ trống thì chưa biết là chuyện nào."
+  },
+  {
+   "h": "3. Ba loại dấu giả"
   },
   {
    "tb": {
@@ -59,71 +82,115 @@
    }
   },
   {
-   "p": "Ví dụ rõ nhất nằm ngay trong dữ liệu Bitcoin của web. Ngày 22/11/2025, lượng BTC của người giữ lâu tụt **527.600 BTC** chỉ trong một ngày, hôm sau tụt thêm 152.300 BTC. Nếu là bán thật thì khó mà giá đứng yên. Thực tế giá đi từ $84.887 lên $84.930. Hôm đó Coinbase báo đang [chuyển coin sang ví nội bộ mới](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/) theo kế hoạch."
+   "p": "Ngày 22/11/2025, lượng BTC của người giữ lâu tụt **527.600 BTC** chỉ trong một ngày, mà giá vẫn đi từ $84.887 lên $84.930. Không phải bán: Coinbase đang [chuyển coin sang ví nội bộ mới](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/)."
   },
   {
-   "p": "Tuần này cũng có chuyện tương tự. Cộng thô 7 ngày tới 28/12/2026 thì $4,84 tỷ Bitcoin rời sàn. Nhưng riêng hai ngày 23 và 24/12 đã chiếm $4,38 tỷ. Hai ngày đó lệch quá xa mức thường, nghi là sàn đổi ví, nên web bỏ ra. Còn lại **$462 triệu**. Hai con số cách nhau hơn 10 lần, và người đăng tin thường chọn số to."
+   "p": "Tháng này cũng vậy. Cộng thô 7 ngày tới 28/12/2026 thì $4,84 tỷ Bitcoin rời sàn. Riêng hai ngày 23 và 24/12 đã chiếm $4,38 tỷ, lệch quá xa mức thường nên web nghi là sàn đổi ví và bỏ ra. Còn lại **$462 triệu**, nhỏ hơn 10 lần. Người đăng tin thường chọn số to."
   },
   {
-   "h": "Gom thật vẫn có thể lỗ"
+   "h": "4. Hai coin đang được web xếp vào nhóm Đang gom"
   },
   {
-   "p": "Falcon Finance (FF) có điểm gom 84, với 10% lượng trên sàn được rút ra trong 3 ngày. Cùng lúc đó giá đã giảm 70% trong 30 ngày, và khoảng ngày 2/1/2027 dự kiến có thêm token bằng **5,4% lượng lưu hành** được mở khóa. Vì vậy web xếp FF vào nhóm \"Trái chiều\" thay vì \"Đang gom\". Có người rút về không có nghĩa là đủ sức đỡ lượng hàng sắp ra."
+   "p": "Ngày 30/12, cả bảng chỉ có hai coin đủ điều kiện: 0x (ZRX) và SPACE ID (ID). Cả hai đã rơi hơn một nửa từ đỉnh 6 tháng và chưa thủng đáy 30 ngày."
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Điểm gom",
+     "Rút ròng so với lượng trên sàn",
+     "Từ đỉnh 6 tháng",
+     "Đáy 30 ngày"
+    ],
+    "r": [
+     [
+      "ZRX",
+      "86",
+      "9,2%",
+      "−51,6%",
+      "$0,0606"
+     ],
+     [
+      "ID",
+      "62",
+      "23,7%",
+      "−54,5%",
+      "$0,016"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "gia",
+   "id": "0x"
+  },
+  {
+   "p": "Ví lớn nhất chiếm 25% lượng rút ròng của ZRX và 11% của ID, tức không phải chuyện của một người. Dù vậy web vẫn ghi độ tin cậy **thấp**, vì mới có khoảng 32 giờ dữ liệu cho hai coin này, và nội tại của cả hai đều dưới mức 60."
+  },
+  {
+   "p": "Nhóm này đổi rất nhanh. Hôm 29/12 coin duy nhất trong nhóm là Spark (SPK). Hôm sau lượng rút ròng của nó chỉ còn 1,7% số trên sàn và nó rời danh sách."
+  },
+  {
+   "h": "5. Gom thật vẫn có thể lỗ"
+  },
+  {
+   "p": "Falcon Finance (FF) có điểm gom 84, với 14,4% lượng trên sàn được rút ra. Nhưng giá đã giảm **71%** trong 30 ngày và vẫn đang thủng đáy. Ngày 30/12, lượng lưu hành tăng thêm 209 triệu token, bằng 5,6% lượng cũ. Có người rút về không có nghĩa là đủ sức đỡ hàng mới ra. Web gọi trường hợp này là \"Gom nhưng còn rơi\"."
   },
   {
    "bar": [
     [
-     "BANANA",
-     88
+     "BIO",
+     87
+    ],
+    [
+     "ZRX",
+     86
     ],
     [
      "FF",
      84
     ],
     [
-     "SPK",
-     78
+     "BANANA",
+     62
+    ],
+    [
+     "ID",
+     62
     ]
    ],
    "u": "",
-   "t": "Điểm gom ngày 29/12/2026"
+   "t": "Điểm gom ngày 30/12/2026"
   },
   {
-   "p": "Cả bảng hôm đó chỉ có đúng một coin đủ điều kiện \"Đang gom\" là Spark (SPK): đã rơi 45% từ đỉnh 6 tháng, ngừng thủng đáy, 3,8% lượng trên sàn được rút ra. Độ tin cậy web ghi cho SPK vẫn ở mức **thấp**. Ở phía ngược lại có 9 coin mang nhãn \"Nguy cơ xả\"."
-  },
-  {
-   "live": "gom",
-   "id": "spark-2"
-  },
-  {
-   "h": "Tự kiểm trong 5 phút"
+   "h": "6. Tự kiểm trong 5 phút"
   },
   {
    "flow": [
     "Mở Săn đáy, chỉ xem nhóm Đang gom",
-    "Vào trang coin, xem bao nhiêu ví đang rút",
+    "Vào trang coin, xem bong bóng trên đường giá",
     "Bấm vào ví lớn nhất, xem nhãn và lịch sử",
     "Đối chiếu lịch mở khóa 30 ngày tới",
     "Ghi giá phải thoát trước khi mua"
    ]
   },
   {
-   "p": "Bước 2 và 3 loại được nhiều nhất. Một ví chiếm hơn nửa lượng rút thì nên chờ thêm vài ngày xem có ai khác rút theo không. Trang [Bóng gom hàng](#bong) và [Nạp rút sàn](#exflow) cho biết lượng rút, còn [Lệnh lớn](#whales) cho biết ví nào làm."
+   "p": "Bong bóng trên đường giá cho thấy ngày nào ví lớn gom hay xả, ngay tại mức giá của ngày đó. Xem ở [trang ZRX](#token-0x) hoặc trang [Bóng gom hàng](#bong). Coin mới theo dõi thì còn ít bong bóng. Muốn biết ví nào làm thì mở [Lệnh lớn](#whales)."
   },
   {
-   "h": "Khi nào thì bỏ"
+   "h": "7. Việc nên làm và dấu hiệu theo dõi"
   },
   {
    "ul": [
-    "Giá đóng cửa ngày **dưới đáy 30 ngày**. Với SPK hôm 29/12/2026 là $0,010867.",
-    "Token quay lại sàn: lượng nạp vượt lượng rút trong cùng khung thời gian.",
-    "Xuất hiện kỳ mở khóa từ 3% lưu hành trong 14 ngày tới mà lúc mua bạn chưa tính.",
-    "Giá đã chạy mạnh rồi bạn mới thấy tin. Lúc đó web gọi là \"Đang kéo\", mua là mua đuổi."
+    "Một ví chiếm **hơn nửa** lượng rút thì chờ thêm vài ngày xem có ai rút theo không.",
+    "Giá đóng cửa ngày **dưới đáy 30 ngày** thì bỏ: ZRX là $0,0606, ID là $0,016.",
+    "Token quay lại sàn, hoặc có kỳ mở khóa từ 3% lưu hành trong 14 ngày tới, thì xem lại từ đầu.",
+    "Thấy nhãn \"Đang kéo\" nghĩa là giá đã chạy. Mua lúc đó là mua đuổi."
    ]
   },
   {
    "q": "Tín hiệu gom này đã được chứng minh chưa?",
-   "a": "Chưa. Sổ chấm điểm của web mới mở từ 28/12/2026 nên chưa có kết quả 7 ngày nào. Dữ liệu nạp rút cũng mới có khoảng 3 ngày, không đủ để thử lại quá khứ. Thứ đã thử được là lệnh mua ròng trên sàn, và nó không có tác dụng: năm qua hơn thị trường 0,9%, ba năm trước đó kém 1,2%."
+   "a": "Chưa. Sổ chấm điểm của web mới mở từ 28/12/2026 nên chưa có kết quả 7 ngày nào. Dữ liệu nạp rút cũng quá ngắn để thử lại quá khứ. Thứ đã thử được là lệnh mua ròng trên sàn, và nó không có tác dụng: năm qua hơn thị trường 0,9%, ba năm trước đó kém 1,2%."
   },
   {
    "note": "Dùng dấu gom để chọn coin nào đáng xem kỹ. Nó chưa đủ để quyết định mua, và càng không đủ để bỏ qua cắt lỗ."
@@ -133,8 +200,8 @@
  "bad": [],
  "watch": [
   [
-   "Số ví cùng rút",
-   "Một ví chiếm hơn nửa thì chờ thêm"
+   "Ví lớn nhất chiếm bao nhiêu",
+   "Hơn nửa lượng rút thì chờ thêm"
   ],
   [
    "Mở khóa 14 ngày tới",

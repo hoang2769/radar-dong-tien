@@ -7,7 +7,7 @@
   "aave"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "December 2026 revenue was unusually high because of five days of heavy liquidations, not because lending grew steadily.",
   "Aave's revenue goes to a treasury that AAVE holders govern by vote. It does not flow into anyone's wallet on its own.",
@@ -16,13 +16,26 @@
  ],
  "body": [
   {
-   "p": "Open the fundamentals panel for AAVE and you will see 30-day revenue of **{{aave.doanhthu}}** next to a market cap of {{aave.vonhoa}}. At a glance, that makes it one of the cheapest tokens in DeFi. Before you believe it, ask one question: will that revenue show up again next month?"
+   "p": "You hold AAVE, or it caught your eye because it looks cheap: 30-day revenue of **{{aave.doanhthu}}** against a market cap of {{aave.vonhoa}}. With that much coming in, the price has not followed. Is the market missing something, or is that revenue number misleading? This article helps you decide how much of it to believe."
   },
   {
-   "h": "What Aave does that people pay for"
+   "p": "**By the end you will be able to answer:**"
+  },
+  {
+   "ul": [
+    "Will that revenue show up again next month?",
+    "Does the money Aave earns reach AAVE holders?",
+    "Which number tells you AAVE is really getting stronger?"
+   ]
+  },
+  {
+   "h": "1. What Aave does that people pay for"
   },
   {
    "p": "Aave is a lending market with no bank in the middle. People with USDC or ETH deposit it to earn interest. People who need cash post coins as collateral and borrow against them. A loan is always smaller than its collateral, so when prices fall past a threshold, the protocol lets someone else repay the debt and take the collateral at a discount. That is a **liquidation**."
+  },
+  {
+   "note": "**In plain terms:** Aave works like a pawn shop. You hand over a $50,000 car to borrow $30,000. If the car loses value and gets close to what you owe, the shop sells it, recovers its money and takes a fee on top. A month with many cars sold is a great month for the shop, but nobody expects it every month."
   },
   {
    "p": "Aave lives on two income streams. The steady one is a cut of the interest borrowers pay. The lumpy one is a share of liquidations, which only gets big when the market crashes. The rest, which is most of the money, belongs to depositors."
@@ -40,7 +53,7 @@
    "id": "aave"
   },
   {
-   "h": "December, one day at a time"
+   "h": "2. December, one day at a time"
   },
   {
    "p": "DefiLlama's daily data puts Aave's revenue from Dec 2 to Dec 6, 2026 at about **$12.9 million** combined. The whole month through Dec 29 comes to about $20.9 million. Five days made up more than six tenths of it. On the quiet days that followed, Aave earned roughly $125,000 to $250,000 a day."
@@ -49,30 +62,34 @@
    "p": "What happened? ETH lost about 17% in 48 hours. Cointelegraph counted more than 3,200 liquidations covering over $370 million of debt on Ethereum. Aave had a great week because its borrowers had a terrible one."
   },
   {
-   "tb": {
-    "h": [
-     "Month (2026)",
-     "Revenue kept by Aave"
+   "bar": [
+    [
+     "July",
+     4.7
     ],
-    "r": [
-     [
-      "July",
-      "about $4.7 million"
-     ],
-     [
-      "September",
-      "about $5.8 million"
-     ],
-     [
-      "November",
-      "about $7.4 million"
-     ],
-     [
-      "December, through the 29th",
-      "about $20.9 million"
-     ]
+    [
+     "August",
+     5.2
+    ],
+    [
+     "September",
+     5.8
+    ],
+    [
+     "October",
+     6.2
+    ],
+    [
+     "November",
+     7.4
+    ],
+    [
+     "December, to the 29th",
+     20.9
     ]
-   }
+   ],
+   "t": "Revenue kept by Aave in 2026, $ million",
+   "u": "M"
   },
   {
    "note": "Liquidation revenue is real, but it does not repeat on schedule. To value AAVE, look at quiet months such as July through November. Do not multiply the best month by twelve."
@@ -81,7 +98,7 @@
    "p": "In fairness, the baseline is rising too. From July to November, every month brought in more than the one before. That is the part worth tracking, even if it is far less exciting."
   },
   {
-   "h": "Does any of it reach AAVE holders?"
+   "h": "3. Does any of it reach AAVE holders?"
   },
   {
    "p": "AAVE holders control the treasury through their votes. In April 2026 they approved the Aave Will Win framework, which commits 100% of revenue from Aave-branded products to that treasury. Before that, income from the main web interface went to the company, Aave Labs. This is real progress: the money now has one destination."
@@ -97,7 +114,44 @@
    "id": "aave"
   },
   {
-   "h": "Kelp: why the treasury has to pay debts first"
+   "h": "4. Key dates in 2026"
+  },
+  {
+   "tb": {
+    "h": [
+     "Date",
+     "What happened"
+    ],
+    "r": [
+     [
+      "Apr 4",
+      "[Aave Will Win framework approved](https://snapshot.box/#/s:aavedao.eth/proposal/0x35901c1a7cd2baf56dfd120024793b30dd73c52e1c0a9810ff78efbca3b5fbcb)"
+     ],
+     [
+      "Apr 18",
+      "[Kelp bridge exploited, Aave left with bad debt](https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt)"
+     ],
+     [
+      "Apr 19",
+      "[AAVE buybacks paused](https://snapshot.box/#/s:aavedao.eth/proposal/0x10a2af0110b1ad6f4afd7a3a052b2a119d102cc22949e80e9bbd5132587107c8)"
+     ],
+     [
+      "Jun 25",
+      "[Founder says an automated buyback is being designed](https://cointelegraph.com/news/crypto-valuations-protocol-revenue-token-buybacks)"
+     ],
+     [
+      "Dec 2 to 6",
+      "[ETH drops hard, liquidation fees pour in](https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt)"
+     ],
+     [
+      "Dec 26",
+      "[Up to 39,639 ETH approved to cover bad debt](https://cointelegraph.com/news/aave-approves-up-to-63m-settle-kelp-exploit-debt-ethereum)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. Kelp: why the treasury has to pay debts first"
   },
   {
    "p": "On April 18, 2026, an attacker abused Kelp's cross-chain bridge to create 116,500 rsETH with nothing backing it, then posted 89,567 of them as collateral on Aave to borrow real ETH. Aave's own code was not breached, but Aave was left holding loans nobody would repay. Users pulled about $8.45 billion in two days."
@@ -106,10 +160,10 @@
    "p": "In December, Proposal 565 passed with 99.18% in favor, letting the treasury contribute up to **39,639 ETH** to clear the shortfall on Ethereum. An analysis cited by Cointelegraph put the maximum contribution at about $63 million, leaving roughly $31 million in the treasury, not counting its own AAVE. By comparison, the operating surplus for the year through Dec 14 was $37.9 million."
   },
   {
-   "p": "Put those three numbers side by side and you have the argument of this article: a single incident can cost more than Aave managed to save in almost a full year. AAVE holders benefit from the treasury, and they also stand last in line when there is bad debt."
+   "p": "Put those numbers side by side: a single incident can cost more than Aave managed to save in almost a full year. AAVE holders benefit from the treasury, and they also stand last in line when there is bad debt."
   },
   {
-   "h": "Three money flows to keep separate"
+   "h": "6. Three money flows to keep separate"
   },
   {
    "ul": [
@@ -122,10 +176,10 @@
    "p": "Many bullish takes stop at the second line. To get from line two to line three, the treasury has to cover operating costs, set aside enough for bad debt, and only then buy with what is left. Kelp showed how large the bad debt reserve may need to be. When Proposal 565 passed, nobody had yet answered how much the treasury should hold in stablecoins as a minimum."
   },
   {
-   "h": "Who is buying, who is selling"
+   "h": "7. Who is buying, who is selling"
   },
   {
-   "p": "The panel below comes straight from the chain. As you read it, remember that the largest AAVE wallet is the staking contract, where many holders lock tokens together, not a single whale. AAVE leaving exchanges only tells you that someone withdrew. It does not prove they plan to hold."
+   "p": "The first part of the panel below shows active buying and selling on Binance, and the rest is wallet data from the chain. As you read it, remember that the largest AAVE wallet is the staking contract, where many holders lock tokens together, not a single whale. AAVE leaving exchanges only tells you that someone withdrew. It does not prove they plan to hold."
   },
   {
    "live": "gom",
@@ -136,7 +190,16 @@
    "a": "On last month's numbers, cheap. On the summer of 2026, a lot less so. The gap between those two answers is exactly what you are betting on: whether the steady baseline keeps climbing."
   },
   {
-   "p": "One job is still unfinished. On Dec 28, risk adviser LlamaRisk proposed a faster unwind of $477 million in loans backed by staked and restaked ETH, including $314 million backed by rsETH itself. Less risk is safer, but it also means fewer loans paying interest. The latest numbers are on the [AAVE page](#token-aave)."
+   "h": "8. Who it suits, who should stay away"
+  },
+  {
+   "ul": [
+    "**It suits** people willing to wait for the treasury to recover, who follow governance votes and judge revenue by quiet months.",
+    "**Stay away** if the only reason is that 30-day revenue looks cheap, or if you need the token to pay you now."
+   ]
+  },
+  {
+   "p": "Three signs worth watching: revenue above November's **$7.4 million** in a month without a crash; holder revenue above zero; and a steady decline in the $477 million of risky loans LlamaRisk proposed unwinding on Dec 28. To see which days active buyers or sellers won, open the bubbles on the price chart on the [AAVE page](#token-aave)."
   }
  ],
  "good": [

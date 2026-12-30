@@ -8,7 +8,7 @@
   "magma-finance"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "28 ngày sau khi bùng khối lượng và tăng giá, coin kém trung bình thị trường 4,7% trong năm qua và 1,6% trong ba năm trước đó.",
   "Chỉ 31% số coin loại này hơn mức giữa của thị trường trong năm qua.",
@@ -17,10 +17,23 @@
  ],
  "body": [
   {
+   "p": "Coin bạn không mua vừa tăng gấp đôi, và cả nhóm chat đang khoe lãi. Bài này giúp bạn quyết định một việc: vào ngay, vào nhỏ, hay bỏ qua."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Mua coin vừa bùng nổ thì thường lãi hay lỗ?",
+    "Vì sao phá đỉnh vẫn có lúc có lãi?",
+    "Nếu vẫn muốn vào thì vào bao nhiêu?"
+   ]
+  },
+  {
    "p": "Tuần cuối tháng 12/2026, HOME tăng 124% và DIA tăng 60% chỉ trong 7 ngày, khối lượng gấp nhiều lần bình thường. Thấy vậy, ai cũng dễ nghĩ: có tiền vào thật thì chắc còn chạy tiếp. Chúng tôi đã đem đúng tình huống này ra thử lại trên dữ liệu 4 năm."
   },
   {
-   "h": "Đo thế nào"
+   "h": "1. Đo thế nào"
   },
   {
    "p": "Cứ 28 ngày một lần, máy chọn những coin đạt đủ ba điều rồi giả định mua và giữ 28 ngày:"
@@ -36,7 +49,10 @@
    "p": "Kết quả được so với trung bình của mọi coin trong cùng 28 ngày. So như vậy để biết chọn coin có giỏi hơn chọn bừa không, bất kể thị trường lên hay xuống."
   },
   {
-   "h": "Kết quả"
+   "p": "**Hiểu đơn giản:** cả lớp thi được trung bình 5 điểm, bạn được 4 thì vẫn là kém, dù đề khó hay dễ."
+  },
+  {
+   "h": "2. Kết quả"
   },
   {
    "tb": {
@@ -107,7 +123,7 @@
    "p": "Tính từng lượt mua trong năm qua: 57 trên 159 lượt lỗ hơn 20%, chỉ 27 lượt lãi hơn 20%. Khả năng dính cú rơi lớn cao gấp đôi khả năng trúng cú tăng lớn."
   },
   {
-   "h": "Chỗ chưa chắc chắn"
+   "h": "3. Chỗ chưa chắc chắn"
   },
   {
    "p": "Con số −4,7% dễ bị hiểu quá lên, nên bạn cần biết ba điều:"
@@ -123,7 +139,7 @@
    "p": "Dù vậy, hai giai đoạn khác nhau cùng ra số âm và tỷ lệ thắng cùng thấp. Đủ để bác bỏ câu \"có khối lượng là an toàn\", chưa đủ để đem đi bán khống."
   },
   {
-   "h": "Hai coin, hai kết cục, cùng một rủi ro"
+   "h": "4. Hai coin, hai kết cục, cùng một rủi ro"
   },
   {
    "p": "SKYAI đóng cửa ở $0,022 ngày 4/12/2026 rồi lên $0,126 ngày 22/12, gấp hơn 5 lần trong 18 ngày. Một tuần sau, ngày 29/12, giá còn $0,033. Ai mua vào hôm đỉnh đã mất **74%**, riêng 24 giờ cuối mất 59%."
@@ -133,16 +149,20 @@
   },
   {
    "live": "gia",
+   "id": "skyai"
+  },
+  {
+   "live": "gia",
    "id": "magma-finance"
   },
   {
-   "h": "Vì sao phá đỉnh đôi khi vẫn có lãi"
+   "h": "5. Vì sao phá đỉnh đôi khi vẫn có lãi"
   },
   {
    "p": "Trong [phòng thử](#lab), cách đánh \"Phá đỉnh 20 ngày\" lãi trung bình 0,3 lần số tiền chấp nhận mất mỗi lệnh, tính trên 534 lệnh giai đoạn 2020–2025. Nghe thì mâu thuẫn, nhưng khác ở ba điểm: chỉ đánh 30 coin lớn, đánh cả hai chiều, và **luôn có điểm thoát**. Mua đuổi kiểu thường gặp là coin nhỏ, chỉ mua, rồi giữ và chờ."
   },
   {
-   "h": "Trước khi bấm mua"
+   "h": "6. Trước khi bấm mua"
   },
   {
    "flow": [
@@ -159,6 +179,16 @@
   {
    "q": "Chờ giá hồi về rồi mua thì sao?",
    "a": "Chưa có bằng chứng là tốt hơn. Cách \"Hồi theo xu hướng\" trong phòng thử gần như hòa trên 1.739 lệnh các năm 2020–2025 (−0,035 lần số tiền chịu mất mỗi lệnh). Chờ hồi giúp bạn bớt vội, nhưng không tự tạo ra lãi."
+  },
+  {
+   "h": "7. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "Trước khi mua, xem giá 3 ngày qua. Đã **gấp đôi** thì để coin đó sang ngày khác.",
+    "Vẫn muốn vào thì đặt cắt lỗ trước, và chỉ chịu mất 1% vốn.",
+    "Theo dõi giá đóng cửa so với đỉnh cũ gần nhất. Rơi lại xuống dưới đỉnh cũ là cú bứt phá đã hỏng."
+   ]
   },
   {
    "note": "Tiền vào nhiều chỉ cho biết đang có nhiều người mua bán. Mỗi đồng mua vào đều có một người vừa bán ra cho nó."

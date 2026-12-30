@@ -10,7 +10,7 @@
   "berachain-bera"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Coins with fast supply growth fell harder: those that grew more than 100% in a year lost about 72%, while those with almost no growth lost about 50%.",
   "Compare the unlock value with one day of trading volume, not just the dollar amount.",
@@ -19,13 +19,29 @@
  ],
  "body": [
   {
+   "p": "You are holding a coin deep in the red and can't decide whether to add or let go. This article helps you check whether new supply is about to weigh on price before you put in more money."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "Why does price fall when market cap stays flat?",
+    "Which unlocks are light and which are heavy?",
+    "Should you sell before the unlock date?"
+   ]
+  },
+  {
    "p": "A coin that is down 80% looks cheap, and then it keeps falling. Holders search the news and find nothing wrong. The answer often sits where few people look: **how many new tokens arrive every month**."
   },
   {
-   "h": "The simple math"
+   "h": "1. The simple math"
   },
   {
    "p": "Price equals market cap divided by circulating supply. Berachain (BERA) grew its circulating supply by **176%** in one year. Even if the total amount the market pays for BERA had not changed by a dollar, price would still have to fall 64%. In reality BERA fell 89%, so its market cap shrank too. Holders were hit from both sides."
+  },
+  {
+   "p": "**In plain terms:** the pie is the same size but cut into twice as many slices. You still hold one slice, and it just got smaller."
   },
   {
    "p": "Here are 370 coins with enough data on Dec 29, 2026, grouped by one-year supply growth:"
@@ -60,7 +76,7 @@
    "p": "The faster the supply grows, the deeper the drop. But look at the first bar: coins with no dilution also lost half their value, because the whole market fell and Bitcoin lost 45%. No unlocks **does not mean safe**. Heavy unlocks just make a recovery harder."
   },
   {
-   "h": "How to estimate sell pressure"
+   "h": "2. How to estimate sell pressure"
   },
   {
    "flow": [
@@ -125,11 +141,14 @@
    "p": "ENA has the largest unlock in dollars here, yet it is only 6% of one day of volume. Q unlocks less than half that amount, but it is **2.3 times** daily volume. If the recipients of Q wanted to sell everything and could only be 10% of volume each day without crushing the price, they would need about 23 days. For ENA it is less than one day."
   },
   {
+   "p": "**Update, Dec 30, 2026:** the FF unlock did not wait for Jan 2. CoinGecko's circulating supply rose by 209 million tokens on Dec 30, equal to **5.6%** of the previous amount. Projected dates can be off by a few days, so don't cut it close."
+  },
+  {
    "live": "mokhoa",
    "id": "ethena"
   },
   {
-   "h": "Does price drop right after an unlock?"
+   "h": "3. Does price drop right after an unlock?"
   },
   {
    "p": "According to Keyrock, a market maker, its 2024 [study of more than 16,000 unlocks](https://keyrock.com/from-locked-to-liquidity-what-16000-token-unlocks-teach-us/) found that about 90% of them create negative price pressure. You will see that number quoted everywhere. We ran our own check on our data, and the effect was much milder."
@@ -141,7 +160,7 @@
    "p": "Our lab points the same way: shorting ahead of unlocks has made a **small loss** over 18 trades. That is a small sample, but enough to show this is not easy money."
   },
   {
-   "h": "How to use the number"
+   "h": "4. How to use the number"
   },
   {
    "ul": [
@@ -151,7 +170,7 @@
    ]
   },
   {
-   "h": "How we measure this, and what we miss"
+   "h": "5. How we measure this, and what we miss"
   },
   {
    "p": "Official unlock schedules are paid data. We divide market cap by price each day to get circulating supply, and when a jump repeats for at least 4 months we project the next one. Tested on the past, 321 of 367 projected unlocks happened as expected. This method **cannot catch** the first unlock after one year, often the largest, and it does not know who receives the tokens. For a few coins the figure also jumps because CoinGecko changed how it counts supply, so check the project's own page before a large trade."
@@ -159,6 +178,16 @@
   {
    "q": "Does an unlock mean selling?",
    "a": "Not necessarily. Tokens may go to the treasury, get staked, or sit still. The share of daily volume describes the worst case, where all of it is sold."
+  },
+  {
+   "h": "6. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "Open [Unlock calendar](#unlocks), find the coins you hold and check the next 30 days.",
+    "If an unlock is over **50%** of daily volume, don't add before it.",
+    "If supply grows over **30%** a year and revenue does not keep up, rethink why you are holding long term."
+   ]
   },
   {
    "note": "Before buying a coin that is already far down, ask one more question: how many tokens will exist a year from now?"
@@ -194,7 +223,7 @@
    "#lab"
   ],
   [
-   "Long-term holds",
+   "Long-term map",
    "#hold"
   ],
   [

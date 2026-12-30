@@ -1,0 +1,346 @@
+{
+ "slug": "tuan-nay-tien-lon-di-dau",
+ "title": "Tuần này tiền lớn đi đâu: ETF, stablecoin, ví cá voi",
+ "sum": "Quỹ ETF Bitcoin hút tiền lại sau nhiều tuần bị rút, nhưng stablecoin đứng yên và ví lớn chủ yếu đổi chỗ. Số chốt sáng 30/12/2026, kèm các mức để bạn theo dõi tuần tới.",
+ "type": "Toàn cảnh",
+ "coin": [
+  "bitcoin",
+  "0x",
+  "lighter",
+  "quack-ai"
+ ],
+ "date": "2026-12-30",
+ "min": 6,
+ "key": [
+  "Quỹ ETF Bitcoin tại Mỹ hút ròng $155 triệu trong 5 phiên gần nhất, nhưng 20 phiên vẫn bị rút $1,97 tỷ.",
+  "Tổng stablecoin gần như không đổi trong 7 ngày, tức là chưa thấy tiền mới vào crypto.",
+  "Một phần ba lượng token cá voi nạp lên sàn là 9 lệnh vào Coinbase rồi ra lại đúng số lượng đó. Đừng đọc là gom.",
+  "Từ 30/12 đến 6/1 có khoảng $42 triệu token dự kiến mở khóa. Nặng nhất so với khối lượng là Q."
+ ],
+ "body": [
+  {
+   "p": "Giá giảm, chỉ số sợ hãi còn 10/100, mà tin nào cũng nói cá voi đang gom. Bạn nên mua thêm, đứng yên hay bán bớt? Bài này gom năm dòng tiền lớn của tuần vào một chỗ để bạn quyết định bằng số."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Có tiền mới vào crypto không, hay tiền cũ chạy vòng quanh?",
+    "Cá voi đang mua thật hay chỉ đổi ví?",
+    "Tuần tới coin nào có hàng mới ra?"
+   ]
+  },
+  {
+   "live": "gia",
+   "id": "bitcoin"
+  },
+  {
+   "h": "1. Quỹ ETF: hết chảy máu, chưa phải hồi phục"
+  },
+  {
+   "p": "Quỹ ETF là cửa để tiền ở sàn chứng khoán Mỹ mua Bitcoin. Tuần này cửa đó đổi chiều: hai phiên đầu bị rút, ba phiên sau hút vào. Cộng 5 phiên từ 21 đến 28/12 được **+$155 triệu**."
+  },
+  {
+   "bar": [
+    [
+     "21/12",
+     -216.7
+    ],
+    [
+     "22/12",
+     -77.4
+    ],
+    [
+     "23/12",
+     19.8
+    ],
+    [
+     "24/12",
+     281.7
+    ],
+    [
+     "28/12",
+     147.9
+    ]
+   ],
+   "u": "",
+   "t": "Quỹ ETF Bitcoin tại Mỹ, tiền vào trừ tiền ra (triệu USD)"
+  },
+  {
+   "p": "Nghe vui, nhưng nhìn 20 phiên từ 30/11 thì quỹ vẫn bị rút **$1,97 tỷ**. Số tiền về tuần này bằng khoảng 7% số đã bị rút trong 15 phiên trước đó. Quỹ ETF Ethereum gần như đứng yên, thêm $7 triệu."
+  },
+  {
+   "h": "2. Stablecoin: chưa có tiền mới"
+  },
+  {
+   "p": "Stablecoin là đồng đô la trên blockchain. Tiền mới vào crypto thường phải đi qua đây trước."
+  },
+  {
+   "p": "**Hiểu đơn giản:** stablecoin là số chip trên bàn. Chip không tăng thì người này thắng là do người khác thua, chưa có ai mang thêm tiền tới."
+  },
+  {
+   "p": "Tổng lượng đang là **$281 tỷ**, đổi −0,04% trong 7 ngày và −0,5% trong 30 ngày. Trên Ethereum, 24 giờ qua lượng USDT và USDC rút khỏi sàn nhiều hơn nạp vào $113 triệu. So với khoảng $37,7 tỷ hai đồng này đang nằm trên sàn thì đó là số nhỏ, khoảng 0,3%."
+  },
+  {
+   "h": "3. Ví Bitcoin lớn: nhìn riêng một nhóm là hiểu sai"
+  },
+  {
+   "tb": {
+    "h": [
+     "Nhóm ví",
+     "Đang giữ",
+     "7 ngày tới 29/12",
+     "30 ngày"
+    ],
+    "r": [
+     [
+      "Dưới 1 BTC",
+      "1,36 triệu",
+      "+1.852",
+      "+3.162"
+     ],
+     [
+      "1 tới 10 BTC",
+      "2,06 triệu",
+      "−882",
+      "−1.882"
+     ],
+     [
+      "10 tới 100 BTC",
+      "4,21 triệu",
+      "+3.979",
+      "−15.470"
+     ],
+     [
+      "100 tới 1.000 BTC",
+      "5,11 triệu",
+      "−17.669",
+      "−91.120"
+     ],
+     [
+      "1.000 tới 10.000 BTC",
+      "4,27 triệu",
+      "+125.974",
+      "+93.440"
+     ],
+     [
+      "Trên 10.000 BTC",
+      "3,08 triệu",
+      "−110.209",
+      "+24.390"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Ai đăng riêng dòng thứ năm sẽ có tin rất kêu: cá voi gom **126 nghìn BTC** trong một tuần. Nhưng dòng ngay dưới cho thấy nhóm lớn nhất mất 110 nghìn BTC cùng lúc. Khả năng cao phần lớn chỉ là ví rất to được chia nhỏ, nhất là khi tuần này sàn có dấu hiệu đổi ví."
+  },
+  {
+   "p": "Cộng hai nhóm lại còn khoảng **+15.800 BTC**. Nhóm 100 tới 1.000 BTC thì giảm 17.700. Hai con số gần như bù nhau, nên chưa đủ để nói ví lớn đang gom hay đang xả."
+  },
+  {
+   "h": "4. Cá voi 24 giờ qua: loại bớt lệnh đổi chỗ"
+  },
+  {
+   "p": "Trên Ethereum, các lệnh token lớn nạp lên sàn là $64,2 triệu, rút về là $53,9 triệu. Nhìn kỹ thì có 9 token, trong đó có ONDO, QNT, LINK và FET, được nạp vào Coinbase rồi rút ra **đúng số lượng cũ** sau 4 tới 69 phút. Tổng cộng $21,1 triệu mỗi chiều."
+  },
+  {
+   "p": "Mua thì không cần nạp token vào trước. Kiểu vào ra khớp từng đồng như vậy giống đổi ví hoặc đổi nơi giữ hộ hơn. Bỏ 9 cặp đó ra, còn $43,1 triệu nạp lên và $32,8 triệu rút về, tức hơi nghiêng về phía **đưa hàng lên sàn**."
+  },
+  {
+   "h": "5. Coin được rút về và coin bị đưa lên sàn"
+  },
+  {
+   "p": "Bảng dưới là lượng rút hoặc nạp ròng trong khoảng 32 giờ, so với số token đang nằm trên sàn."
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Chiều",
+     "So với lượng trên sàn",
+     "Ghi chú"
+    ],
+    "r": [
+     [
+      "ID",
+      "Rút về",
+      "23,7%",
+      "Nhóm Đang gom"
+     ],
+     [
+      "ZRX",
+      "Rút về",
+      "9,2%",
+      "Nhóm Đang gom"
+     ],
+     [
+      "BIGTIME",
+      "Nạp lên",
+      "16,3%",
+      "Nguy cơ xả"
+     ],
+     [
+      "PLUME",
+      "Nạp lên",
+      "11,8%",
+      "Nguy cơ xả"
+     ],
+     [
+      "CFG",
+      "Nạp lên",
+      "11,3%",
+      "Nguy cơ xả"
+     ],
+     [
+      "LIT",
+      "Nạp lên",
+      "5,4%",
+      "Một ví chiếm 85%"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "gom",
+   "id": "lighter"
+  },
+  {
+   "p": "Cả bảng chỉ có 2 coin mang nhãn Đang gom, trong khi 14 coin mang nhãn Nguy cơ xả. Mở [Bóng gom hàng](#bong) hoặc [trang LIT](#token-lighter) để xem bong bóng gom xả nằm ngay trên đường giá, biết ví lớn hành động ở mức giá nào."
+  },
+  {
+   "h": "6. Mở khóa từ 30/12 đến 6/1"
+  },
+  {
+   "p": "Web dự kiến 16 đợt, tổng khoảng **$42 triệu**. Số tiền to chưa chắc đáng lo. Hãy nhìn cột cuối."
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Ngày dự kiến",
+     "Giá trị",
+     "So với lưu hành",
+     "So với khối lượng ngày"
+    ],
+    "r": [
+     [
+      "SUI",
+      "2/1",
+      "$11,3 triệu",
+      "0,5%",
+      "6%"
+     ],
+     [
+      "ENA",
+      "6/1",
+      "$11,0 triệu",
+      "0,7%",
+      "5%"
+     ],
+     [
+      "Q",
+      "3/1",
+      "$4,6 triệu",
+      "3,7%",
+      "158%"
+     ],
+     [
+      "ALLO",
+      "2/1",
+      "$3,0 triệu",
+      "6,5%",
+      "76%"
+     ],
+     [
+      "EIGEN",
+      "1/1",
+      "$2,4 triệu",
+      "3,4%",
+      "31%"
+     ],
+     [
+      "EDU",
+      "2/1",
+      "$0,5 triệu",
+      "2,0%",
+      "93%"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "mokhoa"
+  },
+  {
+   "p": "Đây là ngày web suy ra từ nhịp lặp lại, có thể lệch vài hôm. Cách đọc chi tiết ở bài [Mở khóa token](#bai-mo-khoa-token)."
+  },
+  {
+   "h": "7. Gộp lại thì sao"
+  },
+  {
+   "p": "Có một dấu tốt là ETF. Stablecoin đứng yên, ví Bitcoin lớn bù trừ nhau, token thì hơi nghiêng về phía đưa lên sàn. Nói gọn: **bớt xấu, chưa đủ tốt**. Chưa thấy lý do phải vội."
+  },
+  {
+   "h": "8. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "**ETF:** cộng 5 phiên mỗi cuối tuần. Dương thêm 2 tuần nữa thì mới coi là đổi chiều.",
+    "**Bitcoin:** giá đóng cửa tuần trên $49.340 là vượt lại giá vốn trung bình của cả mạng. Dưới $46.340 thì cả người giữ lâu cũng lỗ.",
+    "**Stablecoin:** chờ mức đổi 30 ngày chuyển sang dương.",
+    "**Đang giữ Q, ALLO hoặc EDU:** quyết định giữ hay giảm trước ngày mở khóa, đừng đợi tới lúc đó."
+   ]
+  },
+  {
+   "q": "Số 24 giờ của cá voi có gồm mọi blockchain không?",
+   "a": "Không. Phần lệnh lớn chỉ đọc trên Ethereum. Token trên Solana hay các chuỗi riêng không có trong đó, và ví sàn chưa được công bố cũng bị sót."
+  },
+  {
+   "note": "Dòng tiền cho biết chuyện đã xảy ra. Nó giúp bạn bớt tin tin đồn, không báo trước giá ngày mai."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "ETF Bitcoin, 5 phiên",
+   "Dương nhiều tuần liền"
+  ],
+  [
+   "Giá đóng cửa tuần BTC",
+   "Trên $49.340 hoặc dưới $46.340"
+  ],
+  [
+   "Tổng stablecoin 30 ngày",
+   "Chuyển từ −0,5% sang dương"
+  ],
+  [
+   "Số coin Đang gom",
+   "Hiện 2, so với 14 coin Nguy cơ xả"
+  ]
+ ],
+ "src": [
+  [
+   "Quỹ ETF",
+   "#etf"
+  ],
+  [
+   "Bitcoin, từng nhóm ví",
+   "#cycle"
+  ],
+  [
+   "Lệnh lớn",
+   "#whales"
+  ],
+  [
+   "Nạp rút sàn",
+   "#exflow"
+  ],
+  [
+   "Mở khóa",
+   "#unlocks"
+  ]
+ ]
+}

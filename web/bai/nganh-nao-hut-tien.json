@@ -9,7 +9,7 @@
   "catizen"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Ngày 29/12/2026 không ngành nào đạt mức \"Tiền đang vào\". Khối lượng altcoin tuần qua thấp hơn mức thường 31%.",
   "Ngành Game tăng 30% tỷ trọng, nhưng nhờ một coin là CATI. Tổng tiền giao dịch của ngành thực ra giảm.",
@@ -17,6 +17,19 @@
   "Đọc bảng ngành phải hỏi hai câu: bao nhiêu coin kéo, và giá có lên không."
  ],
  "body": [
+  {
+   "p": "Người thì bảo mùa AI, người thì bảo mùa game, còn coin bạn giữ nằm im. Bài này giúp bạn quyết định có nên đổi sang ngành đang \"nóng\" hay không."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Tiền có đang vào altcoin không?",
+    "Ngành tăng là cả nhóm tăng, hay chỉ một coin?",
+    "Khi nào mới đáng đổi ngành?"
+   ]
+  },
   {
    "p": "Mở trang [Ngành](#sector), bạn thấy ngành Game đứng đầu với +30%. Phản xạ tự nhiên là đi tìm coin game để mua. Khoan đã. Con số đó đúng, nhưng không có nghĩa như bạn tưởng."
   },
@@ -27,16 +40,19 @@
    "p": "Ô ở trên là mức đổi giá 7 ngày của từng ngành, số mới nhất. Các số còn lại trong bài chụp ngày 29/12/2026, ngành xoay nhanh nên hãy mở trang Ngành so lại trước khi dùng."
   },
   {
-   "h": "+30% của ngành Game đến từ đâu"
+   "h": "1. +30% của ngành Game đến từ đâu"
   },
   {
    "p": "Web đo **tỷ trọng**: khối lượng của ngành chiếm bao nhiêu phần trong tổng altcoin 7 ngày qua, so với 30 ngày trước đó. Tỷ trọng của Game đi từ 1,3% lên 1,7%."
   },
   {
+   "p": "**Hiểu đơn giản:** chợ vắng một nửa mà hàng bạn chỉ vắng một phần ba thì tỷ trọng của bạn tăng, dù bạn bán ít hơn hôm qua."
+  },
+  {
    "p": "Nhưng tổng tiền giao dịch của ngành thực ra **giảm**, từ mức trung bình $136 triệu xuống $123 triệu một tuần. Nó tăng tỷ trọng chỉ vì phần còn lại giảm mạnh hơn. Và trong $123 triệu đó, riêng Catizen (CATI) chiếm **$37 triệu**, trong khi bình thường coin này chưa tới $3 triệu một tuần. Coin đứng giữa của ngành giảm 0,7% trong tuần. Web xếp Game vào nhóm \"Đông nhưng không lên\"."
   },
   {
-   "h": "Bức tranh chung: tiền đang ít đi"
+   "h": "2. Bức tranh chung: tiền đang ít đi"
   },
   {
    "p": "Khối lượng altcoin 7 ngày thấp hơn mức thường 31%. Có thể một phần vì kỳ nghỉ cuối năm, web không tách ra được. Tổng stablecoin, tức tiền mặt chờ trong crypto, là $281 tỷ và giảm 0,5% trong 30 ngày. Chỉ 101 trên 413 coin tăng giá trong 30 ngày. Khi cái bánh nhỏ lại, ngành \"hút tiền\" thường chỉ là ngành mất ít hơn."
@@ -100,7 +116,7 @@
    "p": "Một coin có thể thuộc nhiều ngành nên các tỷ trọng cộng lại hơn 100%. Cột cuối là tiền của người chủ động mua trừ người chủ động bán trên sàn giao ngay web theo dõi."
   },
   {
-   "h": "Ba chỗ đáng xem kỹ"
+   "h": "3. Ba chỗ đáng xem kỹ"
   },
   {
    "p": "**Sàn perpetual.** Đây là ngành có phe mua chủ động dương lớn nhất trong 30 ngày. Nhưng **$22,2 triệu trong $23,2 triệu** là Hyperliquid (HYPE). Phía sau có doanh thu thật: giao thức thu về $85,3 triệu trong 30 ngày và toàn bộ được ghi nhận là về người giữ token, tính theo năm bằng khoảng 6,4% vốn hóa. HYPE tăng 7,3% trong khi Bitcoin giảm 18,2%."
@@ -141,7 +157,7 @@
    "t": "Một coin chiếm bao nhiêu khối lượng 7 ngày của ngành"
   },
   {
-   "h": "Cách đọc bảng ngành"
+   "h": "4. Cách đọc bảng ngành"
   },
   {
    "flow": [
@@ -155,7 +171,7 @@
    "p": "Bốn câu này là quy ước của chúng tôi để lọc bớt nhầm lẫn. Đủ cả bốn mới đáng gọi là tiền vào ngành. Thiếu điều thứ ba thì bạn đang xem một coin, hãy đánh giá riêng coin đó. Nếu mua cả rổ vì thấy ngành \"nóng\", bạn sẽ ôm phần lớn là những coin không ai mua."
   },
   {
-   "h": "Điều bài này không trả lời được"
+   "h": "5. Điều bài này không trả lời được"
   },
   {
    "ul": [
@@ -167,6 +183,16 @@
   {
    "q": "Ngành tăng tỷ trọng mà giá không lên thì xấu hay tốt?",
    "a": "Chưa rõ. Có thể người lớn đang gom, cũng có thể đang xả cho người mua mới. Trong bài [kiểm chứng](#check), coin bùng khối lượng mà giá không lên hơn thị trường 0,6% năm qua nhưng kém 3,3% ba năm trước đó, tức là không dùng để đoán được."
+  },
+  {
+   "h": "6. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "Thấy ngành nóng thì bấm vào ngành, đếm số coin tăng. Dưới **3 coin** thì chỉ xét riêng coin đó.",
+    "Đừng đổi ngành chỉ vì tỷ trọng tăng. Chờ giá của coin đứng giữa cũng tăng.",
+    "Tổng stablecoin còn giảm so với 30 ngày trước thì coi như chưa có tiền mới, tiền chỉ chạy vòng quanh."
+   ]
   },
   {
    "note": "Hỏi \"ngành nào nóng\" dễ dẫn tới mua đuổi. Hỏi \"coin nào kéo ngành và vì sao\" thì có ích hơn."

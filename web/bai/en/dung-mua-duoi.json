@@ -8,7 +8,7 @@
   "magma-finance"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "In the 28 days after a volume surge with rising price, coins lagged the market average by 4.7% over the past year and by 1.6% over the three years before.",
   "Only 31% of these coins beat the market median over the past year.",
@@ -17,10 +17,23 @@
  ],
  "body": [
   {
+   "p": "The coin you skipped just doubled and the whole chat is posting gains. This article helps you settle one thing: jump in, go small, or let it go."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "Does buying a coin that just took off usually pay?",
+    "Why can breakouts still make money?",
+    "If you still want in, how much?"
+   ]
+  },
+  {
    "p": "In the last week of December 2026, HOME gained 124% and DIA gained 60% in just 7 days, on several times their usual volume. It is easy to think: real money is coming in, so this should keep running. We took exactly that setup and tested it on 4 years of data."
   },
   {
-   "h": "How we measured it"
+   "h": "1. How we measured it"
   },
   {
    "p": "Once every 28 days, the script picks coins that meet all three conditions, then assumes you buy and hold for 28 days:"
@@ -36,7 +49,10 @@
    "p": "The result is compared with the average of all coins over the same 28 days. That tells you whether the pick beats choosing blindly, whichever way the market went."
   },
   {
-   "h": "Results"
+   "p": "**In plain terms:** if the class average is 5 and you score 4, you did worse, whether the test was easy or hard."
+  },
+  {
+   "h": "2. Results"
   },
   {
    "tb": {
@@ -107,7 +123,7 @@
    "p": "Trade by trade over the past year, 57 of 159 lost more than 20%, and only 27 gained more than 20%. You were twice as likely to catch a big drop as a big win."
   },
   {
-   "h": "What remains uncertain"
+   "h": "3. What remains uncertain"
   },
   {
    "p": "It is easy to read too much into −4.7%, so keep three things in mind:"
@@ -123,7 +139,7 @@
    "p": "Still, two separate periods both came out negative with low win rates. That is enough to reject \"high volume means it is safe\", and not enough to go short on."
   },
   {
-   "h": "Two coins, two outcomes, the same risk"
+   "h": "4. Two coins, two outcomes, the same risk"
   },
   {
    "p": "SKYAI closed at $0.022 on Dec 4, 2026 and reached $0.126 on Dec 22, more than 5 times higher in 18 days. One week later, on Dec 29, it was at $0.033. Anyone who bought that peak was down **74%**, with 59% of the price gone in the last 24 hours alone."
@@ -133,20 +149,24 @@
   },
   {
    "live": "gia",
+   "id": "skyai"
+  },
+  {
+   "live": "gia",
    "id": "magma-finance"
   },
   {
-   "h": "Why breakouts can still be profitable"
+   "h": "5. Why breakouts can still be profitable"
   },
   {
    "p": "In our [strategy lab](#lab), the \"20-day breakout\" strategy earned an average of 0.3 times the amount risked per trade, across 534 trades in 2020–2025. That sounds like a contradiction, but three things differ: it trades only 30 large coins, it goes both long and short, and it **always has an exit**. Typical chasing means small caps, long only, then hold and hope."
   },
   {
-   "h": "Before you hit buy"
+   "h": "6. Before you hit buy"
   },
   {
    "flow": [
-    "Check for the Don't chase label",
+    "Check for the Do not chase label",
     "See how much price rose in 3 days",
     "Set your stop loss first",
     "Size the position from the stop",
@@ -154,11 +174,21 @@
    ]
   },
   {
-   "p": "The \"Don't chase\" label appears when a coin has doubled within 3 days at any point in the last 14. Enter such a coin in [My trades](#mine) and the suggested stop can be as far as 35% away, because the swings are that wide. A distant stop means a small position: with $2,000 and 1% at risk, you should put in only about $57. If that feels too small to bother with, you have your answer."
+   "p": "The \"Do not chase\" label appears when a coin has doubled within 3 days at any point in the last 14. Enter such a coin in [My trades](#mine) and the suggested stop can be as far as 35% away, because the swings are that wide. A distant stop means a small position: with $2,000 and 1% at risk, you should put in only about $57. If that feels too small to bother with, you have your answer."
   },
   {
    "q": "What about waiting for a pullback?",
    "a": "There is no evidence that it works better. The \"Trend pullback\" strategy in our lab was close to breakeven over 1,739 trades in 2020–2025 (−0.035 times the amount risked per trade). Waiting makes you less impulsive, but it does not create an edge by itself."
+  },
+  {
+   "h": "7. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "Before buying, look at the last 3 days. If price has **doubled**, leave it for another day.",
+    "If you still want in, set the stop first and risk only 1% of capital.",
+    "Watch the daily close against the last high. Falling back below it means the breakout has failed."
+   ]
   },
   {
    "note": "High volume only tells you a lot of people are trading. For every dollar bought, someone just sold."
@@ -190,7 +220,7 @@
    "#lab"
   ],
   [
-   "Bottom hunting, Don't chase group",
+   "Bottom hunting, Do not chase group",
    "#gom"
   ],
   [

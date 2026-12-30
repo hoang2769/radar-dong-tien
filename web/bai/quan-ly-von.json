@@ -5,7 +5,7 @@
  "type": "Săn coin",
  "coin": [],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Tỷ lệ thắng cao không có nghĩa là lãi. Phải xem mỗi lần thắng được bao nhiêu so với mỗi lần thua.",
   "Chọn điểm cắt lỗ trước, rồi mới tính ra số tiền vào.",
@@ -14,10 +14,23 @@
  ],
  "body": [
   {
+   "p": "Bạn đoán đúng hướng khá thường xuyên mà tài khoản vẫn teo dần. Bài này giúp bạn quyết định số tiền cho lệnh tiếp theo, trước khi nghĩ tới chuyện mua coin gì."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Vì sao thắng nhiều mà vẫn lỗ?",
+    "Thua bao nhiêu lệnh liền thì cháy?",
+    "Vốn của bạn nên vào bao nhiêu?"
+   ]
+  },
+  {
    "p": "Hai người cùng mua một coin, cùng giá, cùng bán ra ở mức lỗ 20%. Người vào 5% vốn mất 1% tài khoản, người vào 50% vốn mất 10%. Khác nhau duy nhất là số tiền vào. Phần này không cần đoán giá, và là phần bạn **tự quyết được hoàn toàn**."
   },
   {
-   "h": "Thắng nhiều chưa chắc lãi"
+   "h": "1. Thắng nhiều chưa chắc lãi"
   },
   {
    "p": "Trong [phòng thử](#lab), chúng tôi lấy cùng một điểm vào là giá phá đỉnh 20 ngày rồi thử ba cách thoát, chạy từ 10/11/2024 đến 27/12/2025:"
@@ -59,7 +72,7 @@
    "p": "Cũng đừng kết luận để lãi chạy luôn tốt hơn. Năm qua thì ngược lại: chốt sớm được 24%, để lãi chạy được 18%. Để lãi chạy chỉ hơn hẳn khi có coin tăng rất mạnh, mà không ai biết trước năm nào có."
   },
   {
-   "h": "Lãi đến từ rất ít lệnh"
+   "h": "2. Lãi đến từ rất ít lệnh"
   },
   {
    "p": "Ba cách đánh tốt nhất của phòng thử đều thắng dưới 40% số lệnh trong các năm 2020–2025. Bỏ đi 5% lệnh thắng lớn nhất thì **cả ba thành lỗ**. Hai hệ quả:"
@@ -71,7 +84,7 @@
    ]
   },
   {
-   "h": "Chuỗi thua dài cỡ nào"
+   "h": "3. Chuỗi thua dài cỡ nào"
   },
   {
    "p": "Trong năm qua, chuỗi thua dài nhất là 14 lệnh với Phá đỉnh, 16 lệnh với Swing chốt nửa và 19 lệnh với Trend dài. Đó là ba cách có triển vọng nhất, chưa phải những cách tệ. Vốn còn lại sau chuỗi thua:"
@@ -111,10 +124,13 @@
    "p": "Còn 87% vốn thì cần lãi **15%** để về hòa. Còn 49% thì cần lãi **105%**. Mô phỏng cách Swing chốt nửa cũng ra như vậy: chịu mất 1% mỗi lệnh gần như không bao giờ mất nửa vốn, 5% thì khoảng một nửa số lần, 10% thì gần như chắc chắn."
   },
   {
-   "h": "Tính số tiền vào"
+   "h": "4. Tính số tiền vào"
   },
   {
    "p": "Công thức chỉ có một dòng: **số tiền vào = số tiền chịu mất ÷ khoảng cách tới cắt lỗ**. Ví dụ vốn $2.000, chịu mất 1%, tức $20 mỗi lệnh. Khoảng cách cắt lỗ dưới đây là mức web gợi ý ngày 29/12/2026 theo biên dao động của từng coin:"
+  },
+  {
+   "p": "**Hiểu đơn giản:** \"chịu mất 1%\" không phải là chỉ mua 1% vốn. Đó là số tiền mất đi nếu giá chạm cắt lỗ."
   },
   {
    "tb": {
@@ -161,7 +177,7 @@
    "p": "Coin càng giật mạnh thì vào càng ít, nhưng lệnh nào thua cũng mất đúng $20. Đây là ví dụ cách tính, không phải gợi ý mua bốn coin này. Nhập số của bạn vào [Lệnh của tôi](#mine), web sẽ tính sẵn."
   },
   {
-   "h": "Cắt lỗ đặt ở đâu"
+   "h": "5. Cắt lỗ đặt ở đâu"
   },
   {
    "flow": [
@@ -176,7 +192,7 @@
    "p": "Đừng chọn số tiền trước rồi kéo cắt lỗ lại gần cho vừa. Cắt lỗ sát 2% ở một coin mỗi ngày dao động 6% thì rất dễ bị quét, dù bạn đoán đúng hướng."
   },
   {
-   "h": "Ba chỗ hay quên"
+   "h": "6. Ba chỗ hay quên"
   },
   {
    "ul": [
@@ -192,6 +208,16 @@
   {
    "q": "Các cách trong phòng thử đã dùng tiền thật được chưa?",
    "a": "Chưa. Phần chạy thật mới bắt đầu, chưa đóng lệnh nào. Lãi của ba cách tốt nhất trong năm qua cũng chưa vượt mức may rủi nếu xét riêng năm đó."
+  },
+  {
+   "h": "7. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "Viết ra 1% vốn của bạn là bao nhiêu tiền. Đó là mức lỗ tối đa cho lệnh tới.",
+    "Cộng số tiền sẽ mất nếu mọi lệnh đang mở cùng chạm cắt lỗ. Quá **6%** vốn thì ngừng mở thêm.",
+    "Thua **5 lệnh** liền thì giảm nửa số tiền vào cho tới khi có lệnh thắng. Đây là quy ước của chúng tôi để bạn kịp nhìn lại."
+   ]
   },
   {
    "note": "Trước mỗi lệnh, trả lời được hai câu: sai ở giá nào, và sai thì mất bao nhiêu tiền. Thiếu một câu thì chưa vào."

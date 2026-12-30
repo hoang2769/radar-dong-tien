@@ -8,7 +8,7 @@
   "magma-finance"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Liquidity decides how much you can sell. Fully diluted valuation (FDV) is only a number on paper.",
   "By our rule of thumb, once FDV is over 50 times liquidity, holders will struggle to all get out. On Dec 29, 2026, 18 of 48 tokens were in that position.",
@@ -16,6 +16,19 @@
   "Only put in money you are prepared to lose entirely."
  ],
  "body": [
+  {
+   "p": "You just saw a token go up several times over and your finger is on the buy button. This article helps you decide in a few minutes: skip it, or go in with money you can lose entirely."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "How much of the gain on screen can you cash out?",
+    "Which numbers show a coin is hard to exit?",
+    "Why can a token pass every check and still collapse?"
+   ]
+  },
   {
    "p": "Your wallet says you hold $50,000 of a token, but the liquidity pool has only $270K in it. Sell everything at once and you get back about **$36,500**. Nobody scammed you, that is simply all the pool could pay. Worse, someone may drain the pool before you, and you get 0."
   },
@@ -26,7 +39,7 @@
    "p": "The cutoffs in this article, such as 50 times, 10 turns or 1%, are **our own rules of thumb** for quick filtering. We have not tested whether they predict price."
   },
   {
-   "h": "Number 1: liquidity"
+   "h": "1. Liquidity"
   },
   {
    "p": "Our [Trending on DEX](#dexhot) page already drops tokens whose pool is under 7 days old, has under $250K in liquidity, or has too few sellers. On Dec 29, 2026, 42 tokens were dropped and 48 remained. Of those 48, 12 had less than $500K in liquidity."
@@ -68,10 +81,13 @@
    "p": "These are estimates for when **you are the only seller**. In a falling market, you are in line with everyone else. Concentrated liquidity pools can also run dry faster once price leaves their range."
   },
   {
-   "h": "Number 2: FDV vs liquidity"
+   "h": "2. FDV vs liquidity"
   },
   {
    "p": "FDV is price times total token supply. It can read a billion dollars while the pool holds one million. Divide FDV by liquidity: the higher the result, the harder it is to turn paper gains into money. The median token on the list that day was at **22 times**."
+  },
+  {
+   "p": "**In plain terms:** a theater with 1,000 seats and one narrow exit. Nobody notices until there is a fire."
   },
   {
    "tb": {
@@ -125,31 +141,31 @@
    "p": "One easy mistake: the page looks at only **one pool** per token. AERO showed 739 times that day because its trending pool was a side pool, and the token has others. For a coin listed on major exchanges, this ratio says little. For a token with exactly one pool, it is a serious concern."
   },
   {
-   "h": "Number 3: volume vs liquidity"
+   "h": "3. Volume vs liquidity"
   },
   {
    "p": "MAGMA had $79.8M in 24-hour volume on a $1.24M pool, so the money in the pool turned over **64 times in one day**. That could be heavy real trading, or bots trading with themselves to climb the trending list. The data cannot tell which. Of the 48 tokens, 6 turned over more than 10 times."
   },
   {
-   "h": "Number 4: buyers and sellers"
+   "h": "4. Buyers and sellers"
   },
   {
    "p": "This ratio is for catching one thing: tokens you **can buy but cannot sell** (honeypots). If hundreds of people are buying and almost nobody is selling, suspect a contract that blocks sales. Beyond that, don't expect much from it. SKYAI had 2,461 buyers and 2,514 sellers, nearly balanced, on the very day it lost more than half its value."
   },
   {
-   "h": "Number 5: age"
+   "h": "5. Age"
   },
   {
    "p": "On the Dec 29 list, 9 pools were under 90 days old, the newest just 15 days. A new pool has never been through a panic, so you don't know who provides the liquidity or whether they will stay. Age is no guarantee either: the SKYAI pool was 618 days old."
   },
   {
-   "h": "When every number looks fine and it still collapses"
+   "h": "6. When every number looks fine and it still collapses"
   },
   {
    "p": "SKYAI is the example to remember. Liquidity of $4.5M, FDV only 7 times that, a pool almost two years old, buyers and sellers in balance. It still lost **58%** in one day. The clue was elsewhere: price had risen more than 5 times in 18 days beforehand. The five numbers above answer **\"can I get out?\"**. They do not answer \"will it fall?\"."
   },
   {
-   "h": "The checklist"
+   "h": "7. The checklist"
   },
   {
    "flow": [
@@ -174,6 +190,16 @@
   {
    "q": "What share of the pool is safe to hold?",
    "a": "We use a limit of 1% of liquidity per order. For a $500K pool that is $5,000, and selling it costs about 2% in slippage. That is in normal market conditions."
+  },
+  {
+   "h": "8. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "Skip anything with under **$250K** in liquidity.",
+    "Keep your order to **1%** of pool liquidity or less.",
+    "Check liquidity every day. If it suddenly halves, get out first and look for the reason later. This, too, is our own rule of thumb."
+   ]
   },
   {
    "note": "Before you buy, work out how much you could sell for. A profit is only a profit once it is sitting in your wallet as stablecoins."

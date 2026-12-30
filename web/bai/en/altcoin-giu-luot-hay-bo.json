@@ -1,0 +1,267 @@
+{
+ "slug": "altcoin-giu-luot-hay-bo",
+ "title": "Which group is your altcoin in: hold, trade or drop",
+ "sum": "Two questions are enough to sort an altcoin: is the project healthy, and is anyone buying? We sorted over 370 coins on Dec 30, 2026, with real examples and the places where this scoring can be wrong.",
+ "type": "Coin hunting",
+ "coin": [
+  "aave",
+  "just",
+  "algorand",
+  "ripple"
+ ],
+ "date": "2026-12-30",
+ "min": 6,
+ "key": [
+  "Only 3 of 408 altcoins are both healthy and in demand: JST, COW and XVS.",
+  "21 coins have good fundamentals but weak prices, including ETH, AAVE, HYPE and UNI. This is the group for your watchlist.",
+  "63 coins are strong with weak fundamentals. You can trade them with a stop loss, but not hold them long term.",
+  "This sorting is our own convention. It has not been proven to predict price."
+ ],
+ "body": [
+  {
+   "p": "You open your wallet and see a dozen altcoins, all of them red. Selling everything hurts, holding everything is scary. This article helps you sort each coin into one of three actions, hold, trade or drop, using the same yardstick."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "Is my coin actually healthy, or just famous?",
+    "If it is healthy, why does the price keep falling?",
+    "When should a coin move to a different group?"
+   ]
+  },
+  {
+   "h": "1. Two questions, and that is all"
+  },
+  {
+   "p": "**Fundamentals** run from 0 to 100: does the project earn revenue, is it cheap or expensive, does it pay holders back, is new supply heavy, is it easy to trade? **60** or more is good. A coin without meaningful revenue is capped at 50, however good the rest looks."
+  },
+  {
+   "p": "**Money interest** is 4 checks: is it stronger than Bitcoin over 90 days and over 30 days, is price above its 50-day average, and is its share of volume growing? Passing **3 checks** means there are buyers."
+  },
+  {
+   "p": "**In plain terms:** fundamentals tell you whether a restaurant is good and profitable. Money interest tells you whether it is busy today. A good place can be empty, and a bad one can be packed for a few days."
+  },
+  {
+   "h": "2. Where over 370 coins ended up"
+  },
+  {
+   "bar": [
+    [
+     "Strong and in demand",
+     3
+    ],
+    [
+     "Strong, no buyers yet",
+     21
+    ],
+    [
+     "Trade only",
+     63
+    ],
+    [
+     "Avoid",
+     286
+    ]
+   ],
+   "u": "",
+   "t": "Number of altcoins per group, Dec 30, 2026"
+  },
+  {
+   "p": "Another 35 coins lack data, so we don't sort them. Bitcoin is kept apart because it has no revenue to score. Of every 10 coins we could sort, almost **8** land in \"Avoid\". If your wallet is full of them, you are not alone."
+  },
+  {
+   "h": "3. Hold: strong and in demand"
+  },
+  {
+   "p": "Today that is only JST (69), XVS (69) and COW (64). So few is normal when Bitcoin has lost 19% in 30 days."
+  },
+  {
+   "p": "Being in this group does not remove the risk. JST is up 20% in 30 days and sits at a 6-month high, while its revenue fell 26% this month. COW and XVS have market caps of just $65M and $38M, so a large order moves the price right away."
+  },
+  {
+   "live": "noitai",
+   "id": "just"
+  },
+  {
+   "h": "4. Wait: strong, but no buyers yet"
+  },
+  {
+   "p": "This is the group most worth a watchlist. A few of the large ones:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Fundamentals",
+     "Money interest",
+     "Worth noting",
+     "30-day price"
+    ],
+    "r": [
+     [
+      "AAVE",
+      "81",
+      "1/4",
+      "$21.0M revenue, market cap is 6x annual revenue",
+      "+1%"
+     ],
+     [
+      "ETH",
+      "79",
+      "2/4",
+      "$10.0M revenue, very high valuation",
+      "−6%"
+     ],
+     [
+      "HYPE",
+      "75",
+      "2/3",
+      "Pays holders 6.5% a year, only 25% circulating",
+      "+1%"
+     ],
+     [
+      "UNI",
+      "69",
+      "1/4",
+      "$6.3M revenue",
+      "−1%"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "noitai",
+   "id": "aave"
+  },
+  {
+   "p": "A healthy project with a weak price may just reflect a weak market, or others may know something you don't. LIT scores 75 on fundamentals but is down 21% in 30 days, and tokens are moving onto exchanges. That is why this group is a **wait**, not a buy right now."
+  },
+  {
+   "h": "5. Trade: strong price, weak fundamentals"
+  },
+  {
+   "p": "ALGO is up 46% in 30 days and passes all 4 money checks, but we record no meaningful revenue, so its fundamentals stop at 50. ALLO is a clearer case: up 58%, 4/4 on money, and just **10** on fundamentals. Only 33% of its supply is circulating, and another 6.5% is projected to unlock around Jan 2."
+  },
+  {
+   "p": "In this group, the only reason to hold is that price is strong. When the strength goes, so does the reason. Always use a stop loss; [Position sizing](#bai-quan-ly-von) shows how to work it out."
+  },
+  {
+   "live": "gia",
+   "id": "algorand"
+  },
+  {
+   "h": "6. Drop: don't sell just because of a label"
+  },
+  {
+   "p": "\"Avoid\" includes some very familiar names: XRP (42), DOGE, ADA and LINK (50 each), and SOL (57). The label means today's data gives no good reason to open a new position. It does not say the project is dying."
+  },
+  {
+   "p": "SOL is only 3 points short. The revenue we record for the SOL network itself is $734K in 30 days, tiny next to its market cap. DOGE lives on its community, which this yardstick cannot score. If that is why you hold, write the reason down and ask yourself whether it is still true."
+  },
+  {
+   "h": "7. How far these numbers go"
+  },
+  {
+   "tb": {
+    "h": [
+     "Group",
+     "Median coin, 30 days",
+     "Median coin, 1 year"
+    ],
+    "r": [
+     [
+      "Strong, no buyers yet",
+      "−7.5%",
+      "−31%"
+     ],
+     [
+      "Trade only",
+      "+15%",
+      "−31%"
+     ],
+     [
+      "Avoid",
+      "−15%",
+      "−63%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "The healthier group fell less, but **don't treat this as proof**. The scores are from today, and we are looking back at old prices. The trade group naturally has a good 30-day price, because a strong price is how a coin gets in. Our log for \"Strong and in demand\" has only just started and has no results yet; you can follow it in [Signal tests](#check)."
+  },
+  {
+   "h": "8. Sort your wallet in 10 minutes"
+  },
+  {
+   "flow": [
+    "Open the Long-term map and find each coin",
+    "Write its group next to the amount you hold",
+    "Look at the bubbles on the coin page",
+    "Check the unlock calendar",
+    "Write down why you hold it and your exit price"
+   ]
+  },
+  {
+   "p": "The [Long-term map](#hold) places every coin on a two-way chart. Open a coin to see each item that adds or subtracts points, plus a chart whose bubbles show at what price large wallets accumulated or sold, for example the [AAVE page](#token-aave)."
+  },
+  {
+   "h": "9. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "**Hold:** fundamentals of 60 or more. Review if revenue falls more than 30% in a month or the score drops below 60.",
+    "**Wait:** let money interest reach **3/4** before you add.",
+    "**Trade:** a daily close below the 50-day average, or money interest down to 2/4, means get out.",
+    "**Drop:** fundamentals under 60, money interest of 2/4 or less, and no other reason to hold that you can put in writing."
+   ]
+  },
+  {
+   "q": "If a coin slips from hold to wait, do I have to sell?",
+   "a": "Not necessarily. The project is still healthy, money is just leaving. A long-term holder can keep the position and stop adding. A trader should get out, because the reason for the trade is gone."
+  },
+  {
+   "note": "Don't ask \"will this coin get back to my entry?\". Ask \"if I held cash today, would I buy it?\"."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Fundamentals score",
+   "60 or more is good, below 60 means review"
+  ],
+  [
+   "Money interest",
+   "3/4 or more means there are buyers"
+  ],
+  [
+   "Monthly revenue",
+   "A drop of over 30% is a bad sign"
+  ],
+  [
+   "Unlocks in the next 30 days",
+   "From 2% of circulating supply, points are deducted"
+  ]
+ ],
+ "src": [
+  [
+   "Long-term map",
+   "#hold"
+  ],
+  [
+   "Revenue",
+   "#fund"
+  ],
+  [
+   "Unlock calendar",
+   "#unlocks"
+  ],
+  [
+   "Signal tests",
+   "#check"
+  ]
+ ]
+}

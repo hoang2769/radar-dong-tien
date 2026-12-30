@@ -1,36 +1,59 @@
 {
  "slug": "san-day-theo-ca-voi",
  "title": "Following whales to the bottom: real vs fake accumulation",
- "sum": "Heavy exchange outflows do not prove a whale is buying. We open up two coins with very high accumulation scores on Dec 29, 2026, show why neither can be trusted yet, and turn that into a 5-step check.",
+ "sum": "Heavy exchange outflows do not prove a whale is buying. We look at the coins with high accumulation scores on Dec 30, 2026, including one we got wrong ourselves, and turn it into a 5-step check.",
  "type": "Coin hunting",
  "coin": [
+  "0x",
+  "space-id",
   "banana-gun",
-  "falcon-finance-ff",
-  "spark-2"
+  "falcon-finance-ff"
  ],
- "date": "2026-12-29",
- "min": 5,
+ "date": "2026-12-30",
+ "min": 6,
  "key": [
   "An exchange outflow tells you tokens moved. It does not tell you who moved them or why.",
-  "The three most common false signals: exchanges changing wallets, project teams or market makers moving funds, and custodians moving coins for clients.",
+  "We once scored BANANA at 88 because one transfer was counted twice. That is fixed, and the score is now 62.",
   "A signal worth your time has many wallets withdrawing over several days, a price that has stopped making new lows, and no token unlock around the corner.",
   "A daily close below the 30-day low means the accumulation thesis was wrong."
  ],
  "body": [
   {
-   "p": "On Dec 29, 2026, Banana Gun (BANANA) had an accumulation score of **88/100**, tied with BIO for the highest on the board. Over roughly 3 days, net exchange outflow reached **$1.04M**, equal to 20.1% of the BANANA still sitting on exchanges. Price was up 47.5% in 24 hours. Anyone would be tempted to buy on the spot."
+   "p": "You see a headline saying a whale just pulled tokens off an exchange, and you wonder whether to follow. This article helps you decide which accumulation signals deserve a closer look and which to drop right away."
   },
   {
-   "p": "Open the individual transfers and the picture changes. Almost all of it came from **one single wallet**, in two Binance withdrawals 96 seconds apart, worth $958,889 in total. We had not seen that wallet use an exchange before in the few days of data we hold. When we checked again, it no longer held any BANANA position of $1,000 or more. So is this a buyer, the team, or someone holding coins for others? We don't know. A score of 88 does not answer that question."
+   "p": "**This article answers:**"
   },
   {
-   "h": "Why outflows count as accumulation"
+   "ul": [
+    "When is an exchange outflow accumulation, and when is it just a wallet change?",
+    "If the accumulation is real, does price have to go up?",
+    "If you follow, at what price are you wrong?"
+   ]
   },
   {
-   "p": "To sell quickly, you need tokens on an exchange. People who buy and then withdraw to their own wallet usually plan to hold, so the supply ready to be sold shrinks. The logic is sound, but it rests on one assumption: the person withdrawing is **a buyer**. If that is wrong, the size of the number means nothing."
+   "h": "1. The BANANA story, and what we got wrong"
   },
   {
-   "h": "Three kinds of false signal"
+   "p": "On Dec 29, 2026, we gave Banana Gun (BANANA) an accumulation score of **88/100** and said one wallet had made two Binance withdrawals worth $958,889 in total. That was **wrong**. There was only one transfer: 189,879 tokens, about $630K at the Dec 30 price. Our system read the old transfer again and added it twice."
+  },
+  {
+   "p": "We fixed the double count, and we now cut the score when one wallet makes up more than half the outflow. BANANA is down to **62**. Over roughly 32 hours, net outflow was $373K, or 7.0% of the balance on exchanges. That one wallet withdrew more than the whole net figure: take it out, and BANANA was flowing onto exchanges, not off them."
+  },
+  {
+   "p": "Was it a long-term buyer, the team, or someone changing wallets? We don't know. An accumulation score cannot answer that, even when it is calculated correctly."
+  },
+  {
+   "h": "2. Why outflows count as accumulation"
+  },
+  {
+   "p": "To sell quickly, you need tokens on an exchange. People who buy and then withdraw to their own wallet usually plan to hold, so the supply ready to be sold shrinks. That logic rests on one assumption: the person withdrawing is **a buyer**."
+  },
+  {
+   "p": "**In plain terms:** goods leave a supermarket shelf because customers bought them, or because the store moved them to another warehouse. The empty shelf alone won't tell you which."
+  },
+  {
+   "h": "3. Three kinds of false signal"
   },
   {
    "tb": {
@@ -59,71 +82,115 @@
    }
   },
   {
-   "p": "The clearest example is in our own Bitcoin data. On Nov 22, 2025, long-term holder supply dropped by **527,600 BTC** in a single day, then by another 152,300 BTC the next. If that had been real selling, a flat price would be hard to explain. Price went from $84,887 to $84,930. Coinbase had said it was [moving coins to new internal wallets](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/) as planned."
+   "p": "On Nov 22, 2025, long-term holder supply dropped by **527,600 BTC** in a single day, yet price went from $84,887 to $84,930. Nobody was dumping: Coinbase was [moving coins to new internal wallets](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/)."
   },
   {
-   "p": "Something similar happened this week. Add up the raw numbers for the 7 days to Dec 28, 2026 and $4.84B of Bitcoin left exchanges. But Dec 23 and 24 alone made up $4.38B. Those two days were so far from normal that we suspect wallet changes and exclude them. That leaves **$462M**. The two figures are more than 10 times apart, and headlines tend to pick the bigger one."
+   "p": "The same thing happened this month. Add up the raw numbers for the 7 days to Dec 28, 2026 and $4.84B of Bitcoin left exchanges. Dec 23 and 24 alone made up $4.38B, so far from normal that we suspect wallet changes and exclude them. That leaves **$462M**, more than 10 times smaller. Headlines tend to pick the bigger number."
   },
   {
-   "h": "Real accumulation can still lose money"
+   "h": "4. The two coins we currently label Accumulating"
   },
   {
-   "p": "Falcon Finance (FF) scored 84, with 10% of its exchange balance withdrawn in 3 days. Over the same stretch, price was down 70% in 30 days, and an unlock worth **5.4% of circulating supply** was projected for around Jan 2, 2027. That is why we file FF under \"Mixed signals\" and not \"Accumulating\". Someone withdrawing coins does not mean there is enough demand to absorb what is about to come out."
+   "p": "On Dec 30, only two coins on the whole board qualified: 0x (ZRX) and SPACE ID (ID). Both are down by more than half from their 6-month highs and have held above their 30-day lows."
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Accumulation score",
+     "Net outflow vs exchange balance",
+     "From 6-month high",
+     "30-day low"
+    ],
+    "r": [
+     [
+      "ZRX",
+      "86",
+      "9.2%",
+      "−51.6%",
+      "$0.0606"
+     ],
+     [
+      "ID",
+      "62",
+      "23.7%",
+      "−54.5%",
+      "$0.016"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "gia",
+   "id": "0x"
+  },
+  {
+   "p": "The largest wallet accounts for 25% of net outflow in ZRX and 11% in ID, so this is not one person's doing. We still rate confidence as **low**, because we have only about 32 hours of data for these two, and both score under 60 on fundamentals."
+  },
+  {
+   "p": "This list changes fast. On Dec 29 the only coin on it was Spark (SPK). A day later its net outflow was down to 1.7% of the exchange balance and it dropped off."
+  },
+  {
+   "h": "5. Real accumulation can still lose money"
+  },
+  {
+   "p": "Falcon Finance (FF) scores 84, with 14.4% of its exchange balance withdrawn. But price is down **71%** in 30 days and still making new lows. On Dec 30, circulating supply grew by 209 million tokens, or 5.6% of the previous amount. Someone withdrawing coins does not mean there is enough demand to absorb new supply. We label this case \"Accumulated but still falling\"."
   },
   {
    "bar": [
     [
-     "BANANA",
-     88
+     "BIO",
+     87
+    ],
+    [
+     "ZRX",
+     86
     ],
     [
      "FF",
      84
     ],
     [
-     "SPK",
-     78
+     "BANANA",
+     62
+    ],
+    [
+     "ID",
+     62
     ]
    ],
    "u": "",
-   "t": "Accumulation score, Dec 29, 2026"
+   "t": "Accumulation score, Dec 30, 2026"
   },
   {
-   "p": "Only one coin on the whole board qualified as \"Accumulating\" that day: Spark (SPK). It was 45% below its 6-month high, had stopped making new lows, and 3.8% of its exchange balance had been withdrawn. Even so, we rate confidence in SPK as **low**. On the other side, 9 coins carried the \"Dump risk\" label."
-  },
-  {
-   "live": "gom",
-   "id": "spark-2"
-  },
-  {
-   "h": "Check it yourself in 5 minutes"
+   "h": "6. Check it yourself in 5 minutes"
   },
   {
    "flow": [
     "Open Bottom hunting, view only Accumulating",
-    "Open the coin and count the wallets withdrawing",
+    "Open the coin and look at the bubbles on the price line",
     "Click the largest wallet, read its label and history",
     "Check unlocks over the next 30 days",
     "Write down your exit price before you buy"
    ]
   },
   {
-   "p": "Steps 2 and 3 filter out the most. If one wallet accounts for more than half the outflow, wait a few days and see whether anyone else follows. [Accumulation bubbles](#bong) and [Exchange flows](#exflow) show how much was withdrawn, and [Large transfers](#whales) shows which wallet did it."
+   "p": "Bubbles on the price line show which days large wallets accumulated or sold, right at that day's price. See them on the [ZRX page](#token-0x) or on [Accumulation bubbles](#bong). Coins we only started tracking recently have few bubbles so far. To see which wallet is behind a move, open [Large transfers](#whales)."
   },
   {
-   "h": "When to walk away"
+   "h": "7. What to do and what to watch"
   },
   {
    "ul": [
-    "A daily close **below the 30-day low**. For SPK on Dec 29, 2026, that was $0.010867.",
-    "Tokens go back to exchanges: inflow exceeds outflow over the same window.",
-    "An unlock of 3% or more of circulating supply appears within the next 14 days, and you had not planned for it.",
-    "You only heard about it after price had already run. We label that \"Pumping\", and buying there is chasing."
+    "If one wallet makes up **more than half** the outflow, wait a few days and see whether anyone follows.",
+    "A daily close **below the 30-day low** means get out: $0.0606 for ZRX, $0.016 for ID.",
+    "If tokens go back to exchanges, or an unlock of 3% or more of circulating supply appears within 14 days, start over.",
+    "The \"Running up\" label means price has already moved. Buying there is chasing."
    ]
   },
   {
    "q": "Has this accumulation signal been proven?",
-   "a": "No. Our scorecard only started on Dec 28, 2026, so it does not have a single 7-day result yet. We also hold only about 3 days of exchange flow data, too little for a backtest. What we could test is net market buying on exchanges, and it did not work: 0.9% better than the market over the past year, 1.2% worse over the three years before."
+   "a": "No. Our scorecard only started on Dec 28, 2026, so it does not have a single 7-day result yet. The exchange flow history is also too short for a backtest. What we could test is net market buying on exchanges, and it did not work: 0.9% better than the market over the past year, 1.2% worse over the three years before."
   },
   {
    "note": "Use accumulation to decide which coins deserve a closer look. It is not enough to justify a buy, and certainly not enough to skip a stop loss."
@@ -133,8 +200,8 @@
  "bad": [],
  "watch": [
   [
-   "Wallets withdrawing together",
-   "If one wallet is over half, wait"
+   "Share of the largest wallet",
+   "If over half the outflow, wait"
   ],
   [
    "Unlocks in the next 14 days",

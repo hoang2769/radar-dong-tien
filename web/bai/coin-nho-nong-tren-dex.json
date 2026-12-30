@@ -8,7 +8,7 @@
   "magma-finance"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Thanh khoản quyết định bạn bán được bao nhiêu, còn định giá FDV chỉ là con số trên giấy.",
   "Theo quy ước của chúng tôi, FDV gấp hơn 50 lần thanh khoản là khó cho mọi người cùng thoát. Ngày 29/12/2026 có 18 trên 48 token như vậy.",
@@ -16,6 +16,19 @@
   "Chỉ bỏ vào số tiền bạn chấp nhận mất hết."
  ],
  "body": [
+  {
+   "p": "Bạn vừa thấy một token tăng mấy lần và ngón tay đã ở nút mua. Bài này giúp bạn quyết định trong vài phút: bỏ qua, hay vào với số tiền dám mất hết."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Lãi trên màn hình bán ra được bao nhiêu tiền?",
+    "Số nào cho thấy coin khó thoát?",
+    "Vì sao đủ mọi điều kiện vẫn có thể sập?"
+   ]
+  },
   {
    "p": "Ví báo bạn đang có $50.000 token, nhưng hồ thanh khoản chỉ có $270 nghìn. Bấm bán hết một lần, bạn nhận về khoảng **$36.500**. Không ai lừa bạn, trong hồ chỉ có chừng đó tiền. Xấu hơn nữa là có người rút sạch hồ trước, và bạn nhận về số 0."
   },
@@ -26,7 +39,7 @@
    "p": "Các ngưỡng trong bài, như 50 lần, 10 vòng hay 1%, là **quy ước của chúng tôi** để lọc nhanh. Chúng chưa được thử lại xem có dự báo được giá không."
   },
   {
-   "h": "Số 1: thanh khoản"
+   "h": "1. Thanh khoản"
   },
   {
    "p": "Trang [Đang nóng trên DEX](#dexhot) đã bỏ sẵn token có hồ dưới 7 ngày tuổi, thanh khoản dưới $250 nghìn hoặc quá ít người bán. Hôm 29/12/2026 có 42 token bị bỏ, còn lại 48. Trong 48 đó, 12 token có thanh khoản dưới $500 nghìn."
@@ -68,10 +81,13 @@
    "p": "Đây là số ước tính khi **chỉ mình bạn bán**. Khi giá đang rơi, bạn xếp hàng cùng mọi người khác. Hồ kiểu thanh khoản tập trung còn có thể cạn nhanh hơn khi giá ra khỏi vùng."
   },
   {
-   "h": "Số 2: FDV so với thanh khoản"
+   "h": "2. FDV so với thanh khoản"
   },
   {
    "p": "FDV là giá nhân với tổng số token. Nó có thể là một tỷ đô trong khi trong hồ chỉ có một triệu. Lấy FDV chia cho thanh khoản, số càng lớn thì lãi trên giấy càng khó thành tiền. Token đứng giữa danh sách hôm đó ở mức **22 lần**."
+  },
+  {
+   "p": "**Hiểu đơn giản:** cả rạp 1.000 người mà chỉ có một cửa thoát hẹp. Lúc bình thường không ai để ý, lúc cháy mới biết."
   },
   {
    "tb": {
@@ -125,31 +141,31 @@
    "p": "Cẩn thận một chỗ dễ nhầm: trang chỉ xem **một hồ** của mỗi token. AERO hôm đó ở mức 739 lần vì hồ đang nóng của nó là hồ phụ, trong khi token này còn hồ khác. Coin có mặt trên sàn lớn thì tỷ lệ này không nói lên nhiều. Token chỉ có đúng một hồ thì rất đáng ngại."
   },
   {
-   "h": "Số 3: khối lượng so với thanh khoản"
+   "h": "3. Khối lượng so với thanh khoản"
   },
   {
    "p": "MAGMA có $79,8 triệu khối lượng 24 giờ trên hồ $1,24 triệu, tức số tiền trong hồ quay **64 vòng một ngày**. Có thể do quá nhiều người mua bán, cũng có thể do máy tự mua tự bán để lên bảng xu hướng. Số liệu không phân biệt được. Trong 48 token, 6 token quay trên 10 vòng."
   },
   {
-   "h": "Số 4: người mua và người bán"
+   "h": "4. Người mua và người bán"
   },
   {
    "p": "Tỷ lệ này dùng để bắt một thứ: token **chỉ mua được, không bán được**. Nếu hàng trăm người mua mà gần như không ai bán thì hãy nghi hợp đồng chặn bán. Còn lại, đừng kỳ vọng nhiều. SKYAI có 2.461 người mua và 2.514 người bán, gần như cân bằng, ngay trong ngày giá mất hơn một nửa."
   },
   {
-   "h": "Số 5: tuổi"
+   "h": "5. Tuổi"
   },
   {
    "p": "Trong danh sách ngày 29/12 có 9 hồ dưới 90 ngày tuổi, hồ mới nhất 15 ngày. Hồ mới chưa trải qua đợt hoảng loạn nào nên chưa biết ai giữ thanh khoản và họ có ở lại không. Nhưng tuổi cao không bảo đảm: hồ SKYAI đã 618 ngày."
   },
   {
-   "h": "Khi mọi con số đều ổn mà vẫn sập"
+   "h": "6. Khi mọi con số đều ổn mà vẫn sập"
   },
   {
    "p": "SKYAI là ví dụ nên nhớ. Thanh khoản $4,5 triệu, FDV chỉ gấp 7 lần, hồ gần hai năm tuổi, người mua người bán cân bằng. Nó vẫn mất **58%** trong một ngày. Dấu hiệu nằm ở chỗ khác: giá đã tăng hơn 5 lần trong 18 ngày trước đó. Năm con số ở trên trả lời câu **\"có thoát được không\"**, không trả lời câu \"giá có rơi không\"."
   },
   {
-   "h": "Trình tự kiểm tra"
+   "h": "7. Trình tự kiểm tra"
   },
   {
    "flow": [
@@ -174,6 +190,16 @@
   {
    "q": "Giữ dưới bao nhiêu phần của hồ thì ổn?",
    "a": "Chúng tôi dùng mốc lệnh không quá 1% thanh khoản. Với hồ $500 nghìn là $5.000, bán ra trượt khoảng 2%. Đó là khi thị trường bình thường."
+  },
+  {
+   "h": "8. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "Thanh khoản dưới **$250 nghìn** thì bỏ qua luôn.",
+    "Lệnh của bạn không quá **1%** thanh khoản của hồ.",
+    "Mỗi ngày xem lại thanh khoản. Tự nhiên giảm một nửa thì rút trước, tìm lý do sau. Đây cũng là quy ước của chúng tôi."
+   ]
   },
   {
    "note": "Trước khi mua, hãy tính xem bán ra được bao nhiêu. Lãi chỉ là lãi khi đã nằm trong ví dưới dạng stablecoin."

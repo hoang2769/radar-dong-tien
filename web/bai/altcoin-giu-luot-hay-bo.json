@@ -1,0 +1,267 @@
+{
+ "slug": "altcoin-giu-luot-hay-bo",
+ "title": "Altcoin của bạn thuộc nhóm nào: giữ, lướt hay bỏ",
+ "sum": "Hai câu hỏi đủ để xếp một altcoin: dự án có khỏe không, và có ai đang mua không. Bài này xếp thử hơn 370 coin ngày 30/12/2026, kèm ví dụ thật và chỗ cách chấm này có thể sai.",
+ "type": "Săn coin",
+ "coin": [
+  "aave",
+  "just",
+  "algorand",
+  "ripple"
+ ],
+ "date": "2026-12-30",
+ "min": 6,
+ "key": [
+  "Chỉ 3 trên 408 altcoin vừa khỏe vừa đang có người mua: JST, COW và XVS.",
+  "21 coin có nội tại tốt nhưng giá còn yếu, trong đó có ETH, AAVE, HYPE và UNI. Đây là nhóm để theo dõi.",
+  "63 coin đang mạnh mà nội tại yếu. Có thể lướt với cắt lỗ, không nên giữ lâu.",
+  "Cách xếp này là quy ước của web, chưa được chứng minh là đoán đúng giá."
+ ],
+ "body": [
+  {
+   "p": "Mở ví ra thấy mười mấy altcoin, coin nào cũng đỏ. Bán hết thì tiếc, giữ hết thì sợ. Bài này giúp bạn xếp từng coin vào một trong ba việc: giữ, lướt hay bỏ, theo cùng một thước đo."
+  },
+  {
+   "p": "**Bài này trả lời:**"
+  },
+  {
+   "ul": [
+    "Coin của tôi khỏe thật hay chỉ nổi tiếng?",
+    "Khỏe rồi thì vì sao giá vẫn rơi?",
+    "Khi nào nên đổi nhóm cho một coin?"
+   ]
+  },
+  {
+   "h": "1. Hai câu hỏi, không cần hơn"
+  },
+  {
+   "p": "**Nội tại** chấm từ 0 đến 100: dự án có doanh thu không, định giá đắt hay rẻ, có trả lại cho người giữ không, token mới ra nhiều không, có dễ mua bán không. Từ **60** trở lên là tốt. Coin không có doanh thu đáng kể thì tối đa 50, dù các mục khác đẹp tới đâu."
+  },
+  {
+   "p": "**Tiền quan tâm** chấm 4 câu: 90 ngày và 30 ngày có mạnh hơn Bitcoin không, giá có trên trung bình 50 ngày không, phần khối lượng có tăng không. Đạt từ **3 câu** là đang có người mua."
+  },
+  {
+   "p": "**Hiểu đơn giản:** nội tại là quán ăn có ngon và có lãi không. Tiền quan tâm là hôm nay quán có đông khách không. Quán ngon có thể vắng, quán dở vẫn có thể đông vài hôm."
+  },
+  {
+   "h": "2. Hơn 370 coin rơi vào nhóm nào"
+  },
+  {
+   "bar": [
+    [
+     "Tốt, đang có tiền",
+     3
+    ],
+    [
+     "Tốt, chưa ai mua",
+     21
+    ],
+    [
+     "Chỉ nên lướt",
+     63
+    ],
+    [
+     "Nên tránh",
+     286
+    ]
+   ],
+   "u": "",
+   "t": "Số altcoin mỗi nhóm, 30/12/2026"
+  },
+  {
+   "p": "Còn 35 coin thiếu số liệu nên web không xếp. Bitcoin để riêng vì nó không có doanh thu để chấm. Cứ 10 coin xếp được thì gần **8 coin** nằm ở nhóm \"Nên tránh\". Nếu ví của bạn toàn coin nhóm này, bạn không phải người duy nhất."
+  },
+  {
+   "h": "3. Nhóm giữ: tốt và đang có tiền"
+  },
+  {
+   "p": "Hôm nay chỉ có JST (69 điểm), XVS (69) và COW (64). Hiếm như vậy là bình thường khi Bitcoin giảm 19% trong 30 ngày."
+  },
+  {
+   "p": "Vào nhóm này không có nghĩa là hết rủi ro. JST tăng 20% trong 30 ngày và đang ở đỉnh 6 tháng, trong khi doanh thu tháng này giảm 26%. COW và XVS thì vốn hóa chỉ $65 triệu và $38 triệu, vào ra số tiền lớn là giá chạy ngay."
+  },
+  {
+   "live": "noitai",
+   "id": "just"
+  },
+  {
+   "h": "4. Nhóm chờ: tốt nhưng chưa ai mua"
+  },
+  {
+   "p": "Đây là nhóm đáng lập danh sách theo dõi nhất. Vài coin lớn:"
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Nội tại",
+     "Tiền quan tâm",
+     "Đáng chú ý",
+     "Giá 30 ngày"
+    ],
+    "r": [
+     [
+      "AAVE",
+      "81",
+      "1/4",
+      "Doanh thu $21,0 triệu, vốn hóa gấp 6 lần doanh thu năm",
+      "+1%"
+     ],
+     [
+      "ETH",
+      "79",
+      "2/4",
+      "Doanh thu $10,0 triệu, định giá rất cao",
+      "−6%"
+     ],
+     [
+      "HYPE",
+      "75",
+      "2/3",
+      "Trả người giữ 6,5% một năm, mới 25% lưu hành",
+      "+1%"
+     ],
+     [
+      "UNI",
+      "69",
+      "1/4",
+      "Doanh thu $6,3 triệu",
+      "−1%"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "noitai",
+   "id": "aave"
+  },
+  {
+   "p": "Khỏe mà giá yếu có thể vì cả thị trường yếu, cũng có thể vì người khác biết điều bạn chưa biết. LIT được 75 điểm nội tại nhưng giảm 21% trong 30 ngày, và đang có token nạp lên sàn. Vậy nên nhóm này là **chờ**, chưa phải mua ngay."
+  },
+  {
+   "h": "5. Nhóm lướt: đang mạnh nhưng nội tại yếu"
+  },
+  {
+   "p": "ALGO tăng 46% trong 30 ngày và đạt cả 4 câu về tiền, nhưng web không ghi nhận doanh thu đáng kể nên nội tại dừng ở 50. ALLO còn rõ hơn: tăng 58%, đạt 4/4, mà nội tại chỉ **10 điểm**. Mới 33% tổng cung lưu hành, và khoảng ngày 2/1 dự kiến có thêm 6,5% được mở khóa."
+  },
+  {
+   "p": "Với nhóm này, lý do duy nhất để giữ là giá đang mạnh. Giá hết mạnh thì lý do cũng hết. Luôn có cắt lỗ, cách tính ở bài [Quản lý vốn](#bai-quan-ly-von)."
+  },
+  {
+   "live": "gia",
+   "id": "algorand"
+  },
+  {
+   "h": "6. Nhóm bỏ: đừng vội bán chỉ vì cái nhãn"
+  },
+  {
+   "p": "\"Nên tránh\" gồm cả những tên rất quen: XRP (42 điểm), DOGE, ADA, LINK (cùng 50) và SOL (57). Nhãn này nghĩa là theo số liệu hôm nay chưa có lý do tốt để mua mới. Nó không nói dự án sắp chết."
+  },
+  {
+   "p": "SOL chỉ thiếu 3 điểm. Doanh thu web ghi nhận cho riêng mạng SOL là $734 nghìn trong 30 ngày, quá nhỏ so với vốn hóa. DOGE thì sống nhờ cộng đồng, thứ mà thước đo này không chấm được. Nếu bạn giữ vì lý do như vậy, hãy viết nó ra và tự hỏi lý do đó còn đúng không."
+  },
+  {
+   "h": "7. Con số này nói được tới đâu"
+  },
+  {
+   "tb": {
+    "h": [
+     "Nhóm",
+     "Coin đứng giữa, 30 ngày",
+     "Coin đứng giữa, 1 năm"
+    ],
+    "r": [
+     [
+      "Tốt, chưa ai mua",
+      "−7,5%",
+      "−31%"
+     ],
+     [
+      "Chỉ nên lướt",
+      "+15%",
+      "−31%"
+     ],
+     [
+      "Nên tránh",
+      "−15%",
+      "−63%"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Nhóm nội tại tốt rơi ít hơn, nhưng **đừng coi đây là bằng chứng**. Điểm được chấm hôm nay rồi mới nhìn lại giá cũ. Nhóm lướt có giá 30 ngày đẹp là đương nhiên, vì giá mạnh chính là điều kiện để vào nhóm. Sổ theo dõi nhóm \"Tốt, đang có tiền\" mới mở và chưa có kết quả nào, bạn xem ở [Kiểm chứng](#check)."
+  },
+  {
+   "h": "8. Xếp ví của bạn trong 10 phút"
+  },
+  {
+   "flow": [
+    "Mở trang Giữ lâu, tìm từng coin",
+    "Ghi nhóm bên cạnh số tiền đang giữ",
+    "Xem bong bóng gom xả ở trang coin",
+    "Đối chiếu lịch mở khóa",
+    "Viết lý do giữ và giá phải thoát"
+   ]
+  },
+  {
+   "p": "[Giữ lâu](#hold) vẽ mọi coin lên một bản đồ hai chiều. Bấm vào coin sẽ thấy từng mục được cộng hay trừ, và biểu đồ có bong bóng cho biết ví lớn gom hay xả ở mức giá nào, ví dụ [trang AAVE](#token-aave)."
+  },
+  {
+   "h": "9. Việc nên làm và dấu hiệu theo dõi"
+  },
+  {
+   "ul": [
+    "**Giữ:** nội tại từ 60. Xem lại khi doanh thu giảm quá 30% một tháng hoặc điểm rơi dưới 60.",
+    "**Chờ:** đợi tiền quan tâm lên **3/4** trước khi mua thêm.",
+    "**Lướt:** giá đóng cửa dưới trung bình 50 ngày, hoặc tiền quan tâm xuống 2/4, thì thoát.",
+    "**Bỏ:** nội tại dưới 60, tiền quan tâm từ 2/4 trở xuống, và bạn không viết ra được lý do giữ nào khác."
+   ]
+  },
+  {
+   "q": "Coin rơi từ nhóm giữ sang nhóm chờ thì có phải bán không?",
+   "a": "Không bắt buộc. Dự án vẫn khỏe, chỉ là tiền đang rời đi. Người giữ dài hạn có thể giữ nguyên và ngừng mua thêm. Người lướt thì nên thoát, vì lý do vào lệnh đã hết."
+  },
+  {
+   "note": "Đừng hỏi \"coin này có về bờ không\". Hãy hỏi \"nếu hôm nay cầm tiền mặt, tôi có mua nó không\"."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Điểm nội tại",
+   "Từ 60 là tốt, rơi dưới 60 thì xem lại"
+  ],
+  [
+   "Tiền quan tâm",
+   "Từ 3/4 là có người mua"
+  ],
+  [
+   "Doanh thu tháng",
+   "Giảm quá 30% là dấu xấu"
+  ],
+  [
+   "Mở khóa 30 ngày tới",
+   "Từ 2% lưu hành thì bị trừ điểm"
+  ]
+ ],
+ "src": [
+  [
+   "Giữ lâu",
+   "#hold"
+  ],
+  [
+   "Doanh thu",
+   "#fund"
+  ],
+  [
+   "Mở khóa",
+   "#unlocks"
+  ],
+  [
+   "Kiểm chứng tín hiệu",
+   "#check"
+  ]
+ ]
+}

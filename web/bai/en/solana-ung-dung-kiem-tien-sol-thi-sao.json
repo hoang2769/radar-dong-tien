@@ -7,7 +7,7 @@
   "solana"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "In the 30 days to Dec 29, 2026, apps on Solana earned about $72 million, while only about $0.7 million worth of SOL was burned.",
   "New SOL issued each month is worth about 150 times what is burned.",
@@ -16,10 +16,20 @@
  ],
  "body": [
   {
-   "p": "In 2026 Solana delivered almost everything its engineers promised. In October the Alpenglow upgrade went live on mainnet, cutting finality from about 12.8 seconds to around 150 milliseconds. Yet SOL trades at {{solana.gia}}, far below its January 2025 peak of $293.31. **A better network does not automatically make the token more valuable.** To see why, follow the money."
+   "p": "The network is faster, the apps are busier, big names are moving in, and SOL still trades at {{solana.gia}}, far below its January 2025 peak of $293.31. If you hold SOL, you have probably asked yourself whether you bought at the wrong time or misunderstood what you bought. This article follows the money on Solana to show **which part really belongs to SOL**."
   },
   {
-   "h": "Who makes money on Solana"
+   "p": "**By the end you will be able to answer:**"
+  },
+  {
+   "ul": [
+    "Apps on Solana make money, so how much does SOL get?",
+    "How much new SOL appears each month, and who receives it?",
+    "What do you lose by holding SOL without staking?"
+   ]
+  },
+  {
+   "h": "1. Who makes money on Solana"
   },
   {
    "p": "Solana hosts apps: exchanges, memecoin launchpads, wallets, trading tools. In Q3 2026 it led all networks in decentralized exchange volume with $208.6 billion, more than double Ethereum."
@@ -39,46 +49,45 @@
    ]
   },
   {
-   "live": "doanhthu",
+   "live": "gia",
    "id": "solana"
   },
   {
    "note": "On data sites, Solana's \"revenue\" means the value of SOL burned. Do not compare it directly with revenue for Aave or Hyperliquid, because the two measure different things."
   },
   {
-   "h": "The other side of the ledger: new SOL"
+   "h": "2. The other side of the ledger: new SOL"
   },
   {
    "p": "We queried the Solana network directly on Dec 29, 2026. Inflation is running at about **3.49% a year** on a total supply of 640 million SOL. That works out to about 1.8 million new SOL every 30 days, worth around $109 million at that day's price."
   },
   {
-   "tb": {
-    "h": [
-     "30 days to Dec 29, 2026",
-     "Estimated value"
+   "bar": [
+    [
+     "Earned by apps on Solana",
+     72
     ],
-    "r": [
-     [
-      "Earned by apps on Solana",
-      "about $72 million"
-     ],
-     [
-      "Fees paid to the network",
-      "about $9.4 million"
-     ],
-     [
-      "SOL burned",
-      "about $0.7 million"
-     ],
-     [
-      "New SOL issued (our calculation)",
-      "about $109 million"
-     ]
+    [
+     "Fees paid to the network",
+     9.4
+    ],
+    [
+     "SOL burned",
+     0.7
+    ],
+    [
+     "New SOL issued",
+     109
     ]
-   }
+   ],
+   "t": "30 days to Dec 29, 2026, $ million (new SOL is our calculation)",
+   "u": "M"
   },
   {
    "p": "New SOL does not vanish. It goes to validators and the people who delegate stake to them. If you stake, the rewards make up for the dilution. If your SOL sits on an exchange or in a wallet, you are quietly paying the stakers. Most staking yield is therefore SOL moving from one holder's pocket to another's, not business profit."
+  },
+  {
+   "note": "**In plain terms:** a co-op hands out new shares to members who work a shift. Those who work keep their portion. Those who stay home still have the same number of shares, but own a smaller part of the co-op."
   },
   {
    "live": "noitai",
@@ -92,7 +101,7 @@
    "id": "solana"
   },
   {
-   "h": "What the vote revealed"
+   "h": "3. What the vote revealed"
   },
   {
    "p": "On Aug 28, 2026, the community voted on two important changes. The proposal to **double the pace of disinflation**, from 15% to 30% a year, scraped through with 67%, against a two-thirds threshold. It is estimated to mean about 18.9 million fewer SOL over six years, with inflation reaching its 1.5% floor around 2029 instead of 2032."
@@ -104,7 +113,36 @@
    "p": "When we checked on Dec 29, the network still reported a disinflation rate of 15% a year. Passing a vote and going live are two separate milestones. Do not price in this benefit as if it had already happened."
   },
   {
-   "h": "What this means if you hold SOL"
+   "h": "4. Key dates in 2026"
+  },
+  {
+   "tb": {
+    "h": [
+     "Date",
+     "What happened"
+    ],
+    "r": [
+     [
+      "May",
+      "[Western Union launches a dollar stablecoin on Solana](https://decrypt.co/385516/year-in-solana-2026-faster-than-ever-brutal-market)"
+     ],
+     [
+      "Aug 28",
+      "[Faster disinflation passes, higher fee burn is rejected](https://www.coindesk.com/tech/2026/08/28/solana-vote-to-double-disinflation-passes-by-a-hair-in-dramatic-finish)"
+     ],
+     [
+      "October",
+      "[CoinShares sells half of its SOL treasury](https://cointelegraph.com/news/coinshares-sells-eth-treasury-holdings-halves-sol-share-buybacks)"
+     ],
+     [
+      "Oct 21",
+      "[Alpenglow goes live on mainnet](https://decrypt.co/385516/year-in-solana-2026-faster-than-ever-brutal-market)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. What this means if you hold SOL"
   },
   {
    "ul": [
@@ -117,7 +155,7 @@
    "p": "When emissions slow faster, staking yield falls with them. 21Shares estimates it would go from about 5.25% to about 2.25% within three years. Holders who do not stake gain from less dilution, and those who live off staking rewards lose. That is why the vote was so close."
   },
   {
-   "h": "Who is accumulating, who is stuck"
+   "h": "6. Who is accumulating, who is stuck"
   },
   {
    "p": "The most visible buyers are the US ETFs, with about $1.7 billion in cumulative net inflows as of late August. The ones hurting are companies that bought SOL as a treasury asset. Forward Industries spent about $1.6 billion in September 2025. By June 2026 that position was worth about $486 million."
@@ -126,14 +164,27 @@
    "p": "Large holders sitting on deep losses are potential supply: they may be forced to sell when they need cash. There is already a small example. CoinShares sold half of its SOL treasury in October to buy back its own shares."
   },
   {
+   "p": "The chart below shows daily active buying and selling on Binance. It is not large wallets accumulating."
+  },
+  {
+   "live": "gom",
+   "id": "solana"
+  },
+  {
    "q": "So is network activity useless for SOL?",
    "a": "No. Everyone who uses the network needs a little SOL, many trading pairs are quoted in it, and it is used as collateral. That demand is real, but it is hard to measure and does not grow automatically with app revenue. SOL is better thought of as the currency of a city than as shares in its shops."
   },
   {
-   "h": "What would prove this wrong"
+   "h": "7. Who it suits, who should stay away"
   },
   {
-   "p": "The argument weakens if Solana adopts a fee model that sends more money to SOL, or if network fees jump on the back of payments and tokenized assets. Western Union launched a dollar stablecoin on Solana in May. Watch network fees to see whether names like that bring in money, on the [SOL page](#token-solana)."
+   "ul": [
+    "**It suits** people who see SOL as the currency of a busy network, are ready to stake, and can wait years.",
+    "**Stay away** if you are buying SOL because apps built on it are making a lot, or if it will sit on an exchange while you are diluted without noticing."
+   ]
+  },
+  {
+   "p": "Three signs: SOL burned worth more than **$10 million** every 30 days; the network switching its disinflation rate from **15% to 30%** a year; a new fee proposal passing. If all three happen, the claim that very little reaches SOL has to be rewritten. Follow daily flows with the bubbles on the price chart on the [SOL page](#token-solana)."
   }
  ],
  "good": [

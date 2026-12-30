@@ -7,7 +7,7 @@
   "bitcoin"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "On Dec 29, 2026, price was around $48,283, about 62% below the October 2025 peak.",
   "The network-wide average cost basis (realized price) is $49,362, so holders as a group are slightly underwater.",
@@ -15,6 +15,19 @@
   "Long-term holder supply is falling fast, and it is unclear how much of that is actual selling."
  ],
  "body": [
+  {
+   "p": "Maybe you hold Bitcoin at a loss, or you hold cash and fear missing the bottom. This article helps you decide whether to buy in stages or wait, and which number to wait for."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "Is price cheap or expensive against what others paid?",
+    "How long has this zone lasted before?",
+    "Which numbers say the low is in, and which say there is more to come?"
+   ]
+  },
   {
    "p": "Some say Bitcoin is already cheap, others say there is more downside. Both can sound convincing if they pick just one chart. A more useful approach is to see where price stands against **what people actually paid**, then decide in advance which number would change your mind."
   },
@@ -26,7 +39,7 @@
    "p": "Figures in this article were taken on Dec 28 and 29, 2026. The box above and the [Bitcoin](#cycle) page are always more recent."
   },
   {
-   "h": "The cost basis ladder"
+   "h": "1. The cost basis ladder"
   },
   {
    "tb": {
@@ -68,7 +81,10 @@
    "p": "Realized price values every bitcoin at the price when it last moved, then averages the lot. When the market trades below it, the network as a whole is at a loss, even though 54% of coins are still in profit because they were bought long ago at lower prices."
   },
   {
-   "h": "How long it lasted before"
+   "p": "**In plain terms:** a whole street bought its houses for $500,000 on average, and they now sell for $490,000. Early buyers are still ahead, but the street as a whole is losing."
+  },
+  {
+   "h": "2. How long it lasted before"
   },
   {
    "tb": {
@@ -113,7 +129,10 @@
    "p": "Our valuation score, which blends 7 indicators, sits at **7/100**. In the past, weeks scoring 20 or lower were followed by a higher price one year later 91% of the time, with a worst case of −13.6%. That sounds great, but those 53 weeks really come down to just 4 episodes. Four is too few to call it a rule."
   },
   {
-   "h": "Two signals pulling against each other"
+   "live": "nhiet"
+  },
+  {
+   "h": "3. Two signals pulling against each other"
   },
   {
    "p": "**Long-term holders.** Over 30 days, supply that has not moved for more than 5 months fell from 16.09M to 14.32M BTC, a drop of 1.77M. If all of that were selling, it would be a very large wave of distribution. But the figure also counts exchanges and funds moving wallets. In Nov 2025 it dropped 527,600 BTC in one day because [Coinbase changed wallets](https://cryptoslate.com/bitcoin-hodl-waves-broken-after-coinbase-68b-wallet-reshuffle/), and price did not react. What is more certain is that people are selling at a loss: on Dec 28 alone, realized losses came to **$2.46B**."
@@ -136,7 +155,7 @@
    "t": "US spot Bitcoin ETFs, in billions of USD"
   },
   {
-   "h": "Scenario 1: a bottom is forming"
+   "h": "4. Scenario 1: a bottom is forming"
   },
   {
    "ul": [
@@ -147,7 +166,7 @@
    ]
   },
   {
-   "h": "Scenario 2: another leg down"
+   "h": "5. Scenario 2: another leg down"
   },
   {
    "ul": [
@@ -159,7 +178,7 @@
    "p": "For a sense of depth: if price fell as far below realized price as it did in 2022, that would be about $38,900. A repeat of 2015 would be about $33,500. That is plain multiplication to show how large the loss could get, **not a forecast**."
   },
   {
-   "h": "Turning this into a decision"
+   "h": "6. Turning this into a decision"
   },
   {
    "flow": [
@@ -175,6 +194,16 @@
   {
    "q": "So is this the bottom?",
    "a": "Nobody knows, and neither do we. The data only says price is in a historically cheap zone, and a cheap zone can last many months and get cheaper."
+  },
+  {
+   "h": "7. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "Holding cash: split it into at least 4 parts and don't spend it all at one price.",
+    "A weekly close above **$49,400** is one point for a bottom, below **$46,300** is one point for another leg down.",
+    "ETF inflows need to last several weeks to count. Two sessions say nothing."
+   ]
   },
   {
    "note": "Price is boxed in between $46,300 and $56,900. Only a weekly close outside that range is a reason to change your view."

@@ -7,7 +7,7 @@
   "chainlink"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Kho dự trữ giữ khoảng 7,5 triệu LINK ngày 29/12/2026, chưa tới 1% lượng đang lưu hành.",
   "Trong một năm, nguồn cung lưu hành tăng gần 70 triệu LINK, gấp hơn 9 lần cả kho đó.",
@@ -16,10 +16,20 @@
  ],
  "body": [
   {
-   "p": "Người giữ LINK có một nỗi bực quen thuộc: tin hợp tác toàn tên lớn, còn giá thì {{chainlink.gia}}, {{chainlink.d30}} trong 30 ngày. Câu giải thích hay gặp là \"thị trường chưa hiểu\". Có một cách giải thích đơn giản hơn, và bạn tự kiểm được bằng phép trừ."
+   "p": "Cầm LINK mệt nhất ở chỗ này: tuần nào cũng có tin hợp tác với tên tuổi lớn, còn giá thì {{chainlink.gia}}, {{chainlink.d30}} trong 30 ngày. Gồng tiếp vì \"thị trường chưa hiểu\", hay có lý do nào đó mà tin tức không nhắc? Bài này đưa bạn một phép trừ để tự quyết định."
   },
   {
-   "h": "Chainlink bán cái gì"
+   "p": "**Đọc xong bài này, bạn trả lời được:**"
+  },
+  {
+   "ul": [
+    "Tiền từ khách hàng lớn có chạy tới token LINK không?",
+    "Mỗi năm LINK được gom vào bao nhiêu, thả ra bao nhiêu?",
+    "Khi nào thì tin hợp tác đáng tin?"
+   ]
+  },
+  {
+   "h": "1. Chainlink bán cái gì"
   },
   {
    "p": "Blockchain không tự biết giá ETH hôm nay, không biết một quỹ có đủ tài sản hay không, cũng không tự nói chuyện với blockchain khác. Chainlink bán đúng ba thứ đó: **dữ liệu giá, xác nhận dự trữ và cầu nối giữa các mạng**. Một sàn cho vay dùng giá sai vài phút là đủ mất tiền, nên họ chọn bên có tiếng ổn định."
@@ -31,7 +41,7 @@
    "p": "Mảng cầu nối lớn lên nhờ tai nạn của người khác. Sau khi Kelp mất khoảng 292 triệu USD vì cầu nối dùng LayerZero chỉ có một bên xác minh, Kelp, Kraken và một số dự án chuyển sang cầu CCIP của Chainlink. Chainlink nói CCIP bảo vệ hơn 84 tỷ USD, nhưng đó là số họ tự công bố."
   },
   {
-   "h": "Tiền đi từ khách hàng tới LINK thế nào"
+   "h": "2. Tiền đi từ khách hàng tới LINK thế nào"
   },
   {
    "p": "Khách có thể trả bằng USDC, ETH hoặc tiền thường. Hệ thống đổi các khoản đó sang LINK rồi chuyển vào **kho dự trữ**, mở từ tháng 8/2025. Chainlink nói không dự tính rút kho trong nhiều năm."
@@ -48,40 +58,39 @@
    "p": "Đây là chỗ nhiều người hiểu nhầm. Bảng số liệu gọi khoản này là phần về người giữ token. Thực tế bạn không nhận được đồng nào. Thứ bạn hưởng là gián tiếp: có một người mua đều tay trên thị trường và tạm thời không bán lại. Kho vẫn thuộc quyền Chainlink."
   },
   {
+   "note": "**Hiểu đơn giản:** một công ty trích tiền bán hàng mua lại cổ phiếu của mình rồi cất két. Nghe rất tốt. Nhưng cùng lúc, họ mở kho lấy cổ phiếu cũ đưa ra ngoài nhiều gấp 9 lần. Phần bánh của bạn vẫn nhỏ đi."
+  },
+  {
    "live": "doanhthu",
    "id": "chainlink"
   },
   {
-   "h": "Phép trừ mà tin hợp tác không nhắc"
+   "h": "3. Phép trừ mà tin hợp tác không nhắc"
   },
   {
    "p": "Chúng tôi đọc số dư kho trực tiếp trên Ethereum ngày 29/12/2026: khoảng **7,51 triệu LINK** sau gần 17 tháng tích lũy. Cùng lúc, số lưu hành trên CoinGecko tăng từ khoảng 708 lên 778 triệu trong một năm."
   },
   {
-   "tb": {
-    "h": [
-     "Khoản",
-     "Lượng LINK"
+   "bar": [
+    [
+     "Kho dự trữ sau 17 tháng",
+     7.5
     ],
-    "r": [
-     [
-      "Kho dự trữ, từ 8/2025 đến 29/12/2026",
-      "khoảng 7,5 triệu"
-     ],
-     [
-      "Lưu hành tăng thêm trong 1 năm",
-      "khoảng 69,9 triệu"
-     ],
-     [
-      "Riêng đợt tăng ghi nhận 10/10/2026",
-      "18,75 triệu"
-     ],
-     [
-      "Riêng đợt tăng ghi nhận 20/12/2026",
-      "11,25 triệu"
-     ]
+    [
+     "Lưu hành tăng trong 1 năm",
+     69.9
+    ],
+    [
+     "Đợt tăng 10/10/2026",
+     18.75
+    ],
+    [
+     "Đợt tăng 20/12/2026",
+     11.25
     ]
-   }
+   ],
+   "t": "Gom vào so với thả ra, triệu LINK",
+   "u": " tr"
   },
   {
    "p": "Chỉ một đợt tăng cung cuối tháng 12 đã lớn hơn toàn bộ những gì kho gom được từ ngày mở. Đây là LINK dự án giữ từ đầu, thả dần ra. Vào lưu hành không có nghĩa là bán ngay, nhưng người mua mới phải đủ sức đỡ khoảng cách đó."
@@ -94,7 +103,7 @@
    "note": "Tổng cung LINK vẫn là 1 tỷ. Người giữ LINK bị pha loãng vì phần chưa lưu hành được thả ra, hiện {{chainlink.luuhanh}} đã ở ngoài."
   },
   {
-   "h": "Doanh thu có đang tăng để lấp khoảng trống?"
+   "h": "4. Doanh thu có đang tăng để lấp khoảng trống?"
   },
   {
    "p": "Chưa. Dữ liệu tháng của DefiLlama cho thấy tiền vào kho dao động từ khoảng 4,4 đến 5,8 triệu USD mỗi tháng trong năm 2026. Tháng 1 là 5,7 triệu, tháng 11 là 4,4 triệu. Giữa hai mốc đó là cả loạt tin: công ty lưu ký chứng khoán Mỹ DTCC chọn Chainlink cho mạng quản lý tài sản thế chấp, Kraken chuyển sang CCIP, bản CCIP 2.0 ra mắt."
@@ -107,19 +116,53 @@
    "a": "Hãy đợi 1 đến 2 tháng rồi mở lại biểu đồ doanh thu. Hợp tác nào mang tiền về thì cột tháng phải cao lên. Từ đầu năm 2026 tới nay chưa có tin nào làm được việc đó một cách bền vững."
   },
   {
-   "h": "Vì sao khách trả tiền mà bạn khó thấy"
+   "h": "5. Các mốc trong năm 2026"
+  },
+  {
+   "tb": {
+    "h": [
+     "Ngày",
+     "Chuyện gì xảy ra"
+    ],
+    "r": [
+     [
+      "12/5",
+      "[DTCC công bố dùng Chainlink cho mạng tài sản thế chấp](https://cointelegraph.com/news/dtcc-to-use-chainlink-to-power-247-collateral-management-network)"
+     ],
+     [
+      "14/5",
+      "[Kraken chuyển sang cầu CCIP](https://cointelegraph.com/news/kraken-joins-layerzero-exodus-switching-chainlink-ccip)"
+     ],
+     [
+      "28/9",
+      "[Ra mắt CCIP 2.0](https://decrypt.co/379463/chainlink-institutions-add-bridge-checks-kelp-hack)"
+     ],
+     [
+      "10/10",
+      "[Lưu hành tăng 18,75 triệu LINK](https://www.coingecko.com/en/coins/chainlink)"
+     ],
+     [
+      "15/12",
+      "[Đơn vị rủi ro của Aave đề xuất ngừng cho vay LINK ở một số mạng](https://cointelegraph.com/news/aave-proposal-scale-back-token-borrowing-risks-revenue)"
+     ],
+     [
+      "20/12",
+      "[Lưu hành tăng thêm 11,25 triệu LINK](https://www.coingecko.com/en/coins/chainlink)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "6. Vì sao khách trả tiền mà bạn khó thấy"
   },
   {
    "p": "Dịch vụ của Chainlink nằm sau hậu trường. Khi bạn vay trên Aave, chính dữ liệu giá Chainlink quyết định lúc nào khoản vay bị thanh lý. Đầu tháng 12/2026, lúc ETH rơi mạnh, một cơ chế của Chainlink giúp thu lại khoảng 3.370 ETH giá trị cho Aave trên ba mạng. Phần Chainlink được chia bao nhiêu thì nguồn chúng tôi đọc không nói, nên bài này không đoán."
   },
   {
-   "p": "Ví dụ đó cho thấy điểm mạnh và điểm yếu cùng lúc. Mạnh ở chỗ dịch vụ gắn chặt vào nơi có tiền lớn. Yếu ở chỗ khách hàng giữ phần nào, Chainlink nhận phần nào đều do thỏa thuận từng nơi. Người giữ LINK chỉ thấy kết quả cuối là số LINK rơi vào kho."
-  },
-  {
    "p": "Vì vậy, thay vì cố định giá từng hợp tác, hãy coi kho dự trữ như bảng điểm chung. Mỗi tuần có một lần nạp. Trong tháng 12, các lần nạp đều nhau, mỗi lần khoảng 1,1 triệu USD."
   },
   {
-   "h": "Ai đang gom, ai đang thả"
+   "h": "7. Ai đang gom, ai đang thả"
   },
   {
    "p": "Có một chi tiết thú vị ở danh sách ví lớn: nhiều hợp đồng cùng giữ gần đúng 3% số LINK. Cách chia đều này giống ví kho của dự án hơn là nhà đầu tư. Các ví đó chưa có nhãn chính thức nên đây là suy đoán của chúng tôi, nhưng đừng đếm chúng là cá mập đang gom."
@@ -132,10 +175,16 @@
    "p": "Thứ đáng nhìn hơn là LINK trên sàn. Sau mỗi đợt thả cung, nếu lượng LINK trên sàn tăng theo thì áp lực bán đang tới gần. Nếu lượng trên sàn vẫn giảm, có người đang hấp thụ."
   },
   {
-   "h": "Điều gì làm luận điểm này sai"
+   "h": "8. Ai hợp, ai nên tránh"
   },
   {
-   "p": "Bài này nói công ty tốt, nhưng token đang bị pha loãng nhanh hơn được mua vào. Nó sai nếu doanh thu vào kho nhảy lên một bậc mới, hoặc nếu dự án ngừng thả cung. Ở mức hiện tại, lượng gom phải tăng khoảng chục lần mới bù được tốc độ thả của năm 2026. Theo dõi tiếp ở [trang LINK](#token-chainlink)."
+   "ul": [
+    "**Hợp** với người tin mảng tổ chức cần nhiều năm mới ra tiền và chịu được việc bị pha loãng trong lúc chờ.",
+    "**Nên tránh** nếu bạn mua theo tin hợp tác và mong giá phản ứng trong vài tuần."
+   ]
+  },
+  {
+   "p": "Luận điểm ở đây là công ty tốt nhưng token bị pha loãng nhanh hơn được mua vào. Nó sai khi doanh thu vào kho vượt **10 triệu USD một tháng** và giữ được, hoặc lượng lưu hành đứng yên hai quý liền. Với tốc độ thả của năm 2026, sức mua phải lớn gấp khoảng mười lần mới bù nổi. Xem bên mua hay bên bán chủ động thắng từng ngày trên biểu đồ Bong bóng trên đường giá ở [trang LINK](#token-chainlink)."
   }
  ],
  "good": [
@@ -198,6 +247,10 @@
   [
    "CoinGecko, nguồn cung LINK",
    "https://www.coingecko.com/en/coins/chainlink"
+  ],
+  [
+   "Cointelegraph 15/12/2026: đề xuất ngừng cho vay LINK trên một số thị trường Aave",
+   "https://cointelegraph.com/news/aave-proposal-scale-back-token-borrowing-risks-revenue"
   ]
  ]
 }

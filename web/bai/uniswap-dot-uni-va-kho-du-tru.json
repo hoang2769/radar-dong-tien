@@ -7,7 +7,7 @@
   "uniswap"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Từ cuối tháng 12/2025, một phần phí giao dịch được dùng để đốt UNI, kiểm được trên chuỗi.",
   "Ngoài 100 triệu UNI đốt một lần từ kho, phí đã đốt thêm khoảng 16,4 triệu UNI trong một năm.",
@@ -16,16 +16,29 @@
  ],
  "body": [
   {
-   "p": "Trong nhiều năm, UNI là ví dụ kinh điển của câu \"dự án lớn, token vô dụng\". Sàn xử lý khối lượng khổng lồ, còn người giữ UNI chỉ được bỏ phiếu. Cuối năm 2025 điều đó thay đổi. Giờ câu hỏi khó hơn: **đốt bao nhiêu thì mới đủ?**"
+   "p": "Cầm UNI lâu năm chắc bạn nhớ cảm giác \"sàn thì lớn, token thì vô dụng\". Từ cuối năm 2025, phí giao dịch đã dùng để đốt UNI, và lý do cũ không còn đúng. Vậy {{uniswap.gia}} là cơ hội, hay đốt vẫn chưa đủ? Bài này chấm điểm một năm đốt đầu tiên để bạn tự cân."
   },
   {
-   "h": "Tiền phí đi đâu"
+   "p": "**Đọc xong bài này, bạn trả lời được:**"
+  },
+  {
+   "ul": [
+    "Đốt UNI thật sự lấy đi bao nhiêu?",
+    "Vì sao đốt cả năm mà lượng lưu hành không giảm?",
+    "Doanh thu tháng 9 hay tháng 12 mới là mức để định giá?"
+   ]
+  },
+  {
+   "h": "1. Tiền phí đi đâu"
   },
   {
    "p": "Uniswap là nơi đổi coin không qua trung gian. Người có coin góp vào hồ để người khác đổi, và nhận phí. Trước đây, toàn bộ phí thuộc về người góp hồ. Từ cuộc bỏ phiếu mang tên UNIfication, giao thức lấy một phần, ví dụ ở hồ v2 là 0,05% trong mức phí 0,3%."
   },
   {
    "p": "Phần đó không chia cho ai. Nó nằm trong một hũ chung trên chuỗi. Ai muốn lấy tài sản trong hũ thì phải **đốt UNI** để đổi. Hũ càng đầy, càng có người mang UNI tới đốt. Bạn giữ UNI thì không nhận tiền, bạn hưởng vì tổng số UNI ít dần."
+  },
+  {
+   "note": "**Hiểu đơn giản:** hũ này giống máy đổi quà, và UNI là phiếu. Muốn lấy quà phải nộp phiếu, phiếu bị cắt luôn. Bạn không được chia quà, nhưng số phiếu còn lại ít dần."
   },
   {
    "flow": [
@@ -40,7 +53,7 @@
    "id": "uniswap"
   },
   {
-   "h": "Chấm điểm sau một năm"
+   "h": "2. Chấm điểm sau một năm"
   },
   {
    "p": "Chúng tôi đọc địa chỉ đốt trên Ethereum ngày 29/12/2026 và thấy khoảng 116,4 triệu UNI. Trừ 100 triệu lấy thẳng từ kho để đốt bù cho quá khứ, còn khoảng **16,4 triệu UNI** đến từ phí. Con số khớp với khoảng 74 triệu USD doanh thu mà DefiLlama cộng dồn trong cùng thời gian."
@@ -78,16 +91,46 @@
    "note": "Cú đốt 100 triệu UNI là UNI trong kho, vốn chưa ở ngoài thị trường. Nó làm tổng cung nhỏ đi, không lấy UNI khỏi tay người đang có thể bán."
   },
   {
-   "h": "Tháng 9 không phải là mức bình thường"
+   "h": "3. Tháng 9 không phải là mức bình thường"
   },
   {
    "p": "Giữa năm 2026, Uniswap trúng một nguồn mới: Robinhood Chain, mạng của công ty chứng khoán Robinhood, mở ngày 1/7. Gần hết thanh khoản ở đó nằm trên Uniswap. Từ khi bật thu phí cuối tháng 7, mạng này thành nguồn đốt UNI lớn nhất, và nhịp đốt tăng khoảng gấp đôi."
   },
   {
-   "p": "Doanh thu theo tháng đi từ 4,4 triệu USD (tháng 7) lên **15,3 triệu (tháng 9)**, rồi lùi về 8,6 triệu (tháng 10), 6,4 triệu (tháng 11) và khoảng 6,1 triệu tính đến 29/12. Ai định giá UNI theo tháng 9 đã trả tiền cho một cơn sốt. Ai định giá theo tháng 12 thì gần thực tế hơn."
+   "p": "Tháng 9 đạt **15,3 triệu USD**, rồi tụt nhanh. Ai định giá UNI theo tháng đó đã trả tiền cho một cơn sốt. Ai định giá theo tháng 12 thì gần thực tế hơn."
   },
   {
-   "h": "Dư địa thật nằm ở v4"
+   "bar": [
+    [
+     "Tháng 7",
+     4.4
+    ],
+    [
+     "Tháng 8",
+     9.3
+    ],
+    [
+     "Tháng 9",
+     15.3
+    ],
+    [
+     "Tháng 10",
+     8.6
+    ],
+    [
+     "Tháng 11",
+     6.4
+    ],
+    [
+     "Tháng 12, tới ngày 29",
+     6.1
+    ]
+   ],
+   "t": "Giá trị UNI đốt từ phí năm 2026, triệu USD",
+   "u": " tr"
+  },
+  {
+   "h": "4. Dư địa thật nằm ở v4"
   },
   {
    "p": "Phiên bản v4 đang gánh khối lượng gần bằng v3: khoảng 23,9 tỷ USD so với 24,8 tỷ trong 30 ngày tới 29/12, theo DefiLlama. Nhưng phần đốt từ v4 chỉ khoảng 0,8 triệu USD, còn v3 là 5,2 triệu. Cùng khối lượng, phần về UNI chênh nhau hơn sáu lần."
@@ -96,7 +139,47 @@
    "p": "Lý do là v4 mới thu phí từ tháng 7 và chỉ trên một số loại hồ. Tháng 11, người giữ UNI ủng hộ mở thu phí v4 thêm năm mạng ở vòng bỏ phiếu thăm dò. Nếu v4 thu được gần như v3, doanh thu có thể tăng đáng kể mà không cần thêm một khách nào. Đây là lý do đáng nghe nhất của phe lạc quan."
   },
   {
-   "h": "Cái giá của việc thu phí"
+   "bar": [
+    [
+     "Phiên bản v3",
+     5.2
+    ],
+    [
+     "Phiên bản v4",
+     0.8
+    ]
+   ],
+   "t": "Triệu USD đốt từ phí, 30 ngày tới 29/12/2026",
+   "u": " tr"
+  },
+  {
+   "tb": {
+    "h": [
+     "Ngày",
+     "Chuyện gì xảy ra"
+    ],
+    "r": [
+     [
+      "28/12/2025",
+      "[Đốt 100 triệu UNI, bật thu phí](https://cointelegraph.com/news/uniswap-executes-100m-uni-burn-after-fee-switch-approval)"
+     ],
+     [
+      "1/7/2026",
+      "[Robinhood Chain mở mạng chính](https://cointelegraph.com/news/robinhood-chain-uniswap-liquidity-uni-burns)"
+     ],
+     [
+      "27/7/2026",
+      "[Bật thu phí trên Robinhood Chain](https://cointelegraph.com/news/robinhood-chain-uniswap-liquidity-uni-burns)"
+     ],
+     [
+      "21/11/2026",
+      "[Phiếu thăm dò ủng hộ thu phí v4 thêm năm mạng](https://snapshot.box/#/s:uniswapgovernance.eth/proposal/0x28780882407a7a45326f0d72a036c02cb4a48591813d7847afd87e30e8e17f8c)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. Cái giá của việc thu phí"
   },
   {
    "p": "Phần giao thức thu làm người góp hồ lo ngại. Nhà sáng lập Hayden Adams nói phí này cộng thêm bên trên, không cắt vào thu nhập của họ. Dù đứng về phía nào, có một điều khó tránh: tổng phí cao hơn thì lệnh dễ chạy sang nơi rẻ hơn. Đối thủ Aerodrome có khối lượng 30 ngày khoảng 22,7 tỷ USD ở dòng sản phẩm chính, ngang ngửa riêng v3 hoặc v4."
@@ -106,7 +189,7 @@
    "a": "Không tự động. Đốt là một nguồn mua đều, quy mô bằng doanh thu. Nếu cùng lúc kho hoặc nhà đầu tư cũ bán nhiều hơn, giá vẫn giảm. Hãy so nhịp đốt với lượng UNI ra thị trường, đừng nhìn riêng cột đốt."
   },
   {
-   "h": "Tự kiểm tra trong ba bước"
+   "h": "6. Tự kiểm tra trong ba bước"
   },
   {
    "ul": [
@@ -119,7 +202,7 @@
    "p": "Cách tính này dùng được cho mọi token có đốt hoặc mua lại. Tin \"đã đốt hàng trăm triệu USD\" nghe to, nhưng thứ bạn cần là phần đốt **lặp lại hằng tháng** so với phần mới ra. Với UNI, cú đốt một lần chiếm gần chín phần mười tổng số đã đốt đến nay."
   },
   {
-   "h": "Ai đang gom, ai đang giữ"
+   "h": "7. Ai đang gom, ai đang giữ"
   },
   {
    "p": "Địa chỉ giữ nhiều UNI nhất là kho chung. Muốn chi, phải qua bỏ phiếu. Vì vậy theo dõi UNI cần xem cả hai: ví lớn bên ngoài đang rút khỏi sàn hay nạp vào, và kho có đề xuất chi mới hay không."
@@ -133,7 +216,16 @@
    "id": "uniswap"
   },
   {
-   "p": "Luận điểm của bài: UNI đã có dòng tiền thật, nhưng ở mức hiện tại dòng tiền đó mới gần đủ để bù phần pha loãng, chưa đủ để tạo khan hiếm. Số cập nhật nằm ở [trang UNI](#token-uniswap)."
+   "h": "8. Ai hợp, ai nên tránh"
+  },
+  {
+   "ul": [
+    "**Hợp** với người muốn giữ sàn phi tập trung lớn, chấp nhận hưởng lợi chậm qua việc đốt và tin v4 sẽ thu được nhiều hơn.",
+    "**Nên tránh** nếu bạn tính giá theo tháng 9, hoặc nghĩ đốt token là giá phải lên."
+   ]
+  },
+  {
+   "p": "Hai dấu hiệu chính: doanh thu 30 ngày trở lại trên **15 triệu USD** mà không cần cơn sốt nào, và lượng lưu hành giảm hai quý liền. Trước khi có cả hai, dòng tiền mới gần đủ bù pha loãng. Nhớ canh thêm đề xuất chi từ kho trên 16 triệu UNI. Ngày nào lệnh mua hay lệnh bán chủ động áp đảo, xem biểu đồ Bong bóng trên đường giá ở [trang UNI](#token-uniswap)."
   }
  ],
  "good": [

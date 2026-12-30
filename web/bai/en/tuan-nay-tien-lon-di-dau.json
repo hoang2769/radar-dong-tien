@@ -1,0 +1,346 @@
+{
+ "slug": "tuan-nay-tien-lon-di-dau",
+ "title": "Where big money went this week: ETFs, stablecoins, whales",
+ "sum": "Bitcoin ETFs took in money again after weeks of outflows, but stablecoin supply is flat and large wallets mostly shuffled coins. Data as of early Dec 30, 2026, with the levels to watch next week.",
+ "type": "Market overview",
+ "coin": [
+  "bitcoin",
+  "0x",
+  "lighter",
+  "quack-ai"
+ ],
+ "date": "2026-12-30",
+ "min": 6,
+ "key": [
+  "US spot Bitcoin ETFs took in a net $155M over the last 5 sessions, but are still down $1.97B over 20 sessions.",
+  "Total stablecoin supply barely moved in 7 days, so there is no sign yet of new money entering crypto.",
+  "A third of the tokens whales sent to exchanges were 9 transfers that went into Coinbase and came back out in the exact same amounts. Don't read that as accumulation.",
+  "About $42M in tokens is projected to unlock from Dec 30 to Jan 6. The heaviest against volume is Q."
+ ],
+ "body": [
+  {
+   "p": "Prices are down, the fear and greed index is at 10/100, and every headline says whales are buying. Should you add, sit still or trim? This article puts the week's five big money flows in one place so you can decide with numbers."
+  },
+  {
+   "p": "**This article answers:**"
+  },
+  {
+   "ul": [
+    "Is new money entering crypto, or is old money going around in circles?",
+    "Are whales really buying, or just changing wallets?",
+    "Which coins get new supply next week?"
+   ]
+  },
+  {
+   "live": "gia",
+   "id": "bitcoin"
+  },
+  {
+   "h": "1. ETFs: the bleeding stopped, the recovery has not started"
+  },
+  {
+   "p": "ETFs are the door through which money on the US stock market buys Bitcoin. This week the flow turned: outflows in the first two sessions, inflows in the next three. The 5 sessions from Dec 21 to Dec 28 add up to **+$155M**."
+  },
+  {
+   "bar": [
+    [
+     "Dec 21",
+     -216.7
+    ],
+    [
+     "Dec 22",
+     -77.4
+    ],
+    [
+     "Dec 23",
+     19.8
+    ],
+    [
+     "Dec 24",
+     281.7
+    ],
+    [
+     "Dec 28",
+     147.9
+    ]
+   ],
+   "u": "",
+   "t": "US spot Bitcoin ETFs, net flow (millions of USD)"
+  },
+  {
+   "p": "That sounds good, but over the 20 sessions since Nov 30 the funds still lost **$1.97B**. What came back this week equals about 7% of what left in the 15 sessions before. Ethereum ETFs were nearly flat, up $7M."
+  },
+  {
+   "h": "2. Stablecoins: no new money yet"
+  },
+  {
+   "p": "Stablecoins are dollars on a blockchain. New money coming into crypto usually has to pass through here first."
+  },
+  {
+   "p": "**In plain terms:** stablecoins are the chips on the table. If the chips don't increase, one player wins because another loses, and nobody has brought more cash."
+  },
+  {
+   "p": "Total supply is **$281B**, down 0.04% in 7 days and down 0.5% in 30 days. On Ethereum, USDT and USDC withdrawals from exchanges exceeded deposits by $113M in 24 hours. Next to the roughly $37.7B of the two sitting on exchanges, that is small, about 0.3%."
+  },
+  {
+   "h": "3. Large Bitcoin wallets: one group alone will mislead you"
+  },
+  {
+   "tb": {
+    "h": [
+     "Wallet size",
+     "Holdings",
+     "7 days to Dec 29",
+     "30 days"
+    ],
+    "r": [
+     [
+      "Under 1 BTC",
+      "1.36M",
+      "+1,852",
+      "+3,162"
+     ],
+     [
+      "1 to 10 BTC",
+      "2.06M",
+      "−882",
+      "−1,882"
+     ],
+     [
+      "10 to 100 BTC",
+      "4.21M",
+      "+3,979",
+      "−15,470"
+     ],
+     [
+      "100 to 1,000 BTC",
+      "5.11M",
+      "−17,669",
+      "−91,120"
+     ],
+     [
+      "1,000 to 10,000 BTC",
+      "4.27M",
+      "+125,974",
+      "+93,440"
+     ],
+     [
+      "Over 10,000 BTC",
+      "3.08M",
+      "−110,209",
+      "+24,390"
+     ]
+    ]
+   }
+  },
+  {
+   "p": "Post row five by itself and you have a loud headline: whales bought **126K BTC** in a week. But the row right below shows the largest group losing 110K BTC at the same time. Most of it is probably very large wallets being split into smaller ones, especially in a week when exchanges appear to have changed wallets."
+  },
+  {
+   "p": "Put the two groups together and about **+15,800 BTC** is left. The 100 to 1,000 BTC group fell by 17,700. The two nearly cancel out, so this is not enough to say large wallets are accumulating or distributing."
+  },
+  {
+   "h": "4. Whales in the last 24 hours: strip out the shuffling"
+  },
+  {
+   "p": "On Ethereum, large token transfers to exchanges came to $64.2M, and withdrawals to $53.9M. Look closer and 9 tokens, including ONDO, QNT, LINK and FET, went into Coinbase and came back out in **exactly the same amount** 4 to 69 minutes later. That is $21.1M in each direction."
+  },
+  {
+   "p": "Buyers have no need to deposit the token first. An in-and-out that matches to the last coin looks more like a change of wallet or custodian. Without those 9 pairs, $43.1M went in and $32.8M came out, a slight tilt toward **moving coins onto exchanges**."
+  },
+  {
+   "h": "5. Coins leaving exchanges and coins arriving"
+  },
+  {
+   "p": "The table shows net outflow or inflow over roughly 32 hours, compared with the tokens sitting on exchanges."
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Direction",
+     "Vs exchange balance",
+     "Note"
+    ],
+    "r": [
+     [
+      "ID",
+      "Out",
+      "23.7%",
+      "Accumulating"
+     ],
+     [
+      "ZRX",
+      "Out",
+      "9.2%",
+      "Accumulating"
+     ],
+     [
+      "BIGTIME",
+      "In",
+      "16.3%",
+      "Dump risk"
+     ],
+     [
+      "PLUME",
+      "In",
+      "11.8%",
+      "Dump risk"
+     ],
+     [
+      "CFG",
+      "In",
+      "11.3%",
+      "Dump risk"
+     ],
+     [
+      "LIT",
+      "In",
+      "5.4%",
+      "One wallet is 85%"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "gom",
+   "id": "lighter"
+  },
+  {
+   "p": "Only 2 coins on the whole board carry the Accumulating label, against 14 with Dump risk. Open [Accumulation bubbles](#bong) or the [LIT page](#token-lighter) to see the bubbles right on the price line and learn at what price large wallets acted."
+  },
+  {
+   "h": "6. Unlocks from Dec 30 to Jan 6"
+  },
+  {
+   "p": "We project 16 unlocks worth about **$42M** in total. A big dollar figure is not necessarily the one to worry about. Look at the last column."
+  },
+  {
+   "tb": {
+    "h": [
+     "Coin",
+     "Projected date",
+     "Value",
+     "Share of circulating",
+     "Share of daily volume"
+    ],
+    "r": [
+     [
+      "SUI",
+      "Jan 2",
+      "$11.3M",
+      "0.5%",
+      "6%"
+     ],
+     [
+      "ENA",
+      "Jan 6",
+      "$11.0M",
+      "0.7%",
+      "5%"
+     ],
+     [
+      "Q",
+      "Jan 3",
+      "$4.6M",
+      "3.7%",
+      "158%"
+     ],
+     [
+      "ALLO",
+      "Jan 2",
+      "$3.0M",
+      "6.5%",
+      "76%"
+     ],
+     [
+      "EIGEN",
+      "Jan 1",
+      "$2.4M",
+      "3.4%",
+      "31%"
+     ],
+     [
+      "EDU",
+      "Jan 2",
+      "$0.5M",
+      "2.0%",
+      "93%"
+     ]
+    ]
+   }
+  },
+  {
+   "live": "mokhoa"
+  },
+  {
+   "p": "We infer these dates from repeating patterns, so they can be off by a few days. For how to read them, see [Token unlocks](#bai-mo-khoa-token)."
+  },
+  {
+   "h": "7. Putting it together"
+  },
+  {
+   "p": "There is one good sign, the ETFs. Stablecoins are flat, large Bitcoin wallets cancel out, and tokens tilt slightly toward exchanges. In short: **less bad, not yet good**. Nothing here says you need to rush."
+  },
+  {
+   "h": "8. What to do and what to watch"
+  },
+  {
+   "ul": [
+    "**ETFs:** add up 5 sessions at the end of each week. Two more positive weeks would start to look like a turn.",
+    "**Bitcoin:** a weekly close above $49,340 puts price back over the network's average cost basis. Below $46,340, even long-term holders are at a loss.",
+    "**Stablecoins:** wait for the 30-day change to turn positive.",
+    "**Holding Q, ALLO or EDU:** decide whether to hold or trim before the unlock date, not on it."
+   ]
+  },
+  {
+   "q": "Do the 24-hour whale numbers cover every blockchain?",
+   "a": "No. The large transfer data is read from Ethereum only. Tokens on Solana or their own chains are not included, and exchange wallets that have not been disclosed are missed too."
+  },
+  {
+   "note": "Money flows tell you what has already happened. They help you ignore rumors. They do not tell you tomorrow's price."
+  }
+ ],
+ "good": [],
+ "bad": [],
+ "watch": [
+  [
+   "Bitcoin ETFs, 5 sessions",
+   "Positive for several weeks in a row"
+  ],
+  [
+   "BTC weekly close",
+   "Above $49,340 or below $46,340"
+  ],
+  [
+   "Stablecoin supply, 30 days",
+   "Turns from −0.5% to positive"
+  ],
+  [
+   "Coins labeled Accumulating",
+   "Now 2, against 14 with Dump risk"
+  ]
+ ],
+ "src": [
+  [
+   "ETF flows",
+   "#etf"
+  ],
+  [
+   "Bitcoin, by wallet cohort",
+   "#cycle"
+  ],
+  [
+   "Large transfers",
+   "#whales"
+  ],
+  [
+   "Exchange flows",
+   "#exflow"
+  ],
+  [
+   "Unlock calendar",
+   "#unlocks"
+  ]
+ ]
+}

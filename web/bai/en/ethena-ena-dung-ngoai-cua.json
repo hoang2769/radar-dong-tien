@@ -7,7 +7,7 @@
   "ethena"
  ],
  "date": "2026-12-29",
- "min": 5,
+ "min": 6,
  "key": [
   "Almost everything Ethena earns is paid to USDe depositors, and the protocol keeps a very thin slice.",
   "ENA buybacks only begin at $7.5 billion of USDe. On Dec 29, 2026, supply was about $5.07 billion.",
@@ -16,16 +16,29 @@
  ],
  "body": [
   {
-   "p": "Two questions often get mixed up. First, is Ethena a good product? Second, what do you get for holding ENA? For most of the time since launch, the answers have been different. In 2026 a path opened to close that gap, but the door on it is locked."
+   "p": "ENA has plenty to be hopeful about: a buyback has passed a vote, Tether wants to invest, and the big unlock is over. So why does it still feel uneasy? Because every headline is about Ethena, while what you hold is **ENA**. This article separates the two, so you know what condition you are waiting for and how far away it is."
   },
   {
-   "h": "How USDe earns its yield"
+   "p": "**By the end you will be able to answer:**"
+  },
+  {
+   "ul": [
+    "Where does USDe earn its money, and who gets paid?",
+    "When does the ENA buyback actually switch on?",
+    "Who might still be selling to ENA holders?"
+   ]
+  },
+  {
+   "h": "1. How USDe earns its yield"
   },
   {
    "p": "USDe is a synthetic dollar. Instead of keeping cash in a bank, Ethena holds coins such as BTC and ETH and opens matching short positions. Whether prices go up or down, the two sides cancel out. The yield comes from **funding**: when too many traders are long with leverage, they have to pay the shorts, and Ethena is short."
   },
   {
    "p": "In effect, Ethena sells leverage to the bulls. Hot markets mean rich yields. Cold markets mean thin ones. Bitcoin funding averaged 11% in 2024, 4.9% in 2025 and just 2.2% in 2026 through Aug 11."
+  },
+  {
+   "note": "**In plain terms:** funding is like surge pricing. When too many people book a ride in the same direction, they pay extra to get a driver. Ethena is the driver going the other way. When the streets are empty, there is no surge to collect."
   },
   {
    "flow": [
@@ -37,7 +50,7 @@
    ]
   },
   {
-   "h": "Why revenue looks so small"
+   "h": "2. Why revenue looks so small"
   },
   {
    "p": "Over the past 12 months, DefiLlama recorded about $225 million in fees passing through Ethena, but only about **$4.1 million** in revenue kept by the protocol. That is less than 2%. It is a deliberate choice: pay nearly everything to depositors so that USDe stays attractive and grows fast. The cost is that ENA has almost no cash flow behind it."
@@ -50,40 +63,36 @@
    "p": "Try some cold arithmetic. Suppose the switch flipped today and 95% of that 12-month revenue went into buying ENA. The whole year of buying would come to less than $4 million, against a market cap of {{ethena.vonhoa}}. Flipping the switch is not enough. USDe has to get bigger, and Ethena has to keep a larger share."
   },
   {
-   "h": "Reading the buyback terms"
+   "h": "3. Reading the buyback terms"
   },
   {
    "p": "The vote closed on Sep 2, 2026 with about 17.8 million ENA in favor and none against. Under the proposal, **95% of net revenue** paid to the foundation from its business lines will buy ENA, starting when circulating USDe hits the first milestone of $7.5 billion. The share of revenue set aside for buybacks rises with each milestone."
   },
   {
-   "tb": {
-    "h": [
-     "Date",
-     "Circulating USDe"
+   "bar": [
+    [
+     "Oct 9, 2025, near the peak",
+     14.7
     ],
-    "r": [
-     [
-      "Oct 9, 2025, near the peak",
-      "about $14.7 billion"
-     ],
-     [
-      "Two months after the crash",
-      "about $6.4 billion"
-     ],
-     [
-      "Late August 2026",
-      "about $4 billion"
-     ],
-     [
-      "Dec 29, 2026",
-      "about $5.07 billion"
-     ],
-     [
-      "Buyback trigger",
-      "$7.5 billion"
-     ]
+    [
+     "Two months after the crash",
+     6.4
+    ],
+    [
+     "Late August 2026",
+     4.0
+    ],
+    [
+     "Dec 29, 2026",
+     5.07
+    ],
+    [
+     "Buyback trigger",
+     7.5
     ]
-   }
+   ],
+   "t": "Circulating USDe versus the buyback trigger, $ billion",
+   "u": "B"
   },
   {
    "p": "From here, USDe needs to grow about 48%. That is not unheard of, since USDe was once about twice the trigger. But funding was rich back then. This time Ethena has to find new sources of yield."
@@ -92,7 +101,7 @@
    "note": "The widely quoted \"$375 million in annual buybacks\" assumes $25 billion of USDe, a 6% gross yield and a 25% take rate for the protocol. None of the three is true today."
   },
   {
-   "h": "Three new sources of yield"
+   "h": "4. Three new sources of yield"
   },
   {
    "p": "The first is **stock perps**. Funding there averaged about 14% on Hyperliquid over the period Ethena studied, with little link to Bitcoin. The second is lending to institutions, through a $1 billion facility with FalconX. The third is an alliance with Tether, which said on Dec 8 it would make a strategic investment in Ethena Labs, for an undisclosed amount."
@@ -101,7 +110,37 @@
    "p": "Read that last one carefully: Tether is investing in the **company**, Ethena Labs, not buying ENA. In August the project said it had agreed in principle that the intellectual property and economic upside belong to the foundation and ecosystem, not to company shareholders. We have not found the final agreement to check this against. ENA holders should read that document before any price forecast."
   },
   {
-   "h": "What it takes for ENA to benefit"
+   "tb": {
+    "h": [
+     "Date",
+     "What happened"
+    ],
+    "r": [
+     [
+      "Aug 27",
+      "[Buyback proposal and new unlock schedule](https://www.coindesk.com/markets/2026/08/27/ethena-surges-as-buyback-vote-vc-unlock-overhaul-boost-token-outlook)"
+     ],
+     [
+      "Sep 2",
+      "[Vote closes with none against](https://snapshot.box/#/s:ethenagovernance.eth/proposal/0xcb6b9ed95bf0c64b6101ff7d3a770af86e07701d8419b541cf91a6894022f2a3)"
+     ],
+     [
+      "Sep 8",
+      "[StablecoinX, holder of about 3.03 billion ENA, names a new CEO](https://cointelegraph.com/news/stablecoinx-franklin-templeton-veteran-to-oversee-roughly-480m-ena-treasury)"
+     ],
+     [
+      "Oct 5",
+      "[Remaining investor tokens released in one go](https://cointelegraph.com/markets/ena-rises-10-ethena-token-buyback-proposal)"
+     ],
+     [
+      "Dec 8",
+      "[Tether says it will invest in Ethena Labs](https://cointelegraph.com/news/tether-invest-ethena-labs-widen-defi-stablecoin)"
+     ]
+    ]
+   }
+  },
+  {
+   "h": "5. What it takes for ENA to benefit"
   },
   {
    "p": "There are three steps, and missing any one breaks the chain. **One**, the yield paid to USDe depositors has to beat ordinary stablecoin deposits by enough to attract new money. **Two**, USDe has to pass $7.5 billion and stay there. **Three**, Ethena has to keep a larger share without driving depositors away."
@@ -110,7 +149,7 @@
    "p": "Steps one and three pull against each other. Keep more, and depositor yields fall, so USDe struggles to grow. Pay it all out, and USDe grows quickly while ENA goes hungry. That is why a long stretch of high funding matters more than any partnership announcement: only a bigger pie can feed both sides."
   },
   {
-   "h": "Who is accumulating, who has already sold"
+   "h": "6. Who is accumulating, who has already sold"
   },
   {
    "p": "Over the previous nine months, several early investors had been steadily selling ENA. In late August, the foundation bought the remaining locked tokens from some of the large sellers, then released everything else owed to investors in one go in early October. CoinGecko shows supply jumping by more than **3.3 billion ENA** in that release, about a third of what was circulating at the time."
@@ -130,14 +169,23 @@
    "id": "ethena"
   },
   {
-   "h": "Where the risk is"
+   "h": "7. Where the risk is"
   },
   {
    "q": "Can USDe lose its peg?",
    "a": "It has, briefly. On Oct 10, 2025, USDe fell to about $0.65 on Binance. The founder blamed the exchange's internal price source, not the collateral. Even so, about $8.3 billion left USDe over the following two months or so. For ENA, confidence in USDe is future revenue."
   },
   {
-   "p": "In short, buying ENA today is a bet that USDe grows large again in a market with thin funding. If you believe that, the number to watch is USDe supply, not the ENA chart. Follow it on the [ENA page](#token-ethena)."
+   "h": "8. Who it suits, who should stay away"
+  },
+  {
+   "ul": [
+    "**It suits** people with their own reasons to believe USDe will grow again, who can wait while the token has no cash flow.",
+    "**Stay away** if you think the buyback is already running, or need a short-term reason to hold."
+   ]
+  },
+  {
+   "p": "Three signs: USDe passes **$7.5 billion** and stays there; revenue kept by the protocol climbs out of the few hundred thousand dollars a month range; USDe does not slip back below **$4 billion**. Buying ENA now is a bet on USDe supply, so look at that number before the price chart. To see which days large wallets traded, open the bubbles on the price chart on the [ENA page](#token-ethena)."
   }
  ],
  "good": [
