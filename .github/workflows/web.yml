@@ -17,7 +17,7 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/cache/restore@v4
         with: {path: cache, key: "radar-${{ github.run_id }}", restore-keys: radar-}
-      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank
+      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu
       - run: python bai.py
       # Lỗi nguồn dữ liệu thì dừng ở đây, trang đang chạy giữ nguyên bản trước
       - run: python collect.py
@@ -30,6 +30,9 @@ jobs:
       - if: always()
         uses: actions/cache/save@v4
         with: {path: cache, key: "radar-${{ github.run_id }}-${{ github.run_attempt }}"}
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with: {name: so-tin-hieu, path: web/data/so, retention-days: 3}
       - uses: actions/upload-pages-artifact@v3
         with: {path: web}
       - id: d
@@ -41,3 +44,22 @@ jobs:
       - id: d2
         if: steps.d.outcome == 'failure'
         uses: actions/deploy-pages@v4
+  # Bản sao sổ tín hiệu ở nhánh riêng, chỉ ghi thêm. Quyền ghi nằm ở đây, phần tải số liệu không có quyền này
+  so:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions: {contents: write, actions: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: so-tin-hieu, path: moi}
+      - run: |
+          if git fetch -q origin so-tin-hieu; then git worktree add -q so FETCH_HEAD; cd so
+          else test "$(git ls-remote --heads origin so-tin-hieu | wc -l)" = 0; git worktree add -q --detach so; cd so; git checkout -q --orphan so-tin-hieu; git rm -rqf .; fi
+          python3 ../lichsu.py ../moi .
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Sổ tín hiệu $(date -u +%FT%H:%MZ)"
+          git push -q origin HEAD:refs/heads/so-tin-hieu

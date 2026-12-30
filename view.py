@@ -14,14 +14,13 @@ import urllib.error
 import urllib.request
 from statistics import mean, median
 
+import lichsu
 import news as N
 from verify import fair, supply_year
 
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
 MONEY = {"bitcoin", "litecoin", "bitcoin-cash", "monero", "zcash", "dash", "ethereum-classic"}   # đồng tiền, không phải dự án có doanh thu
-LISTS = ("gom", "xa", "tien", "tot", "bp", "du", "gem", "vi", "dg", "bc", "bx")
-RULE = 2                                                  # tăng lên mỗi khi đổi cách xét gom và xả
 
 
 def usd(x):
@@ -421,29 +420,6 @@ def sectors(radar, S):
     return sorted(out, key=lambda x: -x["g"]), round(m7, 1)
 
 
-def ledger(st, today, lists, px):
-    """Ghi token mới vào danh sách, rồi chấm sau 7 và 30 ngày so với trung bình mọi token.
-    px: {token: {ngày: giá đóng}}. Token đang nằm trong danh sách thì 30 ngày mới ghi lại một lần."""
-    last = {}
-    for d, k, i in st["log"]:
-        last[k, i] = max(d, last.get((k, i), 0))
-    for k, L in lists.items():
-        st["log"] += [[today, k, i] for i in L if today - last.get((k, i), 0) >= 30]
-    st["log"] = [x for x in st["log"] if today - x[0] <= 150]
-    out = {}
-    for k in LISTS:
-        out[k] = {"n": sum(x[1] == k for x in st["log"])}
-        for h in (7, 30):
-            z = []
-            for d, q, i in st["log"]:
-                p = px.get(i, {})
-                if q == k and d in p and d + h in p:
-                    m = mean(x[d + h] / x[d] - 1 for x in px.values() if d in x and d + h in x)
-                    z.append((p[d + h] / p[d] - 1 - m) * 100)
-            out[k][str(h)] = [len(z), round(mean(z), 2), round(sum(x > 0 for x in z) / len(z) * 100)] if z else [0, None, None]
-    return out
-
-
 def news(tokens, fetch, cache):
     """Tin có nhắc tên dự án ngay trên tiêu đề, 14 ngày qua. Phần tải và nhận tên coin nằm ở news.py, trang Tin tức dùng chung."""
     return N.by_coin(tokens, N.pull(fetch, cache))
@@ -609,13 +585,8 @@ def back(st, today, tk):
 def update(radar, S, get, cache, out_dir, warn, say):
     read = lambda n: json.loads((out_dir / n).read_text("utf-8")) if (out_dir / n).exists() else {}
     oc, sup = read("onchain.json"), read("unlock.json")
-    # Danh sách đưa ra hôm nay thì chấm từ giá đóng cửa hôm nay, là giá có thể mua được sau khi đã thấy danh sách
     today = int(time.time() // DAY)
-    px = {i: {s["t0"] // (DAY * 1000) + k: c for k, c in enumerate(s["c"]) if c} for i, s in S.items()}
     st = state(cache)
-    if st.get("rule") != RULE:                             # đổi luật thì sổ chấm của gom và xả phải tính lại từ đầu
-        st["log"], st["rule"] = [x for x in st["log"] if x[1] not in ("gom", "xa")], RULE
-        st["from2"] = today
     def part(name, fn):
         f = cache / f"view_{name}.json"
         try:
@@ -625,6 +596,11 @@ def update(radar, S, get, cache, out_dir, warn, say):
         except Exception as e:
             warn.append(f"Tin dự án ({name}): không tải được ({type(e).__name__})")
             return json.loads(f.read_text("utf-8")) if f.exists() else {}
+    try:
+        so = lichsu.mo(cache)
+    except Exception as e:                                 # không đọc được bản đã công bố thì thà không ghi còn hơn mở sổ khác
+        so = None
+        warn.append(f"Sổ tín hiệu: lượt này không ghi được ({type(e).__name__}: {e})")
     proj = part("proj", lambda: projects(radar["tokens"], get, cache))
     dev = part("dev", lambda: coders(proj, cache, github))
     G, R = read("gom.json").get("t") or {}, {}
@@ -635,14 +611,17 @@ def update(radar, S, get, cache, out_dir, warn, say):
         except ValueError:
             continue
     coh = [x for x in ((read("majors.json").get("btc") or {}).get("coh") or {}).get("all") or [] if x is not None]
-    V = build(radar, S, oc, sup, ledger(st, today, {}, px), dev, read("holders.json").get("t"), set(read("verify.json").get("hold") or ()), R, coh[-1] if coh else None)
-    st.setdefault("from5", today)                          # ngày bắt đầu ghi điểm gom
-    st.setdefault("from4", today)                          # ngày bắt đầu ghi gem và ví lớn gom thêm
-    st.setdefault("from3", today)                          # ngày bắt đầu ghi bứt phá và đừng đuổi
-    st.setdefault("from6", today)                          # ngày bắt đầu ghi bảng bằng chứng
-    V["from6"] = st["from6"]
+    V = build(radar, S, oc, sup, lichsu.led(so[1]) if so else {}, dev, read("holders.json").get("t"), set(read("verify.json").get("hold") or ()), R, coh[-1] if coh else None)
     back(st, today, V["tk"])
-    V["led"], V["from"], V["from2"], V["from3"], V["from4"], V["from5"] = ledger(st, today, V["ls"], px), st["from"], st["from2"], st["from3"], st["from4"], st["from5"]
+    if so:
+        try:
+            rows = lichsu.update(radar["tokens"], V["ls"], get, cache, out_dir, say, so)
+        except Exception as e:
+            warn.append(f"Sổ tín hiệu: lượt này không ghi được ({type(e).__name__}: {e})")
+            so = None
+    if not so:
+        rows = lichsu.giu(cache, out_dir)
+    V["led"] = lichsu.led(rows)
     txt = json.dumps(st, separators=(",", ":"))
     (cache / "view_state.json").write_text(txt, "utf-8")
     (out_dir / "view_state.json").write_text(txt, "utf-8")

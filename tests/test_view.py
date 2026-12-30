@@ -133,17 +133,6 @@ class ViewTest(unittest.TestCase):
         self.assertIsNone(V.quality(tok(circ=None), {}, {}, None, 1e6)[0])
         self.assertEqual([V.quadrant(80, 3), V.quadrant(80, 1), V.quadrant(20, 4), V.quadrant(20, 0), V.quadrant(None, 3)], ["tot", "cho", "luot", "tranh", "thieu"])
 
-    def test_ledger(self):
-        px = {"x": {d: 100 + (d == 107) * 20 for d in range(100, 140)}, "y": {d: 100 for d in range(100, 140)}}
-        st = {"log": [], "from": 100}
-        L = {k: [] for k in V.LISTS} | {"gom": ["x"]}
-        V.ledger(st, 100, L, px)
-        r = V.ledger(st, 110, L, px)                      # còn trong danh sách thì không ghi trùng
-        self.assertEqual(len(st["log"]), 1)
-        self.assertEqual(r["gom"]["7"], [1, 10.0, 100])   # lên 20%, trung bình thị trường lên 10%
-        V.ledger(st, 131, L, px)
-        self.assertEqual(len(st["log"]), 2)
-
     def test_back(self):
         """b7 phải là bảng của đúng 7 ngày trước, và lịch sử không dài quá 9 ngày."""
         st = {}
