@@ -2,7 +2,7 @@
 Object.assign(P,{bw:7,bf:'all'});
 const GO=()=>typeof EXTRA!='undefined'&&EXTRA.gom?.t?EXTRA.gom:null,gOf=id=>GO()?.t[id],
  GST={gom:['up','Đang gom'],xa:['dn','Đang xả'],trai:['yl','Trái chiều'],yen:['oth','Đứng yên']},
- GBG={lon:['Ví lớn','var(--s0)'],nhieu:['Ví nhiều coin','var(--s4)'],quy:['Quỹ, MM','var(--s5)'],san:['Trên sàn','var(--s1)'],hd:['Hợp đồng','var(--oth)'],con:['Ví nhỏ khác','var(--s2)']},
+ GBG={lon:['Ví lớn','var(--s0)'],nhieu:['Ví nhiều coin','var(--s4)'],quy:['Quỹ, MM','var(--s5)'],san:['Trên sàn','var(--s1)'],hd:['Hợp đồng thông minh','var(--oth)'],con:['Ví nhỏ khác','var(--s2)']},
  dp=(x,d=2)=>x==null?'–':Math.abs(x)<.5/10**d?'<span class="mut">0%</span>':`<span class="${x>0?'upt':'dnt'}">${pc(x,d)}</span>`,gpp=x=>Math.abs(x)>=.1?1:2,
  gWin=()=>GO()?.wins||[],bw=()=>gWin().includes(+P.bw)?+P.bw:gWin()[0],gW=(id,n=bw())=>gOf(id)?.w?.[n],
  gLab=w=>w.st=='gom'&&w.ex==null?'Có dấu gom':w.st=='xa'&&w.ex==null?'Có dấu xả':GST[w.st][1],gDay=d=>day(d*DAY),TXS={ethereum:'https://etherscan.io/tx/','binance-smart-chain':'https://bscscan.com/tx/'};
@@ -36,12 +36,13 @@ function packB(R,W,H,gap=5){for(let k=1;k>.3;k*=.94){const L=[];let ok=true;for(
 const gSize=(L,v,lo,hi)=>{const m=Math.max(...L.map(v),1);return L.map(x=>lo+(hi-lo)*Math.sqrt(v(x)/m))};
 const gList=n=>{const G=GO();return G?D.tokens.filter(t=>G.t[t.id]?.g).map(t=>({t,g:G.t[t.id],w:G.t[t.id].w?.[n],n})):[]};
 /* Gom chắc: ví lớn gom, đã có số trên sàn để đối chiếu và lượng trên sàn không tăng */
-const gSure=o=>o.w?.st=='gom'&&o.w.ex!=null&&o.w.ex<=0&&o.w.cov>=70;
+const gHeld=o=>typeof held=='function'&&held(o.t.id);
+const gSure=o=>!gHeld(o)&&o.w?.st=='gom'&&o.w.ex!=null&&o.w.ex<=0&&o.w.cov>=70;
 const exTxt=w=>w.ex==null?'Chưa đủ ngày để đối chiếu với lượng trên sàn.':Math.abs(w.ex)<.005?`Lượng trên sàn gần như không đổi trong ${w.en} ngày.`:`Lượng trên sàn ${w.ex<0?'giảm':'tăng'} ${nf(Math.abs(w.ex),2)}% nguồn cung trong ${w.en} ngày.`;
 
 function gomTop(n=3){const w=bw();if(!w)return[];return gList(w).filter(gSure).sort((a,b)=>b.w.fl-a.w.fl).slice(0,n).map(o=>({id:o.t.id,h:`${esc(o.t.s)}: ví lớn gom ${nf(o.w.g,gpp(o.w.g))}% nguồn cung`,p:`Trong ${o.n} ngày, trị giá ${usd(o.w.usd)}. ${exTxt(o.w)}`}))}
 function gomHome(){const n=bw();if(!n)return'<section class="card"><p class="mut">Đang dựng lịch sử ví. Bóng gom hàng sẽ hiện sau vài lần cập nhật.</p></section>';
- const m=o=>Math.abs(o.w?.usd||0),L=gList(n).sort((a,b)=>!!b.w-!!a.w||m(b)-m(a)||!!f24(b.t.id)-!!f24(a.t.id)||b.t.mc-a.t.mc).slice(0,phone.matches?8:12),R=gSize(L,m,phone.matches?34:42,phone.matches?58:84);
+ const m=o=>Math.abs(o.w?.usd||0),L=gList(n).filter(o=>!gHeld(o)).sort((a,b)=>!!b.w-!!a.w||m(b)-m(a)||!!f24(b.t.id)-!!f24(a.t.id)||b.t.mc-a.t.mc).slice(0,phone.matches?8:12),R=gSize(L,m,phone.matches?34:42,phone.matches?58:84);
  return`<section class="card"><div class="ghm">${L.map((o,i)=>ball({...o,r:R[i]},i)).join('')}</div>${gKey(n)}</section>`}
 const gKey=n=>`<div class="gkey"><span><i style="--c:var(--up)"></i>Đang gom</span><span><i style="--c:var(--dn)"></i>Đang xả</span><span><i style="--c:var(--yl)"></i>Trái chiều</span><span><i style="--c:var(--oth)"></i>Đứng yên</span><span>Viền đứt: chưa đủ lịch sử ví</span><span>${fishS(0,0)}Cá voi rút về ví</span><span>${fishS(0,1)}Cá voi nạp lên sàn</span><span>Mực nước: phần ví lớn đang nắm</span><span>Bóng to: gom hoặc xả nhiều tiền</span></div>`;
 
@@ -53,7 +54,7 @@ const gTag=w=>w?`<span class="sg" style="background:color-mix(in srgb,${gCol(w.s
 function bongP(){const G=GO(),n=bw();head('Bóng gom hàng','Ví lớn đang gom hay xả, gom được bao nhiêu, ai gom');if(!G){app.innerHTML=none1('dữ liệu ví');return}
  const all=gList(n),K={all:()=>1,gom:o=>o.w?.st=='gom',xa:o=>o.w?.st=='xa',ca:o=>!!f24(o.t.id)},f=K[P.bf]?P.bf:'all',c=k=>all.filter(K[k]).length,rank=o=>Math.abs(o.w?.usd||0),
   L=all.filter(K[f]).sort((a,b)=>!!b.w-!!a.w||rank(b)-rank(a)||!!f24(b.t.id)-!!f24(a.t.id)||b.t.mc-a.t.mc),wait=all.filter(o=>!o.w).length,
-  top=all.filter(o=>o.w?.st=='gom').sort((a,b)=>b.w.g-a.w.g),out=all.filter(o=>o.w?.st=='xa').sort((a,b)=>a.w.g-b.w.g),b=top.filter(gSure)[0]||top[0],
+  top=all.filter(o=>o.w?.st=='gom').sort((a,b)=>b.w.g-a.w.g),out=all.filter(o=>o.w?.st=='xa').sort((a,b)=>a.w.g-b.w.g),b=top.filter(gSure)[0]||top.filter(o=>!gHeld(o))[0],
   fs=D.tokens.map(t=>[t,f24(t.id)]).filter(x=>x[1]),fr=fs.reduce((a,x)=>a+(x[1].r?.[2]||0),0),fn=fs.reduce((a,x)=>a+(x[1].n?.[2]||0),0);
  const li=(o,x)=>`<a class="gl1" href="#token-${o.t.id}">${logo(o.t)}<span><b>${esc(o.t.s)}</b> ${fish(o.t.id)}<small>${usd(Math.abs(o.w.usd))}</small></span><b class="num">${dp(o.w.g,gpp(o.w.g))}<small>${o.w.fl==null?'':nf(Math.abs(o.w.fl),1)+'% hàng trôi nổi'}</small></b></a>`;
  app.innerHTML=`<div class="cps ctl">${gsegW()}${pseg('bf',[['all','Tất cả'],['gom',`Đang gom ${c('gom')}`],['xa',`Đang xả ${c('xa')}`],['ca',`Có cá voi ${c('ca')}`]],'Lọc bóng')}</div>

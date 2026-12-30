@@ -6,15 +6,15 @@ Mỗi token có hai câu trả lời tách biệt:
 Mỗi dấu hiệu ghi kèm lý do để trang chỉ việc hiện ra. Kết quả: web/data/view.json.
 """
 import calendar
-import html
 import json
 import os
 import re
 import time
 import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 from statistics import mean, median
+
+import news as N
 
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
@@ -85,6 +85,27 @@ def wallets(flow):
     return big, fund, hold
 
 
+def one_wallet(i, flow):
+    """Một ví có chiếm quá nửa lượng nạp rút ròng 7 ngày của token không. Trả về [phần trăm, ví, 1 nếu chỉ tính trên lệnh lớn thấy được].
+    Khi đó dòng tiền là việc của một người (hoặc sàn đổi ví), không phải nhiều người cùng gom."""
+    f = (flow.get("t") or {}).get(i) or {}
+    n, w, part = (f.get("o7") or 0) - (f.get("i7") or 0), f.get("w1"), 0
+    if not w and n:                                        # chưa có tổng theo ví: cộng các lệnh lớn đang hiện trên trang
+        by, part = {}, 1
+        for x in flow.get("whales", []):
+            if x[1] == i:
+                a = (x[7] if len(x) > 7 else "") or x[5]
+                by[a] = by.get(a, 0) + (-x[3] if x[2] else x[3])
+        a = max(by, key=lambda a: by[a] / n, default=None)
+        w = [round(by[a] / n * 100), a] if a else None
+    return [w[0], w[1], part] if w and w[0] > 50 else None
+
+
+def one_say(o):
+    p = "trên 100%" if o[0] > 100 else f"{o[0]}%"
+    return f"{'Tính trên các lệnh lớn thấy được, một' if o[2] else 'Một'} ví chiếm {p} lượng"
+
+
 def btc_net(c):
     """Nạp trừ rút 7 ngày của BTC hoặc ETH, bỏ những ngày nghi là sàn đổi ví."""
     a = sorted(abs(x) for x in c["net"] if x is not None)
@@ -113,11 +134,18 @@ def accum(t, ps, oc, w, unlock):
         p = net = n / f["res"] * 100
         if abs(n) >= 25e4 and abs(p) >= 1:
             ev.append([1 if n > 0 else -1, f"{usd(n)} {'rút khỏi' if n > 0 else 'nạp lên'} sàn trong {days} ngày ({pc(-p, 1)} lượng trên sàn)", 2 if abs(p) >= 3 and big_for(n) == 2 else 1])
+    one = one_wallet(i, oc.get("flow") or {}) if net and not cyc else None
+    solo = one and net > 0                                 # chỉ hạ chiều gom: một ví nạp mạnh lên sàn vẫn là rủi ro thật
+    if one:
+        for e in ev:
+            e[1] += f". {one_say(one)} này"
+            e[2] = 1 if solo else e[2]
     big, fund, hold = w
     floor = max(3e5, (t.get("vol") or 0) * .005)
     # Lệnh của cá voi đã nằm trong tổng nạp rút. Tổng không nghiêng cùng phía thì lệnh đó đã bị người khác bù lại
-    way = lambda n: 0 if net is not None and (net * n <= 0 or abs(net) < .3) else 1 if n > 0 else -1
-    tail = lambda n: "" if way(n) else ", nhưng tổng nạp rút cân bằng"
+    even = lambda n: net is not None and (net * n <= 0 or abs(net) < .3)
+    way = lambda n: 0 if even(n) or solo and n > 0 else 1 if n > 0 else -1     # solo: vẫn là lệnh của ví đó, không đếm lần nữa
+    tail = lambda n: ", nhưng tổng nạp rút cân bằng" if even(n) else ""
     if abs(big.get(i, 0)) >= floor:
         n = big[i]
         ev.append([way(n), f"Cá voi {'rút về ví' if n > 0 else 'nạp lên sàn'} {usd(n)}{tail(n)}", big_for(n)])
@@ -126,7 +154,7 @@ def accum(t, ps, oc, w, unlock):
         ev.append([way(n), f"Quỹ và MM {'rút về' if n > 0 else 'nạp lên sàn'} {usd(n)}{tail(n)}", big_for(n)])
     elif abs(hold.get(i, 0)) >= floor:
         n = hold[i]
-        ev.append([1 if n > 0 else -1, f"Quỹ và MM {'tăng' if n > 0 else 'giảm'} nắm giữ {usd(n)}", 1])   # có thể chỉ là chuyển ví nội bộ
+        ev.append([0 if solo and n > 0 else 1 if n > 0 else -1, f"Quỹ và MM {'tăng' if n > 0 else 'giảm'} nắm giữ {usd(n)}", 1])   # có thể chỉ là chuyển ví nội bộ
     ch = next((c for c in oc.get("chains") or [] if c.get("id") == i and (i != "ethereum" or c["name"] == "Ethereum")), None)
     if ch and len(ch["st"]) > 8 and ch["st"][-1] > 3e8:
         g = (ch["st"][-1] / ch["st"][-8] - 1) * 100
@@ -245,9 +273,10 @@ def gem(t, x, nx):
                                    (t.get("vol") or 0) >= max(1e6, t["mc"] * .02), x["ph"] != "xa", (t.get("d30") or 0) < 60 and "du" not in x)]
 
 
-def score(t, oc, own):
+def score(t, oc, own, raw=False):
     """Điểm gom 0–100 (50 là cân bằng), trung bình của tối đa ba phần độc lập: lệnh mua bán chủ động 30 ngày,
-    tiền rút khỏi sàn 7 ngày so với vốn hóa, và phần nguồn cung ví lớn nắm thêm. Dưới hai phần thì không chấm."""
+    tiền rút khỏi sàn 7 ngày so với vốn hóa, và phần nguồn cung ví lớn nắm thêm. Dưới hai phần thì không chấm.
+    Một ví chiếm quá nửa lượng rút ròng thì phần nạp rút chỉ còn giữ tỷ lệ do các ví khác góp. raw: bỏ qua phép hạ này."""
     lin = lambda x, a: round(max(0, min(100, 50 + x / a * 50)))
     i, cyc = t["id"], (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(t["id"], ""))
     f, w, out = (oc.get("flow") or {}).get("t", {}).get(i), (own.get(i) or {}).get("w"), None
@@ -255,10 +284,20 @@ def score(t, oc, own):
         out = -btc_net(cyc)
     elif f and f["res"] > 1e6 and f.get("cov", 99) >= 24:
         out = f["o7"] - f["i7"]
+    one = one_wallet(i, oc.get("flow") or {}) if out and out > 0 and not cyc and not raw else None
     p = [None if (t.get("sc") or {}).get("accum") is None else round(t["sc"]["accum"]), None if out is None else lin(out / t["mc"] * 100, .5),
          lin(w["d"], .5) if w and w["n"] >= 3 else None]
+    if one:
+        p[1] = round(50 + (p[1] - 50) * max(0, 1 - one[0] / 100))
     L = [x for x in p if x is not None]
     return [round(mean(L)), *p] if len(L) > 1 else None
+
+
+def lone(t, oc, own):
+    """Lý do hạ điểm gom khi một ví rút gần hết, để trang hiện ra. p: phần trăm, w: ví, big: 1 nếu chỉ tính trên lệnh lớn thấy được, old: điểm trước khi hạ."""
+    a, b, one = score(t, oc, own), score(t, oc, own, True), one_wallet(t["id"], oc.get("flow") or {})
+    if a and one and a[2] is not None and a[2] != b[2]:
+        return {"p": one[0], "w": one[1], "big": one[2], "old": b[0], "t": one_say(one) + " rút ròng, nên điểm gom đã bị hạ"}
 
 
 def sectors(radar, S):
@@ -304,46 +343,9 @@ def ledger(st, today, lists, px):
     return out
 
 
-FEEDS = (("Cointelegraph", "https://cointelegraph.com/rss"), ("Decrypt", "https://decrypt.co/feed"), ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"))
-COMMON = {"near", "ton", "one", "gas", "flow", "sun", "ark", "sky", "just", "optimism", "harmony", "stellar", "story", "render", "maker", "space", "cap",
-          "movement", "sign", "the graph", "initia", "dash", "polygon", "ondo", "waves", "portal", "magic", "humanity", "plasma", "jito", "pump", "world"}
-
-
 def news(tokens, fetch, cache):
-    """Tin từ vài báo lớn có nhắc tên dự án ngay trên tiêu đề. Giữ 14 ngày."""
-    f = cache / "news.json"
-    old, now = json.loads(f.read_text("utf-8")) if f.exists() else [], time.time()
-    seen, bad = {x[2] for x in old}, 0
-    for name, url in FEEDS:
-        try:
-            for it in ET.fromstring(fetch(url)).iter("item"):
-                g = lambda k: (it.findtext(k) or "").strip()
-                link = g("link").split("?")[0]
-                if not link.startswith("https://") or link in seen:
-                    continue
-                try:
-                    from email.utils import parsedate_to_datetime
-                    ts = int(parsedate_to_datetime(g("pubDate")).timestamp())
-                except (TypeError, ValueError):
-                    continue
-                old.append([ts, html.unescape(g("title"))[:180], link, name])
-                seen.add(link)
-        except Exception:
-            bad += 1
-    old = sorted((x for x in old if now - x[0] < 14 * DAY), reverse=True)[:400]
-    f.write_text(json.dumps(old, ensure_ascii=False), "utf-8")
-    out = {}
-    for t in tokens:
-        # Tên là từ tiếng Anh thông dụng thì chỉ nhận mã viết hoa đứng riêng, để khỏi gán nhầm
-        ks = [re.escape(t["s"])] if len(t["s"]) >= 3 else []
-        rx = re.compile(r"(?<![\w$])\$?(?:" + "|".join(ks) + r")(?!\w)") if ks and (len(t["s"]) >= 4 or t["mc"] > 2e9) and t["s"].lower() not in COMMON else None
-        nm = re.compile(r"\b" + re.escape(t["name"]) + r"\b") if t["name"].lower() not in COMMON and len(t["name"]) >= 4 else None
-        L = [x for x in old if rx and rx.search(x[1]) or nm and nm.search(x[1])][:6]
-        if L:
-            out[t["id"]] = L
-    if bad == len(FEEDS) and not old:
-        raise RuntimeError("không nguồn tin nào trả lời")
-    return out
+    """Tin có nhắc tên dự án ngay trên tiêu đề, 14 ngày qua. Phần tải và nhận tên coin nằm ở news.py, trang Tin tức dùng chung."""
+    return N.by_coin(tokens, N.pull(fetch, cache))
 
 
 def projects(tokens, get, cache, n=8):
@@ -463,6 +465,8 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
             x["vi"] = w["d"]
         if (g := score(t, oc, own or {})):
             x["dg"] = g
+            if (why := lone(t, oc, own or {})):
+                x["dgw"] = why
         if (g := gem(t, x, nx)):
             x["gem"] = g
     sec, m7 = sectors(radar, S)
@@ -477,7 +481,7 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
              "tien": pick(lambda x: x["ps"] and x["ps"]["sg"] >= 1.5 and x["ps"]["r7"] > 0 and x["ps"]["ma"], lambda i: -tk[i]["ps"]["sg"]),
              "bp": pick(lambda x: "bp" in x, lambda i: -key[i]), "du": pick(lambda x: "du" in x, lambda i: -tk[i]["du"]),
              "gem": sorted((i for i, x in tk.items() if i not in hold and x.get("gem") and x["gem"][0] and sum(x["gem"]) >= 7), key=lambda i: (-sum(tk[i]["gem"]), -tk[i]["q"])),
-             "dg": pick(lambda x: x.get("dg", [0])[0] >= 65, lambda i: -tk[i]["dg"][0]),
+             "dg": pick(lambda x: x.get("dg", [0])[0] >= 65 and "dgw" not in x, lambda i: -tk[i]["dg"][0]),
              "vi": pick(lambda x: x.get("vi", 0) >= .5, lambda i: -tk[i]["vi"]),
              "tot": pick(lambda x: x["qd"] == "tot", lambda i: (-tk[i]["q"], -key[i]))}
     return {"tk": tk, "sec": sec, "m7": m7, "ls": lists}

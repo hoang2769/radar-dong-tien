@@ -696,6 +696,14 @@ def build(limit):
         old = CACHE / "view_last.json"                     # thà cũ vài giờ còn hơn trang trống
         if old.exists() and time.time() - old.stat().st_mtime < 2 * 86400:
             (OUT / "view.json").write_bytes(old.read_bytes())
+    try:
+        import news
+        news.update(tokens, CACHE, OUT, warn, say)
+    except Exception as e:
+        warn.append(f"Tin tức: không cập nhật được ({type(e).__name__}: {e}), dùng bản gần nhất")
+        old = CACHE / "news_last.json"
+        if old.exists() and time.time() - old.stat().st_mtime < 2 * 86400:
+            (OUT / "news.json").write_bytes(old.read_bytes())
     for w in warn:
         say("Lưu ý:", w)
     say(f"Xong sau {time.time() - t0:.0f}s")

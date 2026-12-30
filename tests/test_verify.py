@@ -111,8 +111,8 @@ class Regressions(unittest.TestCase):
         self.assertEqual(len(O.recent([[0]] * 900, now)), 600)
 
     def test_failed_balance_reads_are_not_zero(self):
-        self.assertIsNone(O.total([10, None, 5], 0))
-        self.assertEqual(O.total([10, 0, 5], 0), 15)
+        self.assertIsNone(O.sum_bal([10, None, 5], 0))
+        self.assertEqual(O.sum_bal([10, 0, 5], 0), 15)
 
     def test_no_machine_timezone(self):
         src = (Path(O.__file__)).read_text("utf-8")

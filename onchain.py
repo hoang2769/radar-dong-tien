@@ -118,13 +118,51 @@ def summarize(hours, now, price, w):
     return out
 
 
+def mend(st):
+    """Gỡ phần đã lỡ cộng hai lần: cùng một giao dịch, cùng token mà có hai mốc giờ là đã bị đọc lại ở lượt sau.
+    Xóa số của token đó để đọc lại từ đầu. Trả về các ví cần lập lại hồ sơ."""
+    seen = {}
+    for w in st["whales"]:
+        seen.setdefault((w[6], w[1]), []).append(w)
+    bad = [L for L in seen.values() if len({w[0] for w in L}) > 1]
+    ids, who = {L[0][1] for L in bad}, {(w[7] if len(w) > 7 and w[7] else w[5]) for L in bad for w in L}
+    st["whales"] = [w for w in st["whales"] if w[1] not in ids]
+    for d in st["hours"].values():
+        for i in ids:
+            d.pop(i, None)
+    for d in st["wallets"].values():
+        for k in [k for k in d if k.split("|")[0] in ids]:
+            del d[k]
+    for i in ids:
+        st["upto"][i] = 0
+    for a in who:
+        st.get("book", {}).pop(a, None)
+    return ids, who
+
+
+def top_wallet(days, since, net):
+    """Ví góp nhiều nhất vào lượng nạp rút ròng của từng token: {id: [phần trăm, ví]}. days: {ngày: {"id|ví": số token, dương là rút}}.
+    net: {id: rút trừ nạp, cùng đơn vị}. Trên 100% nghĩa là bỏ ví đó ra thì dòng tiền đổi chiều."""
+    tot, out = {}, {}
+    for d, w in days.items():
+        if int(d) >= since:
+            for k, x in w.items():
+                tot[k] = tot.get(k, 0) + x
+    for k, x in tot.items():
+        i, a = k.split("|")
+        n = net.get(i) or 0
+        if n * x > 0 and (i not in out or x / n * 100 > out[i][0]):
+            out[i] = [round(x / n * 100), a]
+    return out
+
+
 def on_exchange(x, circ):
     """Phần trăm lưu hành nằm trong ví sàn. Trên 100% nghĩa là ví đó giữ cả token chưa lưu hành (kho của chính sàn), không so được."""
     s = round(x / circ * 100, 2) if circ else None
     return s if s is not None and s <= 100 else None
 
 
-def total(L, dec):
+def sum_bal(L, dec):
     """Cộng số dư các ví. None là lần đọc hỏng, không phải ví rỗng: hỏng quá 1% thì để trống, nếu không sẽ tưởng coin vừa rời sàn."""
     return None if not L or sum(x is None for x in L) > .01 * len(L) else sum(x or 0 for x in L) / 10 ** dec
 
@@ -162,8 +200,13 @@ def exchange_flows(tokens, plat, cache, warn, say):
             info[a] = (t["id"], t["s"], d)
     price = {t["id"]: t["p"] for t in tokens} | {"tether": 1, "usd-coin": 1}
     # Token vừa thêm vào danh sách: đọc lại cả quãng node còn giữ, thay vì chỉ từ lần chạy trước
-    had = set().union(*list(st["days"].values())[-3:])
-    late = {v[0] for v in info.values()} - had if had else set()
+    # Nhớ riêng từng token đã đọc tới khối nào. Token rớt khỏi danh sách một lượt rồi quay lại thì chỉ cộng phần chưa đọc.
+    if "upto" not in st:
+        had = set().union(*list(st["days"].values())[-3:], *st["hours"].values())
+        st["upto"] = dict.fromkeys(had, st.get("last", 0))
+    redo, redo_w = mend(st)
+    upto = st["upto"]
+    late = {v[0] for v in info.values() if upto.get(v[0], 0) < st.get("last", 0)}
     say(f"  {len(info)} token Ethereum, {len(keys)} ví của {len(wl)} sàn")
 
     start = max(st.get("last", 0) + 1, head - MAX_BACK)
@@ -172,7 +215,7 @@ def exchange_flows(tokens, plat, cache, warn, say):
     A = list(info)
     A[2:] = sorted(A[2:], key=lambda a: info[a][0] in late)      # hai stablecoin đứng đầu, token mới đứng cuối
     # Lần đầu có sổ ví: đọc lại cả quãng node còn giữ để lập hồ sơ, nhưng không cộng trùng số nạp rút
-    seen, fresh = st.get("last", 0), "book" not in st
+    fresh = "book" not in st
     begin = min(start, head - MAX_BACK) if fresh else start
     old_n = 2 + sum(info[a][0] not in late for a in A[2:])
     groups = [(A[:2], 1000, begin)] + [(L[i:i + 10], 3000, b0) for L, b0 in (
@@ -210,13 +253,14 @@ def exchange_flows(tokens, plat, cache, warn, say):
     vol = {t["id"]: t.get("vol") for t in tokens}
     if fresh:
         st["whales"] = [w for w in st["whales"] if w[0] < ts - (head - begin) * 12]
-    W.record(st.setdefault("book", {}), rows, price)
+    done = lambda r: r["b"] <= upto.get(r["id"], 0)
+    W.record(st.setdefault("book", {}), [r for r in rows if fresh or not done(r) and (r["id"] not in redo or (r.get("src") or r["w"]) in redo_w)], price)
     st["book"] = W.prune(st["book"], ts // 86400)
     for r in rows:
         usd = r["x"] * price.get(r["id"], 0)
-        if notable(r["id"], usd, vol.get(r["id"])):
+        if (fresh or not done(r)) and notable(r["id"], usd, vol.get(r["id"])):
             st["whales"].append([r["t"], r["id"], int(r["in"]), round(usd), r["ex"], r["w"], r["tx"], r.get("src", ""), r.get("from", "")])
-        if r["b"] <= seen and r["id"] not in late:
+        if done(r):
             continue
         h = st["hours"].setdefault(str(r["t"] // HOUR * HOUR), {}).setdefault(r["id"], [0, 0])
         h[0 if r["in"] else 1] += r["x"]
@@ -228,6 +272,11 @@ def exchange_flows(tokens, plat, cache, warn, say):
             w = st["wallets"].setdefault(day, {})
             w[k] = w.get(k, 0) + (-r["x"] if r["in"] else r["x"])
     st["last"] = head
+    since = st.setdefault("since", {})                     # token mới theo dõi: chỉ có số từ lúc này
+    for i in {v[0] for v in info.values()}:
+        if upto.get(i, 0) < head - MAX_BACK:
+            since[i] = ts - MAX_BACK * 12
+        upto[i] = head
     # Các quãng thời gian đã đọc, để biết số 7 ngày đã đủ 7 ngày chưa
     a = ts - (head - start) * 12
     if st["seg"] and a - st["seg"][-1][1] < 120:
@@ -245,7 +294,7 @@ def exchange_flows(tokens, plat, cache, warn, say):
     bal = multicall([(a, "70a08231" + k[2:]) for a in A for k in keys] +
                     [(MULTICALL, "4d2301cc" + k[2:]) for k in keys])
     n = len(keys)
-    res = {info[a][0]: total(bal[i * n:(i + 1) * n], info[a][2]) for i, a in enumerate(A)} | {"ethereum": total(bal[len(A) * n:], 18)}
+    res = {info[a][0]: sum_bal(bal[i * n:(i + 1) * n], info[a][2]) for i, a in enumerate(A)} | {"ethereum": sum_bal(bal[len(A) * n:], 18)}
     lost = [i for i, x in res.items() if x is None]
     res = {i: x for i, x in res.items() if x is not None}
     if lost:
@@ -268,10 +317,15 @@ def exchange_flows(tokens, plat, cache, warn, say):
         out[cid] = {"res": round(x * price.get(cid, 0)), "sh": on_exchange(x, circ.get(cid)),
                     "c7": c(7), "c30": c(30), "i": round(i), "o": round(o), "i7": round(i7), "o7": round(o7),
                     "eth": round(share.get(cid, 1) * 100)}
+        h = round((ts - since.get(cid, 0)) / HOUR, 1)
+        if h < cover(168):
+            out[cid]["cov"] = h
     try:
         out |= C.flows(tokens, plat, set(out), keys, post, encode_calls, decode_calls, MULTICALL, cache, warn, say)
     except Exception as e:
         warn.append(f"Nạp rút sàn trên chain khác: không tải được ({type(e).__name__})")
+    for i, w in top_wallet(st["wallets"], ts // 86400 - 7, {i: (out[i]["o7"] - out[i]["i7"]) / price[i] for i in res if price.get(i)}).items():
+        out[i]["w1"] = w
     total = {}
     for d in st["wallets"].values():
         for k, x in d.items():
