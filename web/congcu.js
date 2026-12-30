@@ -17,6 +17,7 @@ const CG=[
  ['Bảng bằng chứng','DSSI, MEFI','Bảy số liệu cạnh nhau, kết luận gom hay xả ở cuối','gom','','','<path d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/>'],
  ['Điểm gom','Accumulation Strength','Xếp hạng coin từ 0 tới 100','score','','','<path d="M4 20V8h4v12M10 20V4h4v16M16 20v-8h4v8"/>'],
  ['Bảng chỉ số','Token Health Scan','Năm góc của một coin, so sánh tối đa 3 coin','coin','sum','Bảng chỉ số','<path d="M12 3l9 6.500-3.500 10.500h-11L3 9.500z"/><path d="M12 8l5 3.500-2 5.500H9l-2-5z"/>'],
+ ['Bộ lọc coin','Coin Screener','Tự đặt điều kiện, web hiện coin khớp','tokens','','','<path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/>'],
  ['Lịch sử tín hiệu','Signal History','Web từng báo gì, và đúng bao nhiêu','check','','','<path d="M4 5h16v14H4zM8 10l2 2 4-4M8 16h8"/>'],
  ['Rủi ro','Risk Level','Coin nào dễ rơi mạnh, và vì sao','risk','','','<path d="M12 4l9 16H3z"/><path d="M12 10v5M12 17.500v.500"/>'],
  ['Coin nhỏ','GEM Radar','Tám điều kiện lọc coin vốn hóa nhỏ','gem','','','<path d="M7 4h10l4 6-9 11L3 10z M3 10h18"/>']]],
