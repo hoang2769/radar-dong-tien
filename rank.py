@@ -67,8 +67,8 @@ class Node:
     def __init__(self, url):
         self.url, self.n, self.wait = url, 0, .12
 
-    def ask(self, m, p):
-        for k in range(7):
+    def ask(self, m, p, tries=7):
+        for k in range(tries):
             time.sleep(self.wait)
             try:
                 q = urllib.request.Request(self.url, json.dumps({"jsonrpc": "2.0", "id": 1, "method": m, "params": p}).encode(),
@@ -80,11 +80,11 @@ class Node:
                     return x["result"]
                 raise RuntimeError(str(x.get("error", {}).get("message", ""))[:80])
             except urllib.error.HTTPError as e:
-                if e.code not in (408, 429, 500, 502, 503, 504) or k == 6:
+                if e.code not in (408, 429, 500, 502, 503, 504) or k == tries - 1:
                     raise RuntimeError(f"HTTP {e.code}")
                 time.sleep(1.5 * (k + 1))                  # quá nhịp hoặc node bận thì nghỉ rồi hỏi lại
             except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as e:
-                if k == 6:
+                if k == tries - 1:
                     raise RuntimeError(type(e).__name__)
                 time.sleep(1.5 * (k + 1))
 
@@ -113,7 +113,7 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
             def when(n):
                 b = N.ask("eth_getBlockByNumber", [hex(n), False])
                 return b and int(b["timestamp"], 16)
-            head = int(N.ask("eth_blockNumber", []), 16)
+            head = int(N.ask("eth_blockNumber", [], 2), 16)
             ht = when(head - 5)
 
             def block(d):                                  # khối cuối của ngày d
