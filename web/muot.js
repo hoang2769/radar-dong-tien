@@ -24,6 +24,6 @@ const page=f=>go(()=>{f();wait=loading();enter()},[['tabcur',()=>$('#tabs [aria-
 let pass=false;const key=e=>e.tagName.toLowerCase()+Object.entries(e.dataset).filter(([k])=>k!='vtn'&&k!='t').map(([k,v])=>`[data-${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
 function redo(e,b,mk){if(pass||!VT())return;e.stopImmediatePropagation();e.preventDefault();const g=b.closest('.seg'),k=key(b),sx=g?.scrollLeft,cur=()=>[...document.querySelectorAll(k)].find(x=>x.matches('.seg [aria-pressed=true]')),t=e.target;let first=true;
  go(()=>{pass=true;try{(t.isConnected?t:document.querySelector(k)||t).dispatchEvent(mk())}finally{pass=false}const s=cur()?.closest('.seg');if(s&&sx)s.scrollLeft=sx},g?[['pill',()=>{if(first){first=false;return $('[aria-pressed=true]',g)}return cur()}]]:[])}
-addEventListener('click',e=>{const b=e.target.closest?.('#app button[aria-pressed]:not(.star,.bdots button,[data-w]),#app th button,#thm');if(b)redo(e,b,()=>new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
+addEventListener('click',e=>{const b=e.target.closest?.('#app button[aria-pressed]:not(.star,[data-w]),#app th button,#thm');if(b)redo(e,b,()=>new MouseEvent('click',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))},true);
 addEventListener('change',e=>{const b=e.target;if(b.matches?.('#app select'))redo(e,b,()=>new Event('change',{bubbles:true}))},true);
 return{go,page,enter}})();
