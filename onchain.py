@@ -759,7 +759,7 @@ def build(tokens, get, cache, out_dir, warn, say, series=None):
         got = dict(ex.map(one, parts))
     # Chạy sau: bản đồ thanh lý khỏi giành lượt gọi với phần cá voi, người nắm giữ cần sẵn địa chỉ hợp đồng
     node = {"ethereum": RPC} | {c: u for c, (_, u) in C.RPC.items()}
-    late = [("liq", "Bản đồ thanh lý", .9, lambda: liq_map(get, say, book=cache / "hlhist.json")),
+    late = [("liq", "Bản đồ thanh lý", .9 if (cache / "hlhist.json").exists() else 0, lambda: liq_map(get, say, book=cache / "hlhist.json")),
             ("hold", "Người nắm giữ", 0, lambda: HD.update(tokens, platforms(), post, node, cache, out_dir, say))]
     with ThreadPoolExecutor(2) as ex:
         got |= dict(ex.map(one, late))
