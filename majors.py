@@ -191,7 +191,8 @@ def btc(get):
     G, T, wt = [], [], []
     for n, L in COH:
         a, b = add(X, L), add(W, L)
-        G.append({"n": n, "now": rnd(a[-1], 7), "d30": rnd(a[-1] - a[-31], 4), "d90": rnd(a[-1] - a[-91], 4), "t": [rnd(x, 3) for x in trend(a, 30, 365)[-364:]]})
+        G.append({"n": n, "now": rnd(a[-1], 7), "d30": rnd(a[-1] - a[-31], 4), "d90": rnd(a[-1] - a[-91], 4), "t": [rnd(x, 3) for x in trend(a, 30, 365)[-364:]],
+                  "ch": [rnd(y - x, 5) for x, y in zip(a[:done], a[1:done])][-180:]})   # đổi mỗi ngày, bỏ ngày chưa xong; ngày cuối là d0 + số ngày của d
         T.append(trend(b, 4, 52))
         wt.append(b)
     mix = lambda t, s: [None if any(x[i] is None for x in t) else sum(x[i] * y[i] for x, y in zip(t, s)) / sum(y[i] for y in s) for i in range(len(t[0]))]
@@ -236,10 +237,10 @@ def eth(get):
     M = price_model(p) | {"mvrv": m}
     o = position(p, M, SCORE["eth"], ds)
     tail = lambda a, n=800: [rnd(x, 6) for x in a[-n:]]
-    s = X["SplyCur"]
+    ss = [x for x in X["SplyCur"] if x is not None]   # dòng của hôm nay có thể chưa có số
     o |= {"last": ds[-1], "d": {"p": tail(p), "mvrv": tail(m), "rp": tail([x / y if y else None for x, y in zip(p, m)]), "ma200": tail(M["ma200"]), "ex": tail(X["SplyExNtv"]),
           "net": tail([a - b if a is not None and b is not None else None for a, b in zip(X["FlowInExNtv"], X["FlowOutExNtv"])], 400), "fee": tail(X["FeeTotNtv"], 400), "adr": tail(X["AdrActCnt"], 400), "tx": tail(X["TxCnt"], 400)},
-          "cur": {k: rnd(M[k][-1]) for k in SCORE["eth"]}, "sup": s[-1], "infl": round((s[-1] / s[-366] - 1) * 100, 2)}
+          "cur": {k: rnd(M[k][-1]) for k in SCORE["eth"]}, "sup": ss[-1], "infl": round((ss[-1] / ss[-366] - 1) * 100, 2)}
     o["mw"] = [rnd(x, 4) for x in m[::-7][::-1]]
     return o
 

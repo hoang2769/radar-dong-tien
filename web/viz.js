@@ -19,7 +19,7 @@ function scatter(el,L,o){if(!el)return;const dr=()=>{const w=el.clientWidth,h=el
 const sctBox=(id,x,y,h='')=>`<div class="scx ${h}" id="${id}"></div><div class="scl"><span>← ${x[0]}</span><span class="mut">${y}</span><span>${x[1]} →</span></div>`;
 
 /* Chú thích dài trong thẻ được dồn xuống phần "Cách đọc" ở cuối trang */
-function tidy(){const L=[...app.querySelectorAll('section.card>small.mut:not([id]),section.card>p.mut:not([id]),#app>small.mut')].filter(e=>{const n=e.textContent.trim().length;return n>(e.tagName=='P'?95:48)&&!/CC BY/.test(e.textContent)&&!e.closest('.how')&&!e.querySelector('input,button')});if(!L.length)return;
+function tidy(){const L=[...app.querySelectorAll('section.card>small.mut:not([id]),section.card>p.mut:not([id]),#app>small.mut')].filter(e=>{const n=e.textContent.trim().length;return n>(e.tagName=='P'?95:48)&&!/CC BY/.test(e.textContent)&&!e.closest('.how')&&!e.querySelector('input,button')&&!(e.parentElement.matches('section.card')&&![...e.parentElement.children].some(x=>x!=e&&!/^H[1-3]$/.test(x.tagName)))});if(!L.length)return;
  let d=[...app.querySelectorAll('details.how')].filter(e=>e.firstElementChild?.textContent=='Cách đọc').at(-1);if(!d){d=document.createElement('details');d.className='how';d.innerHTML='<summary>Cách đọc</summary><div></div>';app.append(d)}
  for(const e of L){const c=e.closest('section.card'),t=c?.querySelector('h2')?.textContent.trim(),p=document.createElement('p');if(t)p.innerHTML=`<b>${esc(t)}</b>: `;p.append(...e.childNodes);d.lastElementChild.append(p);e.remove()}}
 new MutationObserver(tidy).observe(app,{childList:true,subtree:true});

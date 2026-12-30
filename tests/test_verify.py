@@ -56,7 +56,7 @@ class Verify(unittest.TestCase):
         now = int(time.time() * 1000)
         r = V.check({"built": now, "day": now - D, "tokens": [tok("a")]}, lambda n: {}, boom, now)
         by = {c["id"]: c for c in r["c"]}
-        self.assertEqual(len(by), 12)
+        self.assertEqual(len(by), 13)
         for k in ("gia", "btc", "vol", "oi", "fund", "stable", "mvrv", "past"):
             self.assertIsNone(by[k]["ok"], k)
         self.assertEqual(r["hold"], [])
@@ -66,6 +66,37 @@ class Verify(unittest.TestCase):
         now = 1000 * D
         t = V.table([["cũ", now - 7 * 3600000, 6], ["mới", now, 6], ["thiếu", None, 6]], now)
         self.assertEqual([x["ok"] for x in t], [False, True, None])
+
+    def test_missing_time_counts_as_not_passed(self):
+        def boom(*a):
+            raise OSError("chết")
+        now = int(time.time() * 1000)
+        data = {"built": now, "day": now - D, "tokens": [tok("a")], "fut": {}, "at": {"stable": now}}
+        c = next(c for c in V.check(data, lambda n: {}, boom, now)["c"] if c["id"] == "age")
+        self.assertIs(c["ok"], False)
+        self.assertEqual(c["n"] - c["bad"], 3)                    # giá, nến ngày, stablecoin; phần còn lại chưa có giờ lấy
+        self.assertIn("Funding", c["note"])
+
+    def test_supply_year(self):
+        w = lambda *a: list(a) + [100] * (53 - len(a))
+        year = lambda y, s: V.supply_year({"c": [0, 0, 0, y], "s": s})
+        self.assertEqual(year(25.0, w(*[80] * 7)), 25.0)
+        self.assertIs(year(-25318169705.7, w(80, -2, 80, 80, 80, 80, 80)), False)       # nguồn trả lượng lưu hành âm
+        self.assertIs(year(7377.8, w(48, 6, 7, 7, 7, 10, 59)), False)
+        self.assertIs(year(420.5, w(73, 19.2, 19.2, 19.6, 75, 75, 75)), False)          # mốc một năm trước lạc khỏi các tuần quanh đó
+        self.assertIs(year(-55.0, w(*[222] * 7)), False)
+        self.assertEqual(year(311.0, w(*[24.3] * 7)), 311.0)                            # tăng nhiều nhưng nguồn nhất quán thì giữ
+        self.assertEqual(year(217.0, w(31.6, 31.5, 60, 60, 60, 62, 62)), 217.0)          # mở khóa thật ngay sau mốc: vẫn tin
+        self.assertEqual(year(84.0, w(54, 54, 54, 54, 54, 63, 271)), 84.0)
+        self.assertIsNone(V.supply_year({"c": [1, 2, 3, None]}))
+        self.assertIsNone(V.supply_year({}))
+
+    def test_basics_range(self):
+        t = tok("a") | {"circ": 50, "mc": 1e6, "p": 1}
+        by = lambda u, r=None, **k: {n for n, ok in V.basics(t | k, u, r, 10) if not ok}
+        self.assertEqual(by({"c": [1, 2, 3, None], "n": [[12, 1e5, 1]]}, {"r": 1e5, "r0": 9e4, "hr": 100}), set())
+        self.assertEqual(by({"c": [-1e9, 0, 0, None], "n": [[12, 2e6, 1]]}, {"r": -5, "r0": 0}, circ=130), {"kỳ", "mở khóa", "doanh thu", "lưu hành"})
+        self.assertEqual(by({}, {"r": 2e6, "r0": 6e4, "tvl": 0, "tvl0": 2e7, "hr": 1e6}), {"tăng doanh thu", "tăng tiền gửi", "trả người giữ"})
 
     def test_update_writes_file(self):
         now, w = int(time.time() * 1000), []

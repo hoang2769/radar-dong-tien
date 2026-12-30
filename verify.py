@@ -15,6 +15,46 @@ HOLD = 3          # lệch quá mức này (%) thì giữ lại
 STALE = 20        # phút: giá cũ hơn mức này thì phải hỏi lại nguồn trước khi so
 f0 = lambda x: float(x or 0)
 off = lambda a, b: abs(a / b - 1) * 100
+# Dải hợp lý của từng chỉ số nội tại (lớn hơn số đầu, không quá số sau). Ngoài dải là nguồn sai: view.py không chấm, trang ghi "chưa rõ".
+FAIR = {"năm": (-50, 1000), "kỳ": (-100, 1000), "lưu hành": (0, 100.5), "mở khóa": (0, 100), "doanh thu": (-.01, 1e12),
+        "tăng doanh thu": (-100, 1000), "tăng tiền gửi": (-100, 1000), "trả người giữ": (-.01, 100)}
+fair = lambda k, x: FAIR[k][0] < x <= FAIR[k][1]
+
+
+def supply_year(u):
+    """Nguồn cung đổi bao nhiêu % trong một năm. None: chưa đủ dữ liệu. False: số ở nguồn vô lý nên chưa rõ.
+    Nguồn hay nhảy nhầm một vài tuần rồi quay lại. Nếu quanh mốc một năm trước có tuần sụt trên một phần ba
+    mà mốc lại lạc khỏi mức giữa của các tuần đó thì không tin. Chỉ tăng bậc (mở khóa thật) thì vẫn tin."""
+    c, s = u.get("c") or [], u.get("s") or []
+    y = c[3] if len(c) > 3 else None
+    if y is None:
+        return None
+    if not fair("năm", y):
+        return False
+    w = s[:7] if len(s) >= 50 else []
+    if any(b < a * 2 / 3 for a, b in zip(w, w[1:])):
+        m = median(w)
+        if m <= 0 or not 2 / 3 <= s[-1] / (1 + y / 100) / m <= 1.5:
+            return False
+    return y
+
+
+def basics(t, u, r, today):
+    """Mọi chỉ số nội tại của một coin: [(tên, có hợp lý không)]."""
+    out = [("lưu hành", t["circ"])] if t.get("circ") is not None else []
+    out += [("kỳ", x) for x in (u.get("c") or [])[:3] if x is not None]
+    if t.get("mc") and t.get("p"):
+        out += [("mở khóa", a * t["p"] / t["mc"] * 100) for d, a, _ in u.get("n") or [] if d >= today]
+    if r:
+        out += [("doanh thu", r[k]) for k in ("r", "r0") if r.get(k) is not None]
+        if (r.get("r0") or 0) >= 5e4 and r["r"] >= 2e4:
+            out.append(("tăng doanh thu", (r["r"] / r["r0"] - 1) * 100))
+        if r.get("tvl0", 0) > 1e7:
+            out.append(("tăng tiền gửi", (r["tvl"] / r["tvl0"] - 1) * 100))
+        if "hr" in r and t.get("mc"):
+            out.append(("trả người giữ", r["hr"] * 12 / t["mc"] * 100))
+    y = supply_year(u)
+    return [(k, fair(k, x)) for k, x in out] + ([] if y is None else [("năm", y is not False)])
 
 
 # ---------- bảng giá các sàn, mỗi sàn một lượt gọi ----------
@@ -258,10 +298,20 @@ def check(data, read, get, now=None, supply=None):
     run("mvrv", "MVRV của Bitcoin, 90 ngày", ["Coin Metrics", "Bitview"], mvrv)
     run("pc", "Tỷ lệ không vượt 100%", ["Tính lại"], lambda: row(
         "pc", "Tỷ lệ không vượt 100%", shares(data, oc, read("holders.json")), .5, ["Tính lại"], "Gồm phần nằm trên sàn, nhóm ví nắm giữ, tỷ trọng BTC và ETH.", 0))
+
+    def noitai():
+        U, F, B = read("unlock.json").get("t") or {}, oc.get("fund") or {}, []
+        for t in T:
+            B += [(t["s"], ok) for _, ok in basics(t, U.get(t["id"]) or {}, F.get(t["id"]), now // DAY)]
+        bad = sorted({s for s, ok in B if not ok})
+        r = row("noitai", "Chỉ số nội tại nằm trong khoảng hợp lý", [0 if ok else 1 for _, ok in B], 0, ["CoinGecko", "DefiLlama"],
+                f"Số vô lý đã bỏ, không chấm điểm: {', '.join(bad)}." if bad else "")
+        return r | {"lim": None, "med": None, "max": None}      # đếm đúng sai, không có độ lệch
+    run("noitai", "Chỉ số nội tại nằm trong khoảng hợp lý", ["CoinGecko", "DefiLlama"], noitai)
     A = table(ages(data, oc, read("majors.json"), read("unlock.json"), read("holders.json"), read("news.json"), now), now)
     late = [x["ten"] for x in A if x["ok"] is False]
     none = [x["ten"] for x in A if x["ok"] is None]
-    C.append({"id": "age", "ten": "Dữ liệu còn mới", "ok": not late if len(none) < len(A) else None, "n": len(A) - len(none), "bad": len(late), "lim": None, "med": None, "max": None,
+    C.append({"id": "age", "ten": "Dữ liệu còn mới", "ok": not late and not none, "n": len(A), "bad": len(late) + len(none), "lim": None, "med": None, "max": None,
               "src": ["Giờ lấy của từng phần"], "at": now, "note": " ".join(x for x in (f"Quá hạn: {', '.join(late)}." if late else "", f"Chưa có giờ lấy: {', '.join(none)}." if none else "") if x)})
     return {"at": now, "c": C, "hold": sorted(hold), "why": hold, "age": A}
 

@@ -100,6 +100,13 @@ class ViewTest(unittest.TestCase):
         big, fund, _ = V.wallets(f)
         self.assertEqual((big, fund), ({"x": 70}, {"x": -50}))
 
+    def test_bad_supply_is_not_scored(self):
+        rec = {"r": 2e6, "r0": 2e6}
+        for y in (-10145415758.45, 7377.8):
+            q = next(x for x in V.quality(tok(circ=60), {tok()["id"]: rec}, {"c": [0, 0, 0, y]}, None, 5e7)[1] if x[1] == "Lạm phát")
+            self.assertIsNone(q[0])
+            self.assertIn("Chưa rõ", q[2])
+
     def test_quality(self):
         good = {"x": {"r": 5e6, "r0": 4e6, "hr": 4e6, "tvl": 0, "tvl0": 0}}
         q, _ = V.quality(tok(), good, {"c": [0, 0, 0, 1]}, None, 5e7)

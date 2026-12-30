@@ -15,6 +15,7 @@ import urllib.request
 from statistics import mean, median
 
 import news as N
+from verify import fair, supply_year
 
 SITE = "https://hoang2769.github.io/radar-dong-tien/data/view_state.json"
 DAY = 86400
@@ -43,7 +44,7 @@ def price_state(c, v):
     w = c[-30:]
     vol = v[-len(c):]
     base = mean(vol[-67:-7]) if len(vol) >= 67 else mean(vol[:-7])
-    return {"dd": round((c[-1] / max(c) - 1) * 100, 1), "rng": round((max(w) / min(w) - 1) * 100, 1),
+    return {"dd": round((c[-1] / max(c) - 1) * 100, 1), "pk": max(c), "rng": round((max(w) / min(w) - 1) * 100, 1),
             "lo": min(w), "hi": max(c[-21:-1]), "r7": round((c[-1] / c[-8] - 1) * 100, 1), "r30": round((c[-1] / c[-31] - 1) * 100, 1),
             "ma": c[-1] > mean(c[-50:]), "sg": round(mean(vol[-7:]) / base, 2) if base else 1.0,
             "new_lo": c[-1] <= min(c[-21:-1])}
@@ -200,20 +201,25 @@ def quality(t, fund, sup, unlock, vol30, dev=None):
         add(1 if r["r"] >= 1e6 else 0 if r["r"] >= 2e5 else -1, "Doanh thu", f"{usd(r['r'])} trong 30 ngày")
         if r["r0"] >= 5e4:
             g = (r["r"] / r["r0"] - 1) * 100
-            add(1 if g >= 15 else -1 if g <= -30 else 0, "Tăng trưởng", f"Doanh thu {pc(g)} so với tháng trước")
+            if fair("tăng doanh thu", g):
+                add(1 if g >= 15 else -1 if g <= -30 else 0, "Tăng trưởng", f"Doanh thu {pc(g)} so với tháng trước")
         add(1 if p <= 25 else 0 if p <= 100 else -1, "Định giá", f"Vốn hóa gấp {p:,.0f} lần doanh thu năm".replace(",", "."))
         if "hr" in r:
             q = r["hr"] * 12 / t["mc"] * 100 if t["mc"] else 0
-            add(1 if q >= 3 else 0, "Trả cho người giữ", f"Mua lại và chia lãi {q:.1f}% vốn hóa mỗi năm".replace(".", ",") if q >= .1 else "Chưa ghi nhận doanh thu nào về người giữ token")
+            if fair("trả người giữ", q):
+                add(1 if q >= 3 else 0, "Trả cho người giữ", f"Mua lại và chia lãi {q:.1f}% vốn hóa mỗi năm".replace(".", ",") if q >= .1 else "Chưa ghi nhận doanh thu nào về người giữ token")
     if r and r.get("tvl0", 0) > 1e7:
         g = (r["tvl"] / r["tvl0"] - 1) * 100
-        add(1 if g >= 5 else -1 if g <= -20 else 0, "Tiền gửi vào dự án", f"TVL {usd(r['tvl'])}, {pc(g)} so với tháng trước")
-    c = (sup or {}).get("c") or []
-    y = c[3] if len(c) > 3 else None
-    if y is not None:
+        if fair("tăng tiền gửi", g):
+            add(1 if g >= 5 else -1 if g <= -20 else 0, "Tiền gửi vào dự án", f"TVL {usd(r['tvl'])}, {pc(g)} so với tháng trước")
+    y = supply_year(sup or {})
+    if y is False:                                         # nguồn trả số vô lý: không cộng, không trừ
+        y = None
+        add(None, "Lạm phát", "Chưa rõ, số lượng lưu hành ở nguồn nhảy bất thường")
+    elif y is not None:
         done = y > 12 and (t.get("circ") or 0) >= 95
         add(1 if y <= 3 else 0 if y <= 12 or done else -1, "Lạm phát", f"Nguồn cung {pc(y, 1)} trong 1 năm" + (", nay đã lưu hành gần hết" if done else ""))
-    if t.get("circ") is not None:
+    if t.get("circ") is not None and fair("lưu hành", t["circ"]):
         add(1 if t["circ"] >= 80 else 0 if t["circ"] >= 50 else -1, "Đã lưu hành", f"{t['circ']:.0f}% tổng cung")
     if unlock and unlock[0] <= 30 and unlock[1] >= .5:
         add(-1 if unlock[1] >= 2 else 0, "Mở khóa sắp tới", f"{unlock[1]:.1f}% trong {max(1, unlock[0])} ngày".replace(".", ","))
@@ -448,7 +454,7 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
             continue
         u = (sup.get("t") or {}).get(t["id"]) or {}
         N = sorted((d - today, a * t["p"] / t["mc"] * 100) for d, a, _ in u.get("n", []) if d >= today)
-        nx = next((x for x in N if x[1] >= .5), None)
+        nx = next((x for x in N if x[1] >= .5 and fair("mở khóa", x[1])), None)
         ps = price_state(s["c"], s["v"])
         old = sum(s["v"][-120:-30])
         sh = (sum(s["v"][-30:]) / v30) / (old / v90) if len(s["v"]) >= 120 and old else None
@@ -463,6 +469,9 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=()):
         w = ((own or {}).get(t["id"]) or {}).get("w")
         if w and w["n"] >= 5:                              # đủ 5 ngày mới tính là ví lớn đang gom thêm
             x["vi"] = w["d"]
+        if ph == "im":                                     # chưa đo được số coin ví lớn giữ thì không được nói là họ đứng yên
+            f = ((oc.get("flow") or {}).get("t") or {}).get(t["id"])
+            x["nw"] = 0 if w and w["n"] >= 3 or t["id"] in ("bitcoin", "ethereum") else 1 if f and f["res"] > 1e6 and f.get("cov", 99) >= 24 else 2
         if (g := score(t, oc, own or {})):
             x["dg"] = g
             if (why := lone(t, oc, own or {})):
