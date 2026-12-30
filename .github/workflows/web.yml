@@ -10,7 +10,7 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url }}"}
+    environment: {name: github-pages, url: "${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,4 +33,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: {path: web}
       - id: d
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # GitHub đôi khi chưa thấy tệp vừa tải lên: đợi rồi đăng lại một lần
+      - if: steps.d.outcome == 'failure'
+        run: sleep 60
+      - id: d2
+        if: steps.d.outcome == 'failure'
         uses: actions/deploy-pages@v4

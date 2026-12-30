@@ -49,6 +49,24 @@ class T(unittest.TestCase):
         self.assertLess(up["risk"], dn["risk"])
         self.assertIsNone(M.scores(M.indicators(walk(50)), 49))
 
+    def test_risk_check(self):
+        """Coin rung lắc mạnh phải nằm ở nhóm cao và rơi mạnh nhiều hơn; ngày sau không được đổi điểm của ngày trước."""
+        def coin(i):
+            r = random.Random(i); p = 100; out = []
+            for d in range(200):
+                q = p * math.exp(r.gauss(0, .005 + i * .0012)); out.append((d * M.DAY, p, max(p, q), min(p, q), q, 1e7, 5e6)); p = q
+            return M.indicators(out), {d * M.DAY: d for d in range(200)}
+        panel = {i: coin(i) for i in range(60)}
+        r = M.risk_check(panel, [d * M.DAY for d in range(200)])
+        self.assertGreater(r["g"][4], r["g"][0])
+        self.assertGreaterEqual(r["n"], 10)
+        self.assertGreater(r["up"], r["n"] * .7)
+        self.assertIsNone(M.risk_check(dict(list(panel.items())[:20]), [d * M.DAY for d in range(200)]))
+        k = walk(260)
+        self.assertEqual(M.risk_raw(M.indicators(k), 179), M.risk_raw(M.indicators(k[:180]), 179))
+        self.assertEqual(M.risk_cuts(range(100)), [20, 40, 60, 80])
+        self.assertEqual(M.risk_cuts(range(10)), [])
+
     def test_zones_conserve_volume(self):
         k = walk(100)
         z = M.zones(k, 100)

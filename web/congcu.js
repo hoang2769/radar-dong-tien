@@ -17,6 +17,7 @@ const CG=[
  ['Bảng bằng chứng','DSSI, MEFI','Bảy số liệu cạnh nhau, kết luận gom hay xả ở cuối','gom','','','<path d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/>'],
  ['Điểm gom','Accumulation Strength','Xếp hạng coin từ 0 tới 100','score','','','<path d="M4 20V8h4v12M10 20V4h4v16M16 20v-8h4v8"/>'],
  ['Bảng chỉ số','Token Health Scan','Năm góc của một coin, so sánh tối đa 3 coin','coin','sum','Bảng chỉ số','<path d="M12 3l9 6.500-3.500 10.500h-11L3 9.500z"/><path d="M12 8l5 3.500-2 5.500H9l-2-5z"/>'],
+ ['Rủi ro','Risk Level','Coin nào dễ rơi mạnh, và vì sao','risk','','','<path d="M12 4l9 16H3z"/><path d="M12 10v5M12 17.500v.500"/>'],
  ['Coin nhỏ','GEM Radar','Tám điều kiện lọc coin vốn hóa nhỏ','gem','','','<path d="M7 4h10l4 6-9 11L3 10z M3 10h18"/>']]],
 ['Thị trường',[
  ['Ngành đang nóng','Narrative Heat Radar','Ngành nào nóng lên, token nào hút tiền','sector','','','<path d="M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 4-5z"/>'],
@@ -31,7 +32,7 @@ function toolsP(){head('Công cụ','Bấm một công cụ để tới đúng c
  <details class="card"><summary>Tất cả các trang</summary>${NAV.slice(1).map(([g,L])=>`<h3>${g}</h3><div class="chips">${L.map(n=>`<a class="tag" href="#${n[0]}">${n[1]}</a>`).join('')}</div>`).join('')}</details>`;
  $('#cgs').onchange=e=>{cgCo=e.target.value;put('cgc',cgCo);keep(route);$('#cgs')?.focus()}}
 /* Dải công cụ ở trang chủ */
-const cgBar=()=>`<div class="sec"><h2>Công cụ</h2><a href="#tools">Xem tất cả →</a></div><div class="cgb">${CG.flatMap(g=>g[1]).filter(x=>['Bóng gom hàng','Ví thay đổi nhiều nhất','Cụm ví cùng chiều','Ai mua ở giá nào','Bảng bằng chứng','Dòng lệnh theo ngày','Mô phỏng gom hàng','Ngành đang nóng'].includes(x[0])).map(x=>cgA(x,'card cgm',`<span class="cgi">${ico(x[6])}</span><b>${x[0]}</b>`)).join('')}</div>`;
+const cgBar=()=>`<div class="sec"><h2>Công cụ</h2><a href="#tools">Xem tất cả →</a></div><div class="cgb">${CG.flatMap(g=>g[1]).filter(x=>['Bóng gom hàng','Ví thay đổi nhiều nhất','Cụm ví cùng chiều','Ai mua ở giá nào','Bảng bằng chứng','Dòng lệnh theo ngày','Rủi ro','Ngành đang nóng'].includes(x[0])).map(x=>cgA(x,'card cgm',`<span class="cgi">${ico(x[6])}</span><b>${x[0]}</b>`)).join('')}</div>`;
 /* Nhảy tới khung: khung trên cùng tải dần làm trang dài ra, nên canh lại cho tới khi đứng yên hoặc người xem tự cuộn */
 function cgSeek(vi){clearInterval(cgAt);const en=typeof tl1=='function'&&LANG=='en'?tl1(vi):vi,t0=Date.now();let done=0,y0=null,same=0;const stop=()=>{clearInterval(cgAt);['wheel','touchstart','keydown','pointerdown','hashchange'].forEach(k=>removeEventListener(k,stop))};
  setTimeout(()=>['wheel','touchstart','keydown','pointerdown','hashchange'].forEach(k=>addEventListener(k,stop,{passive:true})),400);

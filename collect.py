@@ -451,6 +451,13 @@ def pct(a, b):
     return round((a / b - 1) * 100, 2) if a and b else None
 
 
+def risk_row(ind, i):
+    """Ba phần của điểm rủi ro để trang coin nói rõ vì sao: [số gốc, điểm 0–100]."""
+    raw = M.risk_raw(ind, i)
+    p = M.risk_of(*raw)[1]
+    return {"p": [[round(raw[0] * 100, 1), round(p[0])], [round(raw[1] * 100, 1), round(p[1])], [round(raw[2]), round(p[2])]]}
+
+
 def sig(x, n=6):
     return float(f"{x:.{n}g}")
 
@@ -538,7 +545,7 @@ def build(limit):
             "fdv": fdv, "vw": sig(M.vwap(ind, L - 89, L)),
             "sc": s, "h": hist, "st": M.state(s | {"accum": s["accum"] or 0}, nsum(30) or 0), **({"x": src} if src else {}),
             "circ": round(min(100, mc / fdv * 100), 1) if fdv and mc else None,
-            "days": len(d)})
+            "rk": risk_row(ind, L), "days": len(d)})
         cut = max(0, len(d) - SERIES_DAYS)
         series[c["id"]] = {"t0": d[cut][0], "c": [sig(x) for x in ind["c"][cut:]],
                            "v": [round(x) for x in ind["v"][cut:]],
@@ -667,6 +674,10 @@ def build(limit):
     say("Kiểm chứng điểm số trên dữ liệu quá khứ")
     all_days = [last - M.DAY * i for i in range(499, -1, -1)]
     onbn = {t["id"] for t in tokens if not t.get("x")}
+    cuts = M.risk_cuts([t["sc"]["risk"] for t in tokens if t["id"] in onbn])
+    for t in tokens:
+        t["rk"]["g"] = 1 + sum(t["sc"]["risk"] >= x for x in cuts) if cuts else None
+    rbt = M.risk_check({k: v for k, v in panel.items() if k in onbn}, all_days)
     bt = [M.backtest({k: v for k, v in panel.items() if k in onbn}, all_days, h) for h in (7, 30)]
     data = {"built": int(time.time() * 1000), "day": last,
             "global": {"mc": glob["total_market_cap"]["usd"], "v": glob["total_volume"]["usd"],
@@ -675,7 +686,7 @@ def build(limit):
                        "eth": glob["market_cap_percentage"].get("eth")},
             "t0": days[0], "flow": flow, "vol": vol, "breadth": breadth, "heat": heat, "heatp": parts, "ex": exv, "fut": fut, "perpv": perps, "etf": etf,
             "btc": [btc_ind["c"][btc_ix[d]] for d in days[-90:]],
-            "sectors": sectors, "tokens": tokens, "backtest": bt, "warn": warn, "at": at, **extra}
+            "sectors": sectors, "tokens": tokens, "backtest": bt, "riskbt": rbt, "warn": warn, "at": at, **extra}
     OUT.mkdir(parents=True, exist_ok=True)
     # Ghi ra file tạm rồi đổi tên, để trang không bao giờ đọc phải file dở dang
     for name, obj in (("series.json", series), ("logos.json", pics), ("radar.json", data)):

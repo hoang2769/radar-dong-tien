@@ -63,10 +63,50 @@ def indicators(candles):
     c = [k[4] for k in candles]
     v = [k[5] for k in candles]
     n = [net_flow(k[5], k[6]) for k in candles]
-    return {"c": c, "h": [k[2] for k in candles], "v": v, "n": n,
+    return {"c": c, "h": [k[2] for k in candles], "l": [k[3] for k in candles], "v": v, "n": n,
             "e20": ema(c, 20), "e50": ema(c, 50), "rsi": rsi(c),
             "r": [0.0] + [b / a - 1 for a, b in zip(c, c[1:])],
             "sp": spikes(v, n)}
+
+
+def risk_raw(ind, i):
+    """Ba số gốc của điểm rủi ro: độ lệch chuẩn của mức đổi giá mỗi ngày (30 ngày), mức giảm từ đỉnh 90 ngày, khối lượng trung bình một ngày."""
+    c = ind["c"]
+    return (pstdev(ind["r"][i - 29:i + 1]) or 1e-9, 1 - c[i] / max(ind["h"][max(0, i - 89):i + 1]), sum(ind["v"][i - 29:i + 1]) / 30)
+
+
+def risk_of(sd, dd, vol):
+    """Điểm rủi ro 0–100 và điểm của ba phần: biến động (40%), đã rơi từ đỉnh (30%), khó mua bán (30%)."""
+    p = [lin(sd * 365 ** .5, .4, 1.6), lin(dd, .1, .7), 100 - lin(math.log10(max(vol, 1)), 5.3, 8)]
+    return .4 * p[0] + .3 * p[1] + .3 * p[2], p
+
+
+def risk_cuts(xs):
+    """Bốn mốc chia các coin thành năm nhóm rủi ro bằng nhau."""
+    o = sorted(xs)
+    return [o[len(o) * q // 5] for q in range(1, 5)] if len(o) >= 50 else []
+
+
+def risk_check(panel, days, horizon=7, drop=.2):
+    """Nhóm rủi ro cao có hay rơi mạnh hơn thật không. Mỗi `horizon` ngày chia coin thành năm nhóm theo điểm rủi ro
+    của ngày đó, rồi đếm bao nhiêu phần trăm coin có lúc rơi thêm từ `drop` trong `horizon` ngày SAU đó. Các kỳ không chồng nhau."""
+    G, up = [[] for _ in range(5)], 0
+    for d in days[-1 - horizon::-horizon]:
+        rows = []
+        for ind, ix in panel.values():
+            i = ix.get(d)
+            if i is None or i < MIN_DAYS - 1 or i + horizon >= len(ind["c"]) or sum(ind["v"][i - 29:i + 1]) <= 0:
+                continue
+            rows.append((risk_of(*risk_raw(ind, i))[0], min(ind["l"][i + 1:i + horizon + 1]) <= ind["c"][i] * (1 - drop)))
+        if len(rows) < 50:
+            continue
+        rows.sort(key=lambda x: x[0])
+        for q in range(5):
+            z = rows[len(rows) * q // 5:len(rows) * (q + 1) // 5]
+            G[q].append(mean(x[1] for x in z) * 100)
+        up += G[4][-1] > G[0][-1]
+    n = len(G[0])
+    return {"h": horizon, "drop": round(drop * 100), "n": n, "up": up, "g": [round(mean(x), 1) for x in G]} if n >= 10 else None
 
 
 def scores(ind, i):
@@ -93,11 +133,7 @@ def scores(ind, i):
     heat = (.4 * lin(ind["rsi"][i], 35, 80)
             + .35 * lin((c[i] / ind["e20"][i] - 1) / sd, 0, 4)
             + .25 * lin((v7 / 7) / (v30 / 30), .8, 2.2))
-    # Rủi ro: biến động, mức giảm từ đỉnh 90 ngày, thanh khoản mỏng
-    peak = max(ind["h"][max(0, i - 89):i + 1])
-    risk = (.4 * lin(sd * 365 ** .5, .4, 1.6)
-            + .3 * lin(1 - c[i] / peak, .1, .7)
-            + .3 * (100 - lin(math.log10(max(v30 / 30, 1)), 5.3, 8)))
+    risk = risk_of(*risk_raw(ind, i))[0]
     # Độ bền: số ngày giá trên EMA20, đường giá thẳng hay giật, số tuần mua ròng
     path = sum(abs(c[j] - c[j - 1]) for j in w30) or 1e-9
     weeks = sum(sum(n[i - 7 * k - 6:i - 7 * k + 1]) > 0 for k in range(4))
