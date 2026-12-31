@@ -304,3 +304,7 @@
 {"n":304,"t":1798676356,"k":"m4","i":"raydium","s":"RAY","p":1.29,"b":50075.0}	6235e8fb2471c9ca903697b649902174faa6a9ed00990857f3c2731365c0fc1e
 {"n":305,"t":1798676356,"k":"m4","i":"thorchain","s":"RUNE","p":0.49855,"b":50075.0}	39f3c9d89cc860255cd0a8ca0eb017d2691c3bb40debb99062dc7baa82f79cc5
 {"n":306,"t":1798676356,"k":"m4","i":"linea","s":"LINEA","p":0.0017725,"b":50075.0}	cb2e75e55fee19f68bc03be626f3c87297bde8ca5062c13f9b651c0977e9757b
+{"n":307,"t":1798676956,"k":"gom","i":"aethir","s":"ATH","p":0.0027632,"b":50763.0}	4c8d3bca21ec6af7d8e4c19486ac67f21e345d85aa7e02a96722719fb58569bf
+{"n":308,"t":1798676956,"k":"bc","i":"banana-gun","s":"BANANA","p":4.01,"b":50763.0}	60dc2a7e1a74e2f7c6fd59bcd1d1edf30eedfd479f2fd92d705538b7a3b12cf9
+{"n":309,"t":1798676956,"k":"m2","i":"lombard-protocol","s":"BARD","p":0.10042,"b":50763.0}	146933a2997be5de59cc87bfd09bc3fcd255c542018a5c31c31f786ea5d50998
+{"n":310,"t":1798676956,"k":"m2","i":"turbo","s":"TURBO","p":0.00045242,"b":50763.0}	ce2cd5b7395c76d9a953e7117f43d55117dba24dfd82f583dc9ffc913e530b86
