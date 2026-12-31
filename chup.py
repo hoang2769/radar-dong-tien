@@ -6,8 +6,11 @@
 Ngày nào thiếu một trong hai lần chụp thì để trống, không nội suy. Số dư không phải lệnh mua bán: ví nắm thêm có thể là mua, cũng có thể là được chuyển.
 Chạy trong luồng riêng, song song với phần còn lại của collect.py.
 """
+import base64
 import gzip
+import heapq
 import json
+import os
 import re
 import threading
 import time
@@ -464,7 +467,197 @@ LISTS = [
 PAST = [("ripple", Xrp, 180, I("XRPSCAN", "https://xrpscan.com", "https://xrpscan.com/account/")),
         ("tezos", Xtz, 180, I("TzKT", "https://tzkt.io", "https://tzkt.io/")),
         ("hedera-hashgraph", Hbar, 45, I("Hedera Mirror Node", "https://hedera.com", "https://hashscan.io/mainnet/account/"))]
-INFO = {i: x for g in LISTS for i, _, x in g} | {i: x for i, _, _, x in PAST}
+# coin có từ 60% nguồn cung nằm trên Solana
+SOL = {"pump-fun": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+       "jupiter-exchange-solana": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+       "raydium": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+       "pyth-network": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+       "official-trump": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+       "grass": "Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs",
+       "pudgy-penguins": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+       "bonk": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+       "collector-crypt": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+       "zebec-network": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+       "kamino": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+       "dogwifcoin": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+       "useless-3": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+       "meteora": "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL",
+       "debridge": "DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5",
+       "jito-governance-token": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+       "comedian": "9PR7nCP9DpcUotnDPVLUBUZKu5WAYkwrCUx9wDnSpump",
+       "doublezero": "J6pQQ3FAcJQeWPPGppWRb4nM8jU3wLyYbRrLh7feMfvd",
+       "seeker": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
+       "fartcoin": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+       "orca": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
+       "stonk-3": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+       "wormhole": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
+       "arcium": "ARXwZkNAtzPfdcoqQiduJn8EPv9fKiDfGn2KyggyDrFs",
+       "melania-meme": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+       "helium": "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+       "fight-2": "8f62NyJGo7He5uWeveTA2JJQf4xzf8aqxkmzxRQ3mxfU",
+       "jelly-my-jelly": "FeR8VBqNRSUD5NtXAj2n3j1dAHkZHfyDktKuLXD4pump",
+       "ai-rig-complex": "61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump",
+       "book-of-meme": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+       "io": "BZLbGTNCSFfoth2GYDtwr7e4imWzpR5jqcUuGEwr646K",
+       "cat-in-a-dogs-world": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+       "moo-deng": "ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY",
+       "magic-eden": "MEFNBXixkEbait3xn9bkm8WsJzXtVsaJEn4c8Sam21u",
+       "solstice": "SLXdx4BUt2v9uJQNzWqSfzTJ9UKLUDsvxHFMEEdrfgq",
+       "bonfida": "EchesyfXePKdLtoiZSL8pBe8Myagyy8ZRqsACNCFGnvp",
+       "goatseus-maximus": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump"}
+INFO = {i: I("Solana", "https://solana.com", "https://solscan.io/account/") for i in SOL} | {i: x for g in LISTS for i, _, x in g} | {i: x for i, _, _, x in PAST}
+
+
+def curve(a):
+    """Địa chỉ Solana có khóa riêng thì nằm trên đường cong Ed25519; ví của chương trình (bể thanh khoản, khóa token, kho staking) thì không."""
+    P = 2 ** 255 - 19
+    y = int.from_bytes(un58(a), "little") & (1 << 255) - 1
+    u, v = (y * y - 1) % P, (-121665 * pow(121666, P - 2, P) * y * y + 1) % P
+    return u == 0 or pow(u * v % P, (P - 1) // 2, P) == 1
+
+
+B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def un58(s):
+    n = 0
+    for c in s:
+        n = n * 58 + B58.index(c)
+    return n.to_bytes(32, "big")
+
+
+def to58(b):
+    n, s = int.from_bytes(b, "big"), ""
+    while n:
+        n, r = divmod(n, 58)
+        s = B58[r] + s
+    return "1" * (len(b) - len(b.lstrip(b"\0"))) + s
+
+
+class Sol:
+    """Solana. Danh sách ví lấy qua Helius (khóa miễn phí HELIUS_KEY), mỗi tuần làm mới một lần, dở thì lượt sau đọc tiếp.
+    Số dư cuối ngày cũng đọc ở đó, 100 tài khoản một lượt; hỏng thì dùng node chính của Solana. Cộng theo chủ ví, vì một người có thể có nhiều tài khoản token."""
+    NODE, KEEP, WEEK = "https://api.mainnet-beta.solana.com", 1300, 7
+
+    t = 0
+
+    def __init__(self, job, key=None):
+        self.j, self.key = job, key or os.environ.get("HELIUS_KEY", "")
+        self.hel = self.key and "https://mainnet.helius-rpc.com/?api-key=" + self.key
+
+    def rpc(self, u, m, p):
+        for k in range(5):
+            r = ask(u, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, nap=1)
+            if "result" in r:
+                return r["result"]
+            time.sleep(1 + 2 * k)
+        raise ValueError(f"{m}: {str(r.get('error'))[:60]}")
+
+    def many(self, A, off, n):
+        """Đọc n byte từ vị trí off của từng tài khoản; tài khoản đã đóng là None."""
+        out = {}
+        for i in range(0, len(A), 100):
+            if self.j.stop.is_set():
+                raise InterruptedError
+            B = A[i:i + 100]
+            p = [B, {"encoding": "base64", "dataSlice": {"offset": off, "length": n}}]
+            time.sleep(max(0, self.t + (.12 if self.hel else .3) - time.time()))     # gói miễn phí cho 10 lượt mỗi giây
+            self.t = time.time()
+            try:
+                r = self.rpc(self.hel or self.NODE, "getMultipleAccounts", p)
+            except (OSError, ValueError):
+                if not self.hel:
+                    raise
+                r = self.rpc(self.NODE, "getMultipleAccounts", p)
+            for a, z in zip(B, r["value"], strict=True):
+                out[a] = (base64.b64decode(z["data"][0]), z["owner"]) if z else None
+        return out
+
+    def day(self, i, d):
+        """Số dư cuối ngày d."""
+        def go(o):
+            V = self.many([a for a, _ in o["m"]], 64, 8)
+            if not any(V.values()):
+                raise ValueError("node không trả số dư")
+            L = {}
+            for a, w in o["m"]:
+                L[w] = L.get(w, 0) + (int.from_bytes(V[a][0], "little") / 10 ** o["dec"] if V[a] else 0)
+            if d - 1 in o.get("D", []):                    # ví mới vào danh sách tuần này: từ mai mới tính
+                for w in L:
+                    if w not in o["w"]:
+                        o["w"][w] = [d - 1, float(f"{L[w]:.10g}")]
+            for w in [w for w in o.get("w", {}) if w not in L]:
+                del o["w"][w]                              # ví rời danh sách: thôi theo dõi, không coi là bán
+            put(o, d, L, 10 ** 6)
+        self.j.guard(i, go)
+
+    def scan(self, i):
+        """Đọc mọi tài khoản token của coin, giữ những ví lớn nhất. Ghi lại chỗ đang đọc dở vào o["sc"]."""
+        o = self.j.st.setdefault(i, {})
+        c, mint = o.get("sc"), SOL[i]
+        if not c:
+            raw, prog = self.many([mint], 44, 1)[mint]
+            c = {"p": prog, "dec": raw[0], "pk": None, "n": 0, "top": []}
+        f = [{"memcmp": {"offset": 0, "bytes": mint}}] + ([{"dataSize": 165}] if c["p"].startswith("Tokenkeg") else [])
+        while True:
+            if self.j.stop.is_set():
+                return
+            q = {"encoding": "base64", "dataSlice": {"offset": 32, "length": 40}, "filters": f, "limit": 10000}
+            r = self.rpc(self.hel, "getProgramAccountsV2", [c["p"], {**q, **({"paginationKey": c["pk"]} if c["pk"] else {})}])
+            r = r.get("value", r)
+            X, T = r["accounts"], c["top"]
+            for z in X:
+                b = base64.b64decode(z["account"]["data"][0])
+                v = int.from_bytes(b[32:40], "little")
+                if len(T) < self.KEEP * 2:
+                    heapq.heappush(T, [v, z["pubkey"], to58(b[:32])])
+                elif v > T[0][0]:
+                    heapq.heapreplace(T, [v, z["pubkey"], to58(b[:32])])
+            c["n"] += len(X)
+            c["pk"] = r.get("paginationKey")
+            if not X or not c["pk"]:
+                break
+            o["sc"] = c = {**c, "top": list(T)}
+        T = [z for z in c["top"] if z[0] > 0]
+        if len(T) < 500:
+            raise ValueError(f"danh sách chỉ có {len(T)} ví")
+        W = {}
+        for v, a, w in T:
+            W[w] = W.get(w, 0) + v
+        A = set(sorted(W, key=lambda w: -W[w])[:self.KEEP])
+        k = json.loads(Path(__file__).with_name("vi_san.json").read_text("utf-8"))
+        n = {**o, "m": sorted([a, w] for _, a, w in T if w in A), "dec": c["dec"], "ls": int(time.time() // DAY), "hn": c["n"],
+             "k": {w: x for w in A if (x := "san" if w in k else "" if curve(w) else "hd")}}
+        n.pop("sc", None)
+        self.j.st[i] = n
+        self.j.new.append(i)
+
+    def run(self):
+        t = time.time()
+        d, st = int(t // DAY) - 1, self.j.st
+        if t % DAY <= SLACK:
+            for i in SOL:
+                if st.get(i, {}).get("m") and d not in st[i].get("D", []) and not self.j.stop.is_set():
+                    self.day(i, d)
+            if any(st.get(i, {}).get("m") and d not in st[i].get("D", []) for i in SOL):
+                return                                     # chưa ghi xong ngày thì chưa đổi danh sách
+        if not self.key:
+            return
+        for i in sorted(SOL, key=lambda i: ("sc" not in st.get(i, {}), st.get(i, {}).get("ls", 0))):
+            if self.j.stop.is_set():
+                return
+            if st.get(i, {}).get("ls", 0) > d + 1 - self.WEEK:
+                continue
+            try:
+                self.scan(i)
+            except InterruptedError:
+                return
+            except Exception as e:
+                self.j.err.append(f"{i}: {type(e).__name__} {str(e)[:60]}")
+                if "sc" in st.get(i, {}) and "paginationKey" in str(e):
+                    del st[i]["sc"]
+                if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429):
+                    return
 
 
 def past(o, src, days, stop):
@@ -510,6 +703,11 @@ class Job:
                 else:                                      # ngày web tự đọc được giữ nguyên, bộ dựng sẵn chỉ bù ngày thiếu
                     self.st[i]["R"] = {**o.get("R", {}), **self.st[i].get("R", {})}
         self.th = [threading.Thread(target=self.lists, args=(g,), daemon=True) for g in LISTS] + [threading.Thread(target=self.olds, args=p[:3], daemon=True) for p in PAST]
+        self.th.append(threading.Thread(target=Sol(self).run, daemon=True))
+        S = json.loads(Path(__file__).with_name("vi_san.json").read_text("utf-8"))
+        for i in ("algorand", "aptos"):                    # hai nguồn này không ghi tên ví sàn: dùng danh sách các sàn tự công bố
+            if i in self.st:
+                self.st[i]["k"] = {**self.st[i].get("k", {}), **{a: "san" for a in self.st[i].get("w", {}) if a in S}}
 
     def start(self):
         for t in self.th:
@@ -563,11 +761,12 @@ class Job:
         self.stop.set()
         for t in self.th:
             t.join(12)
+        d_ = int(time.time() // DAY) - 1
         T, today, n, w = {t["id"]: t for t in tokens if t.get("mc") and t.get("p")}, int(time.time() // DAY), 0, 0
         g = out_dir / "gom.json"
         G = json.loads(g.read_text("utf-8")) if g.exists() else None
         for i, o in list(self.st.items()):
-            if i not in T or i not in INFO:
+            if i not in T or i not in INFO or not o.get("D"):
                 continue
             try:
                 sup = T[i]["mc"] / T[i]["p"]
@@ -588,6 +787,8 @@ class Job:
         self.f.write_text(json.dumps(self.st, separators=(",", ":")), "utf-8")
         if G:
             g.write_text(json.dumps(G, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
+        m = [i for i in SOL if self.st.get(i, {}).get("m")]
+        say(f"  ví Solana: có danh sách {len(m)}/{len(SOL)} coin, {sum(d_ in self.st[i].get('D', []) for i in m)} coin đã ghi ngày gần nhất, {sum(self.st[i].get('hn', 0) for i in m) / 1e6:.1f} triệu tài khoản đã đọc")
         say(f"  chụp ví: {n} coin có biểu đồ, {w} coin đang ghi, lượt này đọc {len(self.new)}" + "".join("; " + e for e in self.err[:6]))
 
 

@@ -25,7 +25,7 @@ jobs:
       - run: python bai.py
       # Lỗi nguồn dữ liệu thì dừng ở đây, trang đang chạy giữ nguyên bản trước
       - run: python collect.py
-        env: {SOSOVALUE_KEY: "${{ secrets.SOSOVALUE_KEY }}", GITHUB_TOKEN: "${{ github.token }}", ETHPLORER_KEY: "${{ secrets.ETHPLORER_KEY }}", GEMINI_KEY: "${{ secrets.GEMINI_KEY }}"}
+        env: {SOSOVALUE_KEY: "${{ secrets.SOSOVALUE_KEY }}", GITHUB_TOKEN: "${{ github.token }}", ETHPLORER_KEY: "${{ secrets.ETHPLORER_KEY }}", HELIUS_KEY: "${{ secrets.HELIUS_KEY }}", GEMINI_KEY: "${{ secrets.GEMINI_KEY }}"}
       # Cảnh báo Telegram, chỉ chạy khi có secret TELEGRAM_TOKEN; lỗi ở đây không chặn việc cập nhật trang
       - run: python alerts.py
         continue-on-error: true

@@ -44,4 +44,5 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 - Coin BNB Chain: không còn node miễn phí nào cho đọc số dư ngày cũ, nên web tự ghi số dư mỗi ngày từ 1/1/2027 (`chup.py`). Đủ 3 ngày thì có nhóm Top ví.
 - XTZ có số ví từ tháng 7/2026, XRP từ đầu tháng 10/2026, HBAR từ giữa tháng 11/2026. HYPE, KAS, ALGO, APT, TON, NOT, DOGS, CATI, TRX, JST, SUN, WIN, BTT, HTX, DASH, DGB tự ghi từ 1/1/2027.
 - HBAR, ALGO, APT, DASH, DGB: nguồn không cho biết ví nào là ví sàn, nên số có thể lẫn khách nạp rút. Các coin này không được tính điểm "ví lớn" trong Bảng bằng chứng.
-- Chưa có nguồn miễn phí dùng được: Base (AERO, VVV…), Arbitrum (ARB, GMX…), DOGE, LTC, BCH, ZEC, XLM, ATOM. Solana (JUP, BONK, WIF…) cần khóa Helius miễn phí.
+- Chưa có nguồn miễn phí dùng được: Base (AERO, VVV…), Arbitrum (ARB, GMX…), DOGE, LTC, BCH, ZEC, XLM, ATOM.
+- 37 coin Solana (JUP, BONK, WIF, PUMP…): cần secret `HELIUS_KEY` (khóa miễn phí). Có khóa thì web tự lập danh sách ví, ghi số dư mỗi ngày, đủ 3 ngày thì có biểu đồ. Ví sàn lấy theo danh sách các sàn tự công bố (`vi_san.json`), ví của chương trình thì nhận ra bằng phép tính trên địa chỉ.

@@ -1,4 +1,4 @@
-import json, tempfile, threading, time, unittest
+import base64, json, tempfile, threading, time, unittest
 from pathlib import Path
 
 import chup as C
@@ -89,6 +89,54 @@ class Nguon(unittest.TestCase):
                 raise ValueError("đứt")
             j.guard("kaspa", f)
             self.assertEqual((j.st["kaspa"]["w"], len(j.err)), ({"a": [1, 5]}, 1))
+
+    def test_solana(self):
+        """Đọc danh sách từng trang, dừng giữa chừng rồi đọc tiếp; cộng theo chủ ví; ví mới vào danh sách không bị coi là mua."""
+        own = lambda k: C.to58(k.to_bytes(32, "big"))
+        X = [(f"t{k}", own(k + 1), 10 ** 6 + k) for k in range(3000)] + [("t0b", own(1), 5 * 10 ** 6), ("rong", own(9999), 0)]
+        bal, calls = {a: v for a, _, v in X}, []
+        with tempfile.TemporaryDirectory() as t:
+            j = C.Job(Path(t), seed=False)
+            s = C.Sol(j, "khoa")
+
+            def rpc(u, m, p):
+                if m == "getProgramAccountsV2":
+                    k = int(p[1].get("paginationKey", 0))
+                    calls.append(k)
+                    if k == 1000 and len(calls) == 2:
+                        j.stop.set()                       # hết giờ lượt chạy
+                    A = [{"pubkey": a, "account": {"data": [base64.b64encode(C.un58(w) + v.to_bytes(8, "little")).decode(), "base64"]}} for a, w, v in X[k:k + 1000]]
+                    return {"accounts": A, "paginationKey": str(k + 1000) if A else None}
+                o = p[1]["dataSlice"]["offset"]
+                return {"value": [{"data": [base64.b64encode(b"\x02" if o == 44 else bal[a].to_bytes(8, "little")).decode(), ""], "owner": "Tokenkeg"} for a in p[0]]}
+            s.rpc, s.t = rpc, 0
+            i = "jupiter-exchange-solana"
+            s.scan(i)
+            self.assertNotIn("m", j.st[i])
+            self.assertEqual(j.st[i]["sc"]["n"], 2000)
+            j.stop.clear()
+            s.scan(i)
+            o = j.st[i]
+            self.assertEqual((o["dec"], o["hn"], calls), (2, 3002, [0, 1000, 2000, 3000, 4000]))
+            self.assertNotIn("sc", o)
+            self.assertEqual(len({w for _, w in o["m"]}), 1300)
+            self.assertIn(["t0b", own(1)], o["m"])
+            s.day(i, 100)
+            o, w = j.st[i], own(3000)
+            self.assertEqual(o["w"][w], [100, (10 ** 6 + 2999) / 100])
+            bal["t2999"] += 700
+            o["w"].pop(own(2999))                          # coi như ví vừa vào danh sách
+            s.day(i, 101)
+            a, b = C.pair(j.st[i], 101)
+            self.assertAlmostEqual(b[w] - a[w], 7)
+            self.assertEqual(sum(abs(b[x] - a[x]) > 1e-6 for x in a), 1)
+            self.assertEqual(j.err, [])
+
+    def test_duong_cong(self):
+        """Ví thường nằm trên đường cong, ví của chương trình thì không."""
+        self.assertTrue(C.curve("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"))
+        self.assertFalse(C.curve("5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1"))       # Raydium
+        self.assertEqual(C.to58(C.un58("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM")), "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM")
 
     def test_bnb(self):
         with tempfile.TemporaryDirectory() as t:
