@@ -629,6 +629,8 @@ class Sol:
         n = {**o, "m": sorted([a, w] for _, a, w in T if w in A), "dec": c["dec"], "ls": int(time.time() // DAY), "hn": c["n"],
              "k": {w: x for w in A if (x := "san" if w in k else "" if curve(w) else "hd")}}
         n.pop("sc", None)
+        B = {x: sum(W[w] for w in A if n["k"].get(w, "") == x) / 10 ** c["dec"] for x in ("san", "hd", "")}
+        n["b"] = [float(f"{B[x]:.4g}") for x in ("san", "hd", "")]
         self.j.st[i] = n
         self.j.new.append(i)
 
@@ -789,6 +791,14 @@ class Job:
             g.write_text(json.dumps(G, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
         m = [i for i in SOL if self.st.get(i, {}).get("m")]
         say(f"  ví Solana: có danh sách {len(m)}/{len(SOL)} coin, {sum(d_ in self.st[i].get('D', []) for i in m)} coin đã ghi ngày gần nhất, {sum(self.st[i].get('hn', 0) for i in m) / 1e6:.1f} triệu tài khoản đã đọc")
+        H = {}                                             # soi danh sách: ví chưa rõ là của ai mà đứng đầu ở nhiều coin thì dễ là ví sàn
+        for i in m:
+            o = self.st[i]
+            say(f"    {i}: {o['hn']} tài khoản; % lưu hành: sàn, chương trình, ví riêng " + str([round(v / T[i]["mc"] * T[i]["p"] * 100, 1) for v in o.get("b", [])] if i in T else ""))
+            for w in {w for _, w in o["m"]}:
+                if not kind(o, w):
+                    H[w] = H.get(w, 0) + 1
+        say("    ví riêng có mặt ở nhiều coin: " + ", ".join(f"{w} {c}" for w, c in sorted(H.items(), key=lambda z: -z[1])[:45] if c > 3))
         say(f"  chụp ví: {n} coin có biểu đồ, {w} coin đang ghi, lượt này đọc {len(self.new)}" + "".join("; " + e for e in self.err[:6]))
 
 
