@@ -23,6 +23,7 @@ import rank as RK
 
 DAY, SLACK = 86400, 3 * 3600
 GR = RK.GR[:5]
+MANY = 10                                 # đứng trong nhóm đầu của chừng này coin Solana thì coi là ví phục vụ nhiều người
 TOPN, HIST, LEAST = 2000, 180, 3          # số ví ghi mỗi lần chụp, số ngày giữ kết quả, số ngày ít nhất để vẽ
 BIG = .0005                               # mạng không gắn nhãn đủ ví sàn: một ví đổi từ 0,05% nguồn cung trong ngày thì tách riêng
 BSC = "https://bsc-rpc.publicnode.com"
@@ -157,11 +158,11 @@ def chart(o, sup, info):
     G = [g for g in G if any(v is not None for v in g["n"])]
     return {"d0": d0, "g": G, "t": [who(R[d]["t"]) if d in R else None for d in S], "a": seen,
             "bl": sorted(([d, *z] for d in R for z in R[d]["bl"]), key=lambda z: -abs(z[1]))[:80],
-            "nb": {"n": len(ok), "p": round(sum(now_[a] for a in ok) / sup * 100, 1), "e": sum(kind(o, a) == "san" for a in top), **info}}
+            "nb": {"n": len(ok), "p": round(sum(now_[a] for a in ok) / sup * 100, 1), "e": sum(kind(o, a) == "san" for a in top), "m": sum(kind(o, a) == "nh" for a in top), **info}}
 
 
 def kind(o, a):
-    """'' là ví riêng, 'san' ví sàn, 'hd' hợp đồng hoặc ví của dự án. '?' chưa biết: chưa cộng."""
+    """'' là ví riêng, 'san' ví sàn, 'hd' hợp đồng hoặc ví của dự án, 'nh' ví đứng đầu ở nhiều coin. '?' chưa biết: chưa cộng."""
     return o.get("k", {}).get(a, "?" if o.get("ask") else "")
 
 
@@ -577,6 +578,7 @@ class Sol:
         """Số dư cuối ngày d."""
         def go(o):
             V = self.many([a for a, _ in o["m"]], 64, 8)
+            o["sup"] = int.from_bytes(self.many([SOL[i]], 36, 8)[SOL[i]][0], "little") / 10 ** o["dec"]
             if not any(V.values()):
                 raise ValueError("node không trả số dư")
             L = {}
@@ -629,8 +631,6 @@ class Sol:
         n = {**o, "m": sorted([a, w] for _, a, w in T if w in A), "dec": c["dec"], "ls": int(time.time() // DAY), "hn": c["n"],
              "k": {w: x for w in A if (x := "san" if w in k else "" if curve(w) else "hd")}}
         n.pop("sc", None)
-        B = {x: sum(W[w] for w in A if n["k"].get(w, "") == x) / 10 ** c["dec"] for x in ("san", "hd", "")}
-        n["b"] = [float(f"{B[x]:.4g}") for x in ("san", "hd", "")]
         self.j.st[i] = n
         self.j.new.append(i)
 
@@ -660,6 +660,21 @@ class Sol:
                     del st[i]["sc"]
                 if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403, 429):
                     return
+
+
+def many(st):
+    """Ví không có tên mà đứng trong nhóm đầu của nhiều coin Solana cùng lúc thì dễ là ví sàn, ví giữ hộ hoặc bên tạo lập: để riêng."""
+    H = {}
+    for i in SOL:
+        for w in {w for _, w in st.get(i, {}).get("m", [])}:
+            H.setdefault(w, []).append(i)
+    for i in SOL:
+        if "m" in st.get(i, {}):
+            st[i]["k"] = {w: k for w, k in st[i]["k"].items() if k != "nh"}
+    for w, L in H.items():
+        if len(L) >= MANY:
+            for i in L:
+                st[i]["k"].setdefault(w, "nh")
 
 
 def past(o, src, days, stop):
@@ -767,11 +782,12 @@ class Job:
         T, today, n, w = {t["id"]: t for t in tokens if t.get("mc") and t.get("p")}, int(time.time() // DAY), 0, 0
         g = out_dir / "gom.json"
         G = json.loads(g.read_text("utf-8")) if g.exists() else None
+        many(self.st)
         for i, o in list(self.st.items()):
             if i not in T or i not in INFO or not o.get("D"):
                 continue
             try:
-                sup = T[i]["mc"] / T[i]["p"]
+                sup = max(T[i]["mc"] / T[i]["p"], o.get("sup", 0))
                 settle(o, sup, today)
                 r = chart(o, sup, INFO[i])
             except Exception as e:
@@ -790,15 +806,7 @@ class Job:
         if G:
             g.write_text(json.dumps(G, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
         m = [i for i in SOL if self.st.get(i, {}).get("m")]
-        say(f"  ví Solana: có danh sách {len(m)}/{len(SOL)} coin, {sum(d_ in self.st[i].get('D', []) for i in m)} coin đã ghi ngày gần nhất, {sum(self.st[i].get('hn', 0) for i in m) / 1e6:.1f} triệu tài khoản đã đọc")
-        H = {}                                             # soi danh sách: ví chưa rõ là của ai mà đứng đầu ở nhiều coin thì dễ là ví sàn
-        for i in m:
-            o = self.st[i]
-            say(f"    {i}: {o['hn']} tài khoản; % lưu hành: sàn, chương trình, ví riêng " + str([round(v / T[i]["mc"] * T[i]["p"] * 100, 1) for v in o.get("b", [])] if i in T else ""))
-            for w in {w for _, w in o["m"]}:
-                if not kind(o, w):
-                    H[w] = H.get(w, 0) + 1
-        say("    ví riêng có mặt ở nhiều coin: " + ", ".join(f"{w} {c}" for w, c in sorted(H.items(), key=lambda z: -z[1])[:45] if c > 3))
+        say(f"  ví Solana: có danh sách {len(m)}/{len(SOL)} coin, {sum(d_ in self.st[i].get('D', []) for i in m)} coin đã ghi ngày gần nhất, {sum(self.st[i].get('hn', 0) for i in m) / 1e6:.1f} triệu tài khoản đã đọc, {len({w for i in m for w, k in self.st[i]['k'].items() if k == 'nh'})} ví đứng đầu ở nhiều coin")
         say(f"  chụp ví: {n} coin có biểu đồ, {w} coin đang ghi, lượt này đọc {len(self.new)}" + "".join("; " + e for e in self.err[:6]))
 
 

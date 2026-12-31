@@ -108,6 +108,8 @@ class Nguon(unittest.TestCase):
                     A = [{"pubkey": a, "account": {"data": [base64.b64encode(C.un58(w) + v.to_bytes(8, "little")).decode(), "base64"]}} for a, w, v in X[k:k + 1000]]
                     return {"accounts": A, "paginationKey": str(k + 1000) if A else None}
                 o = p[1]["dataSlice"]["offset"]
+                if o == 36:                                # tổng cung
+                    return {"value": [{"data": [base64.b64encode((10 ** 11).to_bytes(8, "little")).decode(), ""], "owner": ""}]}
                 return {"value": [{"data": [base64.b64encode(b"\x02" if o == 44 else bal[a].to_bytes(8, "little")).decode(), ""], "owner": "Tokenkeg"} for a in p[0]]}
             s.rpc, s.t = rpc, 0
             i = "jupiter-exchange-solana"
@@ -124,6 +126,7 @@ class Nguon(unittest.TestCase):
             s.day(i, 100)
             o, w = j.st[i], own(3000)
             self.assertEqual(o["w"][w], [100, (10 ** 6 + 2999) / 100])
+            self.assertEqual(o["sup"], 10 ** 9)
             bal["t2999"] += 700
             o["w"].pop(own(2999))                          # coi như ví vừa vào danh sách
             s.day(i, 101)
@@ -131,6 +134,13 @@ class Nguon(unittest.TestCase):
             self.assertAlmostEqual(b[w] - a[w], 7)
             self.assertEqual(sum(abs(b[x] - a[x]) > 1e-6 for x in a), 1)
             self.assertEqual(j.err, [])
+
+    def test_vi_dung_dau_nhieu_coin(self):
+        st = {i: {"m": [["t", "chung"], ["t2", i], ["t3", "san"]], "k": {"san": "san", "cu": "nh"}} for i in list(C.SOL)[:C.MANY]}
+        C.many(st)
+        o = st[list(C.SOL)[0]]
+        self.assertEqual(o["k"], {"san": "san", "chung": "nh"})
+        self.assertEqual(C.kind(o, "chung"), "nh")
 
     def test_duong_cong(self):
         """Ví thường nằm trên đường cong, ví của chương trình thì không."""
