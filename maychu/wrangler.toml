@@ -1,0 +1,13 @@
+# Máy chủ nhỏ cho trợ lý KBA, chạy trong tài khoản Cloudflare của chủ web.
+# Hai bí mật KHOA_AI và MAT_KHAU đặt trong trang Cloudflare, không ghi vào đây.
+name = "kba-tro-ly"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+keep_vars = true
+
+[vars]
+WEB = "https://hoang2769.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kba-tro-ly"
