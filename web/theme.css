@@ -184,3 +184,6 @@ header.top{padding-top:env(safe-area-inset-top)}.app{padding-left:env(safe-area-
 @keyframes xsa{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(45deg) scale(.72)}}
 @media(max-width:760px){.xcw{width:210px;margin:22px auto 14px}.lsn b{font-size:40px}}
 .vk0,.vk1,.vk2,.vk3{--vc:var(--ink)}
+/* Đang nóng nằm ngay dưới banner */
+.hot5{scroll-padding-inline:22px}.xh+.sec{margin-top:6px}.xh+.sec+.hot5{margin-bottom:26px}.hc1 .sk path,.hc1 .sk polyline{stroke-width:1.3;vector-effect:non-scaling-stroke}
+@media(max-width:760px){.hot5{scroll-padding-inline:14px}}
