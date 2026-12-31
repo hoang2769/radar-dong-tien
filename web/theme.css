@@ -137,3 +137,8 @@ html{-webkit-tap-highlight-color:transparent}a,button,summary,select{touch-actio
 .tlr:active,.rw:active,.sgr a:active,.tcl a:active,.sub a:active,#subs a:active,#tabx a:active{scale:.975}
 ::view-transition-old(root){animation-duration:.14s;animation-timing-function:ease-out}::view-transition-new(root){animation-timing-function:cubic-bezier(.2,.7,.2,1)}::view-transition-group(*){animation-duration:.34s;animation-timing-function:cubic-bezier(.16,1,.3,1)}}
 #ttop .ic{margin:0}
+/* Bảng chi tiết bong bóng. Tên coin dùng chung chữ "bn" với khung ở trang chủ nên phải trả lại kiểu chữ thường */
+#bd .bn{display:block;min-width:0;flex:0 1 auto}#bd header>:not(.bn){flex:none}#bd:focus{outline:0}#bd header .bi:focus-visible{outline-offset:-4px;border-radius:14px}
+#bd .bc1,#bd .bc2,#bd .cv2 label,#bd dt{min-width:0}#bd dd{text-align:right}
+/* iPhone tự phóng to cả trang khi chạm ô nhập có chữ nhỏ hơn 16px */
+@media(max-width:1000px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
