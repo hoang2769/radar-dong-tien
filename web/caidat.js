@@ -4,7 +4,7 @@ const laApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.stand
 let caiNgay=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();caiNgay=e;if(location.hash=='#caidat')keep(caiP)});addEventListener('appinstalled',()=>{caiNgay=null;put('caian',1);if(D)keep(route)});
 const buoc=L=>`<ol class="cbs">${L.map(([i,a,b])=>`<li><span class="cbi">${ico(i)}</span><span><b>${a}</b><small class="mut">${b}</small></span></li>`).join('')}</ol>`,
  IC={chia:'<path d="M12 15V4M8 7.500 12 3.500l4 4M7 11H5v9.500h14V11h-2"/>',them:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',menu:'<path d="M12 5.500v.01M12 12v.01M12 18.500v.01"/>',web:'<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17c-5-5-5-12 0-17"/>'};
-function caiP(){head('Cài app','Mở KBA Crypto từ màn hình chính như một app');
+function caiP(){head('Cài app','Mở KBA từ màn hình chính như một app');
  const ip=`<section class="card"><h2>iPhone</h2>${buoc([[IC.web,'Mở web này bằng Safari','Không mở từ trong Telegram hay Facebook'],[IC.chia,'Bấm nút Chia sẻ','Không thấy thì bấm nút ba chấm trước'],[IC.them,'Chọn Thêm vào MH chính','Kéo danh sách xuống một chút'],[IC.ok,'Bấm Thêm','Nếu có mục Mở dưới dạng ứng dụng web thì để bật']])}</section>`,
  an=`<section class="card"><h2>Android</h2>${caiNgay?'<button class="pri" id="cnow">Cài ngay</button>':buoc([[IC.web,'Mở web này bằng Chrome','Không mở từ trong Telegram hay Facebook'],[IC.menu,'Bấm nút ba chấm','Góc trên bên phải'],[IC.them,'Chọn Thêm vào màn hình chính','Rồi bấm Cài đặt']])}</section>`;
  app.innerHTML=`${laApp()?'<p class="say"><b class="up">Bạn đang dùng app.</b></p>':''}<div class="g2e">${laIOS||!/Android/.test(navigator.userAgent)?ip+an:an+ip}</div>
@@ -12,7 +12,7 @@ function caiP(){head('Cài app','Mở KBA Crypto từ màn hình chính như m�
  ${how('<p>App dùng chung số liệu với web và tự có bản mới, không cần cập nhật. Kéo xuống ở đầu trang để tải lại.</p><p>Khi mất mạng, app vẫn mở được số liệu của lần xem trước và có dòng báo. Giá lúc đó là giá cũ.</p><p>App không gửi thông báo đẩy. Cảnh báo giá và dòng tiền vẫn đến qua Telegram.</p>')}`;
  if($('#cnow'))$('#cnow').onclick=async()=>{const p=caiNgay;caiNgay=null;await p.prompt();keep(caiP)}}
 /* Dòng mời cài ở trang chủ, chỉ trên điện thoại và tắt được */
-const caiMoi=()=>phone.matches&&!laApp()&&!mem('caian',0)?`<div class="cmoi"><img src="icon-192.png" alt="" width="40" height="40"><a href="#caidat"><b>Cài app lên điện thoại</b><small class="mut">Mở nhanh, không còn thanh trình duyệt</small></a><button id="cxoa" aria-label="Ẩn">${ico('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div>`:'';
+const caiMoi=()=>phone.matches&&!laApp()&&!mem('caian',0)?`<div class="cmoi"><img src="icon-192.png?v=2" alt="" width="40" height="40"><a href="#caidat"><b>Cài app lên điện thoại</b><small class="mut">Mở nhanh, không còn thanh trình duyệt</small></a><button id="cxoa" aria-label="Ẩn">${ico('<path d="m6 6 12 12M18 6 6 18"/>')}</button></div>`:'';
 app.addEventListener('click',e=>{if(e.target.closest('#cxoa')){put('caian',1);e.target.closest('.cmoi').remove()}});
 /* Mất mạng: nói rõ đang xem số cũ */
 const mang=document.createElement('div');mang.id='mang';mang.setAttribute('role','status');mang.hidden=true;document.body.append(mang);
