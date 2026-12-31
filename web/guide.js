@@ -365,7 +365,7 @@ const CSS=`<style>
 .hd1-lb{list-style:none;margin:0;padding:0;display:grid;gap:12px}.hd1-lb li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:start;color:var(--mut);line-height:1.45}.hd1-lb .pl{justify-self:start;white-space:normal}.hd1-lb.i li{align-items:center}.hd1-star{color:var(--yl);font-size:22px}.hd1-kb{border:1px solid var(--line);border-radius:8px;padding:3px 11px;color:var(--ink)}
 @media(max-width:700px){.hd1-nav{top:62px;margin-inline:-14px;padding-inline:14px}.hd1-s{scroll-margin-top:132px}.hd1-h h2{font-size:26px}.hd1-d summary{padding:14px 18px}.hd1-in{padding:0 18px 20px}.hd1-lb li{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:12px}.hd1-t article{padding:18px}.hd1-ex{top:18px;right:18px}}
 </style>`;
-const name=id=>LANG=='en'?T[id]?.[0]||PG[id]?.n||id:id=='overview'?'Trang chủ':id=='token-ethereum'?'Trang coin':SUBOF[id]?`${PG[SUBOF[id]].n}: ${SUB[SUBOF[id]].find(c=>c[0]==id)[1]}`:PG[id]?.n||id;
+const name=id=>id=='token-bitcoin'?'Bitcoin':LANG=='en'?T[id]?.[0]||PG[id]?.n||id:id=='overview'?'Trang chủ':id=='token-ethereum'?'Trang coin':SUBOF[id]?`${PG[SUBOF[id]].n}: ${SUB[SUBOF[id]].find(c=>c[0]==id)[1]}`:PG[id]?.n||id;
 const open=(id,t)=>`<a class="go1 hd1-op" href="#${id}">${t||x(b('Mở trang','Open page'))}</a>`;
 const tool=id=>{const t=T[id],n=PG[id]?.L.find(z=>z[0]==id),en=typeof TERM=='object'&&TERM[id];
  /* Trang mới chưa có lời giải thích: hiện mô tả trong menu, để bộ dịch chung lo phần tiếng Anh */
