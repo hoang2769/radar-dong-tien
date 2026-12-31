@@ -13,6 +13,7 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 | Sao lưu lịch sử | Bản phát hành `sao-luu` của kho mã | Mỗi ngày một gói, giữ 14 ngày và gói đầu mỗi tháng. Mất bộ nhớ đệm thì lượt chạy sau tự lấy lại |
 | Coin của bạn | Trang chủ, trên cùng | Coin đang giữ và theo dõi, dấu ▲▼ so với lần xem trước. Lưu trong trình duyệt |
 | Mang sang máy khác | Của tôi → Danh mục | Chép một đường dẫn chứa dữ liệu, mở trên máy kia. Không tự đồng bộ, đổi thì chép lại |
+| App trên điện thoại | Của tôi → Cài app | Cài từ trình duyệt (`caidat.js`, `sw.js`). Mất mạng vẫn mở số liệu lần trước. Không có thông báo đẩy, vẫn dùng Telegram |
 | Fear & Greed, nhiệt thị trường | Thị trường → Nhiệt thị trường | Đủ: 3 phần góp điểm, hôm qua, tuần trước, tháng trước, lịch sử từ 2018 |
 | Narrative Heat Radar | Thị trường → Ngành | Đủ: điểm nhiệt 15 ngành, đổi 1, 7, 30 ngày, trạng thái token |
 | Smart Positioning Radar | Trang coin → Giá | Đủ cho Bitcoin. Ethereum có giá vốn chung. Coin khác là ước tính từ giao dịch trên sàn |

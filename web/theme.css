@@ -142,3 +142,14 @@ html{-webkit-tap-highlight-color:transparent}a,button,summary,select{touch-actio
 #bd .bc1,#bd .bc2,#bd .cv2 label,#bd dt{min-width:0}#bd dd{text-align:right}
 /* iPhone tự phóng to cả trang khi chạm ô nhập có chữ nhỏ hơn 16px */
 @media(max-width:1000px),(pointer:coarse){input,select,textarea{font-size:16px!important}}
+
+/* App trên điện thoại */
+.cbs{list-style:none;margin:0;padding:0;display:grid;gap:16px}.cbs li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center}.cbs b,.cbs small{display:block}.cbs b{font-weight:500}.cbi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--hi)}.cbi .ic{margin:0;width:22px;height:22px}
+.cmoi{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:10px 6px 10px 12px;margin-bottom:14px}.cmoi img{border-radius:10px}.cmoi a{flex:1;color:inherit;text-decoration:none}.cmoi b,.cmoi small{display:block}.cmoi b{font-weight:500}.cmoi button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}.cmoi .ic{margin:0}
+#tni{flex:1 1 220px;min-width:0}
+#mang{position:fixed;left:50%;translate:-50% 0;bottom:calc(100px + env(safe-area-inset-bottom));z-index:22;background:var(--ink);color:var(--bg);border-radius:20px;padding:9px 16px;font-size:14px;white-space:nowrap;box-shadow:0 6px 22px #0000004d}#mang[hidden]{display:none}
+#keo{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 46px);width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;z-index:30;opacity:0;pointer-events:none;transform:translate(-50%,0);transition:opacity .2s,transform .25s}#keo.dk{transition:none}#keo .ic{margin:0}#keo.quay .ic{animation:keoq .7s linear infinite}@keyframes keoq{to{rotate:360deg}}
+/* Chừa chỗ cho tai thỏ và thanh ngang dưới đáy */
+header.top{padding-top:env(safe-area-inset-top)}.app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+@media(max-width:1000px){.tabs{bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px))}.app.open .sheet{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+@media(max-width:900px){#bd{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}}
