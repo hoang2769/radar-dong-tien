@@ -334,3 +334,4 @@
 {"n":334,"t":1798705840,"k":"gom","i":"instadapp","s":"FLUID","p":1.25,"b":51107.0}	299d4cf5db5c1f6ea188a18efc46d37c826f2df907991a37afeca82f6e01ca71
 {"n":335,"t":1798705840,"k":"m2","i":"tezos","s":"XTZ","p":0.19904,"b":51107.0}	55caa2bf0179571cfdb80f0c06ae73cc36c45d9f257a91c95bbcc2063bc18765
 {"n":336,"t":1798705840,"k":"m2","i":"instadapp","s":"FLUID","p":1.25,"b":51107.0}	fcf17a834756270a649771cdaa7de99e50850793ecadb54c4bad01278b9433a1
+{"n":337,"t":1798707637,"k":"m2","i":"ripple","s":"XRP","p":0.7623,"b":50974.0}	938b82162db12b4aa857fe1afcbc7f815f588bdf03e887cce929d7e12b06639d
