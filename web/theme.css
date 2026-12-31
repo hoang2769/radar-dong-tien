@@ -177,7 +177,7 @@ header.top{padding-top:env(safe-area-inset-top)}.app{padding-left:env(safe-area-
 /* Đồng Bitcoin chuyển động */
 .xcw{justify-self:center;position:relative;display:grid;justify-items:center;width:min(370px,80%);perspective:900px}.xcr{position:relative;display:block;width:100%;transform-style:preserve-3d}.xcr .xc{display:block;width:100%;margin:0;filter:none}.xsh{position:absolute;inset:0;-webkit-mask:url(i3/btc.webp) 50%/100% 100% no-repeat;mask:url(i3/btc.webp) 50%/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,#ffffffa6 50%,transparent 58%) 130% 0/300% 100% no-repeat;opacity:.8}
 .xbo{width:62%;height:26px;margin-top:-4px;border-radius:50%;background:radial-gradient(closest-side,#0006,transparent)}
-@media(prefers-reduced-motion:no-preference){.xcr{animation:xqu 7s ease-in-out infinite}.xsh{animation:xlo 7s ease-in-out infinite}.xbo{animation:xbo 7s ease-in-out infinite}.xsa{animation:xsa 7s ease-in-out infinite;transform-origin:center;transform-box:fill-box}}
+.xcr{animation:xqu 7s ease-in-out infinite}.xsh{animation:xlo 7s ease-in-out infinite}.xbo{animation:xbo 7s ease-in-out infinite}.xsa{animation:xsa 7s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 @keyframes xqu{0%,100%{transform:translateY(6px) rotateY(-20deg) rotateZ(-2deg)}50%{transform:translateY(-16px) rotateY(22deg) rotateX(5deg) rotateZ(2deg)}}
 @keyframes xlo{0%,18%{background-position:130% 0}52%,100%{background-position:-30% 0}}
 @keyframes xbo{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.55}}
