@@ -464,6 +464,11 @@ def sig(x, n=6):
 
 def build(limit):
     t0, warn = time.time(), []
+    try:
+        import near
+        nj = near.Job(CACHE).start()                       # nguồn này chậm nên đọc song song với mọi bước dưới
+    except Exception as e:
+        nj = warn.append(f"Ví NEAR: không đọc được ({type(e).__name__}: {e})")
     say("CoinGecko: bảng vốn hóa")
     coins = universe(warn)
     glob = get(f"{CG}/global")["data"]
@@ -656,6 +661,12 @@ def build(limit):
         onchain.build(tokens, get, CACHE, OUT, warn, say, series)
     except Exception as e:
         warn.append(f"Onchain: không cập nhật được ({e})")
+    try:
+        nt = next((t for t in tokens if t["id"] == "near"), None)
+        if nj and nt:
+            nj.finish(nt["mc"] / nt["p"], OUT, say)
+    except Exception as e:
+        warn.append(f"Ví NEAR: không cập nhật được ({type(e).__name__}: {e})")
     try:
         import supply
         supply.update(tokens, get, CACHE, OUT, warn, say)

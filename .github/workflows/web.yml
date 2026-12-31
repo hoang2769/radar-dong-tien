@@ -18,7 +18,7 @@ jobs:
         with: {python-version: "3.12"}
       - uses: actions/cache/restore@v4
         with: {path: cache, key: "radar-${{ github.run_id }}", restore-keys: radar-}
-      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu
+      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near
       # Bộ nhớ đệm bị xóa hay hỏng thì lấy lại lịch sử từ bản sao lưu gần nhất; không lấy được thì dừng, lượt sau thử lại
       - run: python sao_luu.py lay
         env: {GITHUB_TOKEN: "${{ github.token }}"}

@@ -1,0 +1,225 @@
+"""Ví NEAR gốc: 200 tài khoản stake nhiều nhất nắm thêm hay bớt bao nhiêu mỗi ngày.
+
+Danh sách lấy từ mọi bể stake (FastNEAR), mỗi tuần một lần. Lịch sử lấy từ NearBlocks (miễn phí, chậm), nên đọc dần
+trong một luồng riêng, chạy cùng lúc với phần còn lại của collect.py và dừng khi phần kia xong.
+Đổi mỗi ngày = chênh số dư + tiền gửi vào bể stake − tiền rút khỏi bể. Lãi stake nằm lại trong bể nên không bị tính là mua.
+"""
+import base64
+import gzip
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
+
+DAY, E0 = 86400, date(1970, 1, 1)
+RPC, API = "https://free.rpc.fastnear.com", "https://api.nearblocks.io/v3/accounts/"
+START = (date(2026, 10, 2) - E0).days     # ngày đầu của bộ dựng sẵn
+HIST, TOP, REDO, FRESH = 180, 200, 2, 7   # số ngày giữ, số ví, số ngày cuối đọc lại, số ngày làm mới danh sách
+BIG = .0005                               # một ví đổi từ 0,05% nguồn cung trong một ngày: tách riêng, vì dễ là chuyển ví
+FULL = .95                                # ngày nào chưa đủ 95% số ví thì để trống
+LIQUID = {"meta-pool.near", "linear-protocol.near", "lst.rhealab.near"}   # hợp đồng stake hộ nhiều người, không phải một chủ
+GR = ((1, 100), (101, 200))
+
+
+def num(s):
+    return (date.fromisoformat(s[:10]) - E0).days
+
+
+def call(url, body=None):
+    r = urllib.request.Request(url, body and json.dumps(body).encode(), {"content-type": "application/json", "user-agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(r, timeout=25) as x:
+        return json.load(x)
+
+
+def flows(bal, tx, lo, hi):
+    """bal: {ngày: số dư cuối ngày}, chỉ có ngày đổi; tx: [(giây, loại, số NEAR)]. -> {ngày: đổi} cho lo..hi"""
+    out, prev = Counter(), next((bal[d] for d in sorted(bal, reverse=True) if d < lo), None)
+    for d in sorted(d for d in bal if lo <= d <= hi):
+        if prev is not None:
+            out[d] += bal[d] - prev
+        prev = bal[d]
+    for t, k, v in tx:
+        if lo <= t // DAY <= hi:
+            out[t // DAY] += v if "DEPOSIT" in k.upper() else -v if "WITHDRAW" in k.upper() else 0
+    return {d: float(f"{v:.6g}") for d, v in out.items() if abs(v) >= 1}
+
+
+class Reader:
+    def __init__(self, stop, call=call, wait=15, gap=1.5):
+        self.stop, self.call, self.wait, self.gap = stop, call, wait, gap
+
+    def get(self, path):
+        for _ in range(8):
+            if self.stop.is_set():
+                raise InterruptedError
+            try:
+                r = self.call(API + path)
+                self.stop.wait(self.gap)
+                return r
+            except urllib.error.HTTPError as e:
+                if e.code != 429 and e.code < 500:
+                    raise
+                self.stop.wait(self.wait)
+            except (OSError, ValueError):
+                self.stop.wait(self.wait / 3)
+        raise TimeoutError("nguồn bận lâu")
+
+    def wallet(self, a, lo, hi):
+        """Đổi mỗi ngày của một ví, từ ngày lo tới hi."""
+        for n in (25, 100):
+            L = self.get(f"{a}/stats/balance?limit={n}")["data"]
+            bal = {num(x["date"]): (int(x["amount"]) + int(x["amount_staked"])) / 1e24 for x in L}
+            if len(L) < n or min(bal) < lo:
+                break
+        tx, nx = [], ""
+        for _ in range(60):
+            r = self.get(f"{a}/staking-txns?limit=25{nx}")
+            tx += [(int(x["block_timestamp"]) // 10 ** 9, x["type"], int(x["amount"]) / 1e24) for x in r["data"]]
+            k = (r.get("meta") or {}).get("next_page")
+            if not k or not r["data"] or tx[-1][0] < lo * DAY:
+                break
+            nx = "&next=" + k
+        else:
+            raise ValueError("quá nhiều lệnh stake")
+        return flows(bal, tx, lo, hi)
+
+
+def stakers(stop, call=call):
+    """Mọi tài khoản đang stake, cộng qua mọi bể. Thiếu một lượt là bỏ, để không xếp hạng nhầm."""
+    def rpc(m, p):
+        for k in range(4):
+            if stop.is_set():
+                raise InterruptedError
+            try:
+                r = call(RPC, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p})
+                if "result" in r:
+                    return r["result"]
+            except (OSError, ValueError):
+                pass
+            stop.wait(1 + k)
+        raise TimeoutError("FastNEAR không trả lời")
+
+    def view(a, m, x):
+        r = rpc("query", {"request_type": "call_function", "finality": "final", "account_id": a, "method_name": m,
+                          "args_base64": base64.b64encode(json.dumps(x).encode()).decode()})
+        return json.loads(bytes(r["result"])) if "result" in r else None      # bể không theo chuẩn chung thì bỏ qua
+    V = [v["account_id"] for v in rpc("validators", [None])["current_validators"]]
+    A = Counter()
+    with ThreadPoolExecutor(4) as x:
+        N = dict(zip(V, x.map(lambda v: view(v, "get_number_of_accounts", {}), V)))
+        for L in x.map(lambda j: view(j[0], "get_accounts", {"from_index": j[1], "limit": 500}), [(p, i) for p in V if N[p] for i in range(0, N[p], 500)]):
+            if L is None:
+                raise ValueError("thiếu một phần danh sách")
+            for z in L:
+                A[z["account_id"]] += (int(z["staked_balance"]) + int(z["unstaked_balance"])) / 1e24
+    for a in LIQUID:
+        A.pop(a, None)
+    if len(A) < 5000:
+        raise ValueError("danh sách ngắn bất thường")
+    return [[a, round(v)] for a, v in A.most_common(TOP)]
+
+
+def chart(st, sup, today):
+    """Gói số cho trang, cùng dạng với rank.chart. x là khoản chuyển rất lớn, không cộng vào n."""
+    L, F = st["l"]["w"], st["f"]
+    A = [a for a, _ in L if a in F]
+    if len(A) < TOP * .9 or not sup:
+        return {}
+    d0 = max(START, today - HIST)
+    end = next((d for d in range(today - 1, d0, -1) if sum(F[a]["t"] >= d for a in A) >= FULL * len(A)), None)
+    if end is None:
+        return {}
+    n, seen, G, B, top = end - d0 + 1, [], [], [], [None] * (end - d0 + 1)
+    for lo, hi in GR:
+        s, x = [0.] * n, [0.] * n
+        for a, _ in L[lo - 1:hi]:
+            for d, v in F.get(a, {"d": {}})["d"].items():
+                i = int(d) - d0
+                if not 0 <= i < n:
+                    continue
+                if abs(v) >= BIG * sup:
+                    x[i] += v
+                    B.append([d0 + i, round(v), a])
+                else:
+                    s[i] += v
+                    if lo == 1 and abs(v) > abs(top[i][1] if top[i] else 0):
+                        top[i] = [a, float(f"{v:.5g}")]
+        G.append({"k": [lo, hi], "n": [float(f"{v:.6g}") for v in s], "x": [float(f"{v:.6g}") for v in x]})
+    for t in top:
+        if t:
+            if t[0] not in seen:
+                seen.append(t[0])
+            t[0] = seen.index(t[0])
+    return {"d0": d0, "g": G, "t": top, "a": seen, "bl": sorted(B, key=lambda b: -abs(b[1]))[:60],
+            "stk": [len(A), round(sum(b for a, b in L if a in F) / sup * 100, 1)]}
+
+
+class Job:
+    def __init__(self, cache, seed=True):
+        self.f, self.stop, self.note, self.done = cache / "near.json", threading.Event(), "", 0
+        st = json.loads(self.f.read_text("utf-8")) if self.f.exists() else {}
+        gz = Path(__file__).with_name("near_seed.json.gz")
+        if not st.get("l") and seed and gz.exists():
+            st = json.loads(gzip.decompress(gz.read_bytes()))
+        self.st = st or {"l": {"t": 0, "w": []}, "f": {}}
+        self.th = threading.Thread(target=self.run, daemon=True)
+
+    def start(self):
+        self.th.start()
+        return self
+
+    def run(self):
+        st, now = self.st, time.time()
+        today = int(now // DAY)
+        hi = today - 1 if now % DAY > 6 * 3600 else today - 2      # nguồn chốt số ngày hôm trước chậm vài giờ
+        try:
+            R = Reader(self.stop)
+            if today - st["l"]["t"] >= FRESH:
+                try:
+                    st["l"] = {"t": today, "w": stakers(self.stop)}
+                except (OSError, ValueError, KeyError) as e:
+                    self.note = f"danh sách: {type(e).__name__} {str(e)[:50]}"
+            for a, _ in sorted(st["l"]["w"], key=lambda w: st["f"].get(w[0], {"t": 0})["t"]):
+                o = st["f"].get(a)
+                if o and o["t"] >= hi:
+                    continue
+                lo = max(START, today - HIST, o["t"] - REDO if o else 0)
+                try:
+                    got = R.wallet(a, lo, hi)
+                except (OSError, ValueError, KeyError) as e:        # một ví hỏng thì sang ví sau, lần tới đọc lại
+                    self.note = f"{a[:10]}: {type(e).__name__} {str(e)[:40]}"
+                    if isinstance(e, TimeoutError):
+                        break
+                    continue
+                st["f"][a] = {"t": hi, "d": {**{d: v for d, v in (o or {"d": {}})["d"].items() if today - HIST <= int(d) < lo}, **{str(d): v for d, v in got.items()}}}
+                self.done += 1
+        except InterruptedError:
+            pass
+
+    def finish(self, sup, out_dir, say):
+        """Dừng luồng đọc, lưu lại, ghi gom/near.json và báo cho gom.json biết coin này có số ví."""
+        self.stop.set()
+        self.th.join(60)
+        st, today = self.st, int(time.time() // DAY)
+        if self.th.is_alive():
+            say("  ví NEAR: luồng đọc chưa dừng, bỏ lượt này")
+            return
+        keep = {a for a, _ in st["l"]["w"]}
+        st["f"] = {a: x for a, x in st["f"].items() if a in keep}
+        self.f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
+        r = chart(st, sup, today)
+        if r:
+            p, g = out_dir / "gom" / "near.json", out_dir / "gom.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            x = json.loads(p.read_text("utf-8")) if p.exists() else {}
+            p.write_text(json.dumps({**x, "r": r}, separators=(",", ":"), allow_nan=False), "utf-8")
+            if g.exists():
+                G = json.loads(g.read_text("utf-8"))
+                G["h"]["near"] = [0, len(x.get("x", [])), 0, len(r["g"][0]["n"])]
+                g.write_text(json.dumps(G, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
+        say(f"  ví NEAR: đọc thêm {self.done} ví, {len(r['g'][0]['n']) if r else 0} ngày đủ số" + (f"; {self.note}" if self.note else ""))
