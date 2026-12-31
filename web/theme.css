@@ -167,3 +167,20 @@ html{-webkit-tap-highlight-color:transparent}a,button,summary,select{touch-actio
 header.top{padding-top:env(safe-area-inset-top)}.app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 @media(max-width:1000px){.tabs{bottom:max(12px,calc(env(safe-area-inset-bottom) - 8px))}.app.open .sheet{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
 @media(max-width:900px){#bd{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}}
+
+/* Cột và thanh mảnh, một màu */
+.cv i,.sv i,.rkz i{width:12px!important;justify-self:center;margin-inline:auto;border-radius:6px!important}.cv{align-items:center}.sco .sv i{left:0;right:0}.k2,.k3{background:var(--mut)}.k3{opacity:.55}
+.scb,.scb.rv,.dmb .tr1{height:3px;background:linear-gradient(90deg,var(--line),var(--mut),var(--ink))}.scb i{top:50%!important;width:15px!important;height:15px!important;border:0!important;border-radius:50%!important;background:var(--ink)!important;box-shadow:0 0 0 4px var(--card);margin:0!important;transform:translate(-50%,-50%)}.dmb .tr1 i{top:-7px}
+.hbx,.mix{height:6px!important;gap:3px}.hbx i,.mix i{border-radius:4px!important}.sbar i,.hb i,.rkl,.rkl i{height:4px!important}.br .ax,.sr .ax{height:4px}
+/* Ba hình ở trang chủ lấp đầy ô */
+.srw>:nth-child(2){margin-top:auto}.lsn{display:grid;grid-template-columns:1fr 1fr;gap:18px 10px}.lsn>span:not(.lsb){display:grid;gap:2px}.lsn>.dn{text-align:right}.lsn b{font-size:clamp(34px,3.4vw,46px);font-weight:500;letter-spacing:-.03em;line-height:1.1}.lsn .lsb{grid-column:1/-1}
+/* Đồng Bitcoin chuyển động */
+.xcw{justify-self:center;position:relative;display:grid;justify-items:center;width:min(370px,80%);perspective:900px}.xcr{position:relative;display:block;width:100%;transform-style:preserve-3d}.xcr .xc{display:block;width:100%;margin:0;filter:none}.xsh{position:absolute;inset:0;-webkit-mask:url(i3/btc.webp) 50%/100% 100% no-repeat;mask:url(i3/btc.webp) 50%/100% 100% no-repeat;background:linear-gradient(105deg,transparent 42%,#ffffffa6 50%,transparent 58%) 130% 0/300% 100% no-repeat;opacity:.8}
+.xbo{width:62%;height:26px;margin-top:-4px;border-radius:50%;background:radial-gradient(closest-side,#0006,transparent)}
+@media(prefers-reduced-motion:no-preference){.xcr{animation:xqu 7s ease-in-out infinite}.xsh{animation:xlo 7s ease-in-out infinite}.xbo{animation:xbo 7s ease-in-out infinite}.xsa{animation:xsa 7s ease-in-out infinite;transform-origin:center;transform-box:fill-box}}
+@keyframes xqu{0%,100%{transform:translateY(6px) rotateY(-20deg) rotateZ(-2deg)}50%{transform:translateY(-16px) rotateY(22deg) rotateX(5deg) rotateZ(2deg)}}
+@keyframes xlo{0%,18%{background-position:130% 0}52%,100%{background-position:-30% 0}}
+@keyframes xbo{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.78);opacity:.55}}
+@keyframes xsa{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(45deg) scale(.72)}}
+@media(max-width:760px){.xcw{width:210px;margin:22px auto 14px}.lsn b{font-size:40px}}
+.vk0,.vk1,.vk2,.vk3{--vc:var(--ink)}

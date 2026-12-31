@@ -16,12 +16,12 @@ const spark=(y,c='var(--lk)')=>{const v=y.filter(x=>x!=null);if(v.length<2)retur
 /* 1. Khối lượng theo sàn */
 const VG=[['spot','Spot'],['fut','Phái sinh'],['dex','DEX'],['perp','Perps']],vsrc=k=>(k=='spot'?D.ex:k=='fut'?D.fut?.ex:k=='dex'?D.dexv:D.perpv)||[];
 const vtot=k=>Array.from({length:90},(_,i)=>{const v=vsrc(k).map(e=>e.v[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null});
-const EXS=['--s0','--s1','--s2','--s3','--s4','--s5'],exCol=(k,e,i)=>e.name=='Khác'?'var(--oth)':`var(${k=='spot'||k=='fut'?EXC[e.name]:EXS[i%6]})`;
+const XAM=i=>`color-mix(in srgb,var(--ink) ${[94,68,48,32,20,12][i%6]}%,var(--card))`,EXS=['--s0','--s1','--s2','--s3','--s4','--s5'],exCol=(k,e,i)=>e.name=='Khác'?'var(--oth)':XAM(k=='spot'||k=='fut'?EXS.indexOf(EXC[e.name]):i);
 /* 2. Mua bán ròng: bản đồ ô */
 function squarify(items,x,y,w,h){const out=[],tot=items.reduce((a,b)=>a+b.a,0);let k=w*h/tot,L=items.map(i=>({...i,a:i.a*k}));
  while(L.length){const side=Math.min(w,h),r=[];let s=0,best=1e9;while(L.length){const n=L[0].a,t=s+n,m=[...r,L[0]].reduce((q,i)=>Math.max(q,side*side*i.a/(t*t),t*t/(side*side*i.a)),0);if(m>best)break;best=m;s=t;r.push(L.shift())}
   const d=s/side;let p=0;for(const i of r){const l=i.a/d;out.push(w<h?{...i,x:x+p,y,w:l,h:d}:{...i,x,y:y+p,w:d,h:l});p+=l}if(w<h){y+=d;h-=d}else{x+=d;w-=d}}return out}
-const STC={'Quá nóng':'var(--hot)','Tăng bền':'var(--up)','Tăng':'color-mix(in srgb,var(--up) 60%,var(--card))','Tích lũy':'var(--cold)','Trung tính':'var(--oth)','Giảm':'var(--dn)'};
+const STC={'Quá nóng':'var(--ink)','Tăng bền':'var(--up)','Tăng':'color-mix(in srgb,var(--up) 60%,var(--card))','Tích lũy':'color-mix(in srgb,var(--ink) 45%,var(--card))','Trung tính':'color-mix(in srgb,var(--ink) 18%,var(--card))','Giảm':'var(--dn)'};
 /* 6. Ngược chiều Bitcoin */
 async function counter(){head('Ngược chiều Bitcoin','Token nào tăng trong những ngày Bitcoin giảm');app.innerHTML='<section class="card">Đang tải…</section>';let S;try{S=await allSeries()}catch{app.innerHTML='<section class="card">Không tải được dữ liệu. Hãy tải lại trang.</section>';return}if(location.hash!='#counter')return;
  const b=S.bitcoin.c,n=b.length,dn=[];for(let i=n-1;i>0&&dn.length<30;i--)if(b[i]<b[i-1])dn.push(n-i);// số ngày tính từ cuối chuỗi
