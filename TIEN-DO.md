@@ -41,5 +41,7 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 ## Chưa chứng minh
 
 - Bảng bằng chứng, Điểm gom và cụm ví chưa được chứng minh là báo trước giá. Web tự ghi và tự chấm mỗi ngày ở trang Độ chính xác.
-- Khoảng 35 coin BNB Chain chưa có nhóm hạng ví, đổi hạng và cụm ví: các node miễn phí đã thử không cho đọc số dư ngày cũ một cách ổn định.
-- Chỉ đọc được ví của coin có phần lớn nguồn cung trên Ethereum hoặc BNB Chain.
+- Coin BNB Chain: không còn node miễn phí nào cho đọc số dư ngày cũ, nên web tự ghi số dư mỗi ngày từ 1/1/2027 (`chup.py`). Đủ 3 ngày thì có nhóm Top ví.
+- XTZ có số ví từ tháng 7/2026, HBAR từ giữa tháng 11/2026. HYPE, KAS, ALGO, APT, TON, NOT, DOGS, CATI, TRX, JST, SUN, WIN, BTT, HTX, DASH, DGB tự ghi từ 1/1/2027.
+- HBAR, ALGO, APT, DASH, DGB: nguồn không cho biết ví nào là ví sàn, nên số có thể lẫn khách nạp rút. Các coin này không được tính điểm "ví lớn" trong Bảng bằng chứng.
+- Chưa có nguồn miễn phí dùng được: Base (AERO, VVV…), Arbitrum (ARB, GMX…), DOGE, LTC, BCH, ZEC, XLM, ATOM. Solana (JUP, BONK, WIF…) cần khóa Helius miễn phí.

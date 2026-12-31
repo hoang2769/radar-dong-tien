@@ -13,7 +13,7 @@ import gzip, json, math, time, urllib.error, urllib.request
 from pathlib import Path
 
 DAY = 86400
-NODE = {"ethereum": "https://eth.drpc.org", "binance-smart-chain": "https://bsc.drpc.org"}   # node công khai có số dư ngày cũ
+NODE = {"ethereum": "https://eth.drpc.org"}   # node công khai có số dư ngày cũ. BNB Chain không còn node miễn phí nào có, nên chup.py tự ghi mỗi ngày
 STEP = {"ethereum": 12, "binance-smart-chain": .45}   # số giây mỗi khối, chỉ để đoán chỗ bắt đầu dò
 GR = [(1, 100), (101, 200), (201, 300), (301, 500), (501, 1000), (1, 10), (11, 50), (51, 100)]
 STAGE = (7, 30, 90, 180)     # mọi coin có đủ 7 ngày gần nhất rồi mới đọc lùi tiếp
@@ -279,15 +279,15 @@ def update(jobs, enc, dec, multi, cache, say, span=SPAN, node=NODE, seed=True):
         if x.get("old") and (len(x["d"]) >= HIST or i not in jobs):
             x.pop("old")
     f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
-    left, lq = sum(len(need(T[i]["d"], today)) for i in jobs), sum(len(need(T[i]["q"], today, CLUS)) for i in jobs)
+    left, lq = sum(len(need(T[i]["d"], today)) for i in jobs if jobs[i]["c"] in node), sum(len(need(T[i]["q"], today, CLUS)) for i in jobs if jobs[i]["c"] in node)
     say(f"  nhóm hạng ví: {len(jobs)} coin, thêm {done} ngày, còn {left} ngày chưa đọc, cụm ví còn {lq}, {time.time() - t0:.0f}s" + "".join("; " + x for x in why))
     return {i: {**T[i].get("old", {}), **T[i]["d"]} for i in jobs}, {i: (T[i]["q"], T[i].get("m")) for i in jobs}
 
 
-def chart(D, now_, kinds, live, unit, today):
+def chart(D, now_, kinds, live, unit, today, least=5):
     """Gói số của một coin cho trang. -> {"d0", "a": [ví], "t": [[ví số mấy, đổi]], "g": [{"k", "n"}], "c": [số ví riêng trong 100 ví đầu, % họ nắm, % ví sàn, % hợp đồng]}"""
     D = {int(d): v for d, v in D.items() if v}
-    if len(D) < 5:
+    if len(D) < least:
         return {}
     u, d0 = 10 ** unit, min(D)
     R, seen = range(d0, today), []

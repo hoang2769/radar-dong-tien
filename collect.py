@@ -469,6 +469,13 @@ def build(limit):
         nj = near.Job(CACHE).start()                       # nguồn này chậm nên đọc song song với mọi bước dưới
     except Exception as e:
         nj = warn.append(f"Ví NEAR: không đọc được ({type(e).__name__}: {e})")
+    cj = None
+    try:
+        import chup
+        cj = chup.Job(CACHE).start()
+        chup.LIVE = chup.Bsc(CACHE, onchain.encode_calls, onchain.decode_calls, onchain.MULTICALL).start()
+    except Exception as e:
+        warn.append(f"Chụp số dư ví: không chạy được ({type(e).__name__}: {e})")
     say("CoinGecko: bảng vốn hóa")
     coins = universe(warn)
     glob = get(f"{CG}/global")["data"]
@@ -667,6 +674,11 @@ def build(limit):
             nj.finish(nt["mc"] / nt["p"], OUT, say)
     except Exception as e:
         warn.append(f"Ví NEAR: không cập nhật được ({type(e).__name__}: {e})")
+    try:
+        if cj:
+            cj.finish(tokens, OUT, say)
+    except Exception as e:
+        warn.append(f"Chụp số dư ví: không cập nhật được ({type(e).__name__}: {e})")
     try:
         import supply
         supply.update(tokens, get, CACHE, OUT, warn, say)
