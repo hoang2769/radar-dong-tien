@@ -1,7 +1,7 @@
 // Máy chủ của trợ lý KBA: giữ khóa AI, kiểm mật khẩu, lưu trí nhớ và nhật ký chung cho mọi máy.
 // Chỉ chủ web dùng được: mọi đường trừ /vao đều cần mã phiên, mã phiên chỉ có khi nhập đúng mật khẩu.
 const AI = 'https://generativelanguage.googleapis.com/v1beta/models/', NGAY = 864e5;
-const BAN = [['gemini-3.5-flash', 'low', 30000], ['gemini-3.5-flash-lite', 'high', 21000]];
+const BAN = [['gemini-3.5-flash-lite', 'high', 21000], ['gemini-3.5-flash', 'low', 21000]];
 
 const BANG = [
   'CREATE TABLE IF NOT EXISTS phien(ma TEXT PRIMARY KEY, het INTEGER)',
@@ -83,12 +83,12 @@ async function motAI(env, noidung, ban, nghi, cho) {
   return { ketluan: cat(j.ketluan, 400), coin: mang(j.coin, 3, 20), chon: cat(j.chon, 20), ungho: mang(j.ungho, 3, 200), chonglai: mang(j.chonglai, 3, 200), theodoi: cat(j.theodoi, 300), huong: ['tot', 'xau'].includes(j.huong) ? j.huong : 'chuaro', hoitiep: mang(j.hoitiep, 2, 80), nho: cat(j.nho, 200) };
 }
 
-// Hỏi bản kỹ trước. Quá 9 giây hoặc lỗi thì gọi thêm bản nhanh, bên nào xong trước dùng bên đó
+// Hỏi bản nhanh trước. Quá 10 giây hoặc lỗi thì hỏi lại bản nhanh và gọi thêm bản kỹ (20 câu miễn phí mỗi ngày), bên nào xong trước dùng bên đó
 async function goiAI(env, noidung) {
-  let het; const cham = new Promise(r => { het = r; setTimeout(r, 9000); });
-  const ky = motAI(env, noidung, ...BAN[0]), nhanh = cham.then(() => motAI(env, noidung, ...BAN[1]));
-  ky.catch(het);
-  try { return await Promise.any([ky, nhanh]); } catch (e) {
+  let het; const cham = new Promise(r => { het = r; setTimeout(r, 10000); });
+  const dau = motAI(env, noidung, ...BAN[0]), them = BAN.map(b => cham.then(() => motAI(env, noidung, ...b)));
+  dau.catch(het);
+  try { return await Promise.any([dau, ...them]); } catch (e) {
     const M = e.errors.map(x => x.ma);
     throw new Loi(502, M.includes(429) ? 'Đã hết lượt AI miễn phí lúc này. Thử lại sau.' : M.some(x => [400, 401, 403].includes(x)) ? 'Google không nhận khóa AI. Kiểm tra lại KHOA_AI trong Cloudflare.' : 'AI chưa trả lời được. Thử lại sau ít phút.');
   }
