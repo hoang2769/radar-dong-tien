@@ -20,7 +20,7 @@ let r = await goi('/', { m: 'GET', o: '' }); ok('trang kiểm', r.j.sansang && !
 const thieu = tao({ MAT_KHAU: 'ngan' }); r = await goi('/', { m: 'GET', f: thieu }); ok('báo thiếu', !r.j.sansang && r.j.thieu.length == 2); ok('thiếu thì không cho vào', (await goi('/vao', { b: { matkhau: 'ngan' }, f: thieu })).s == 503); await thieu.dispose();
 ok('web lạ bị chặn', (await goi('/vao', { b: { matkhau: 'mat-khau-dai-123' }, o: 'https://la.test' })).s == 403); ok('không nguồn bị chặn', (await goi('/so', { m: 'GET', o: '' })).s == 403);
 ok('hỏi trước được phép', (await goi('/hoi', { m: 'OPTIONS' })).h.get('access-control-allow-origin') == W); ok('hỏi trước từ web lạ', (await goi('/hoi', { m: 'OPTIONS', o: 'https://la.test' })).s == 403);
-for (const [m, d] of [['GET', '/so'], ['POST', '/hoi'], ['POST', '/nho'], ['POST', '/nho/xoa'], ['POST', '/chat/xoa'], ['POST', '/nhatky'], ['POST', '/ra']]) { ok('chưa vào ' + d, (await goi(d, { m })).s == 401); ok('phiên giả ' + d, (await goi(d, { m, p: 'a'.repeat(64) })).s == 401); }
+for (const [m, d] of [['GET', '/so'], ['POST', '/hoi'], ['POST', '/nho'], ['POST', '/nho/xoa'], ['POST', '/chat/xoa'], ['POST', '/nhatky'], ['GET', '/dongbo'], ['POST', '/dongbo'], ['POST', '/dongbo/xoa'], ['POST', '/ra']]) { ok('chưa vào ' + d, (await goi(d, { m })).s == 401); ok('phiên giả ' + d, (await goi(d, { m, p: 'a'.repeat(64) })).s == 401); }
 ok('không gọi AI khi chưa vào', !nhan.length);
 for (let i = 0; i < 8; i++) ok('sai mật khẩu', (await goi('/vao', { b: { matkhau: 'x' + i }, ip: '9.9.9.9' })).s == 401);
 ok('khóa sau 8 lần sai', (await goi('/vao', { b: { matkhau: 'mat-khau-dai-123' }, ip: '9.9.9.9' })).s == 429);
@@ -33,6 +33,13 @@ ok('câu trống', (await goi('/hoi', { p, b: { cau: ' ' } })).s == 400); ok('n�
 const nk = { coin: 'near', ma: 'NEAR', huong: 'tot', gia: 2.65, luc: 1 }; ok('ghi nhật ký', (await goi('/nhatky', { p, b: nk })).j.ok == 1); ok('mỗi ngày một dòng', (await goi('/nhatky', { p, b: nk })).j.ok == 0); ok('nhật ký thiếu giá', (await goi('/nhatky', { p, b: { ...nk, coin: 'b', gia: 'x' } })).s == 400);
 r = await goi('/so', { m: 'GET', p: p2 }); ok('đồng bộ', r.j.nho.length == 1 && r.j.chat.length == 4 && r.j.nhatky.length == 1 && Date.now() - r.j.nhatky[0].luc < 6e4);
 await goi('/nho/xoa', { p, b: { id: 1 } }); await goi('/chat/xoa', { p }); r = await goi('/so', { m: 'GET', p }); ok('xóa được', !r.j.nho.length && !r.j.chat.length && r.j.nhatky.length == 1);
+const A = 'a'.repeat(32), B = 'b'.repeat(32), gd = (ma, ban, d, moi) => goi('/dongbo', { p, b: { ma, ban, goi: { iv: 'i', d }, ...moi && { moi } } }).then(x => x.j), ld = (ma, ban) => goi(`/dongbo?ma=${ma}&ban=${ban}`, { m: 'GET', p: p2 }).then(x => x.j);
+ok('đồng bộ: chưa có', (await ld(A, 0)).ban === 0); ok('đồng bộ: bản đã xóa không tự sống lại', (await gd(A, 3, 'x')).mat == 1); ok('đồng bộ: gửi lần đầu', (await gd(A, 0, 'goi-1')).ban == 1);
+let y = await ld(A, 0); ok('đồng bộ: máy hai nhận', y.ban == 1 && y.goi.d == 'goi-1'); y = await ld(A, 1); ok('đồng bộ: không đổi thì không gửi lại', y.ban == 1 && !y.goi);
+const hai = await Promise.all([gd(A, 1, 'x1'), gd(A, 1, 'x2')]); ok('đồng bộ: gửi cùng lúc chỉ một máy ghi được', hai.filter(x => x.ban == 2 && !x.xung).length == 1 && hai.filter(x => x.xung).length == 1); ok('đồng bộ: cầm bản cũ thì không đè được', (await gd(A, 1, 'x3')).xung == 1 && (await gd(A, 0, 'x3')).xung == 1 && (await ld(A, 0)).goi.d != 'x3');
+ok('đồng bộ: mã khác không đọc không ghi', (await ld(B, 0)).khac == 1 && !(await ld(B, 0)).goi && (await gd(B, 0, 'z')).khac == 1); await goi('/dongbo/xoa', { p, b: { ma: B } }); ok('đồng bộ: mã khác không xóa được', (await ld(A, 0)).ban == 2);
+ok('đồng bộ: bật lại từ đầu', (await gd(B, 0, 'moi', 1)).ban == 1 && (await ld(A, 2)).khac == 1); await goi('/dongbo/xoa', { p, b: { ma: B } }); ok('đồng bộ: xóa', (await ld(B, 1)).ban === 0);
+ok('đồng bộ: gói sai', (await goi('/dongbo', { p, b: { ma: 'x', ban: 0, goi: {} } })).s == 400 && (await goi('/dongbo', { p, b: { ma: A, ban: 0, goi: { iv: 'i', d: 'd'.repeat(6e5) } } })).s == 413);
 ok('đường lạ', (await goi('/abc', { p })).s == 404); await goi('/ra', { p }); ok('thoát', (await goi('/so', { m: 'GET', p })).s == 401 && (await goi('/so', { m: 'GET', p: p2 })).s == 200);
 const luu = readdirSync(CHO, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => readFileSync(f.parentPath + '/' + f.name, 'latin1')).join('');
 ok('không lưu mã phiên gốc, mật khẩu, khóa', luu.includes('nhatky') && ![p2, 'mat-khau-dai-123', 'khoa-bi-mat'].some(x => luu.includes(x)));

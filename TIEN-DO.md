@@ -46,3 +46,5 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 - HBAR, ALGO, APT, DASH, DGB: nguồn không cho biết ví nào là ví sàn, nên số có thể lẫn khách nạp rút. Các coin này không được tính điểm "ví lớn" trong Bảng bằng chứng.
 - Chưa có nguồn miễn phí dùng được: Base (AERO, VVV…), Arbitrum (ARB, GMX…), DOGE, LTC, BCH, ZEC, XLM, ATOM.
 - 37 coin Solana (JUP, BONK, WIF, PUMP…): danh sách ví đủ 37 coin từ 31/12/2026 (secret `HELIUS_KEY`, khóa miễn phí), làm mới mỗi tuần. Ghi số dư mỗi ngày từ 1/1/2027, đủ 3 ngày thì có biểu đồ. Ví không tên đứng đầu ở từ 10 coin trở lên được bỏ ra (suy đoán là ví sàn, bên tạo lập). Ví sàn lấy theo danh sách các sàn tự công bố (`vi_san.json`), ví của chương trình thì nhận ra bằng phép tính trên địa chỉ.
+- Trợ lý KBA (`web/chat.js`, `maychu/`): máy chủ Cloudflare miễn phí giữ khóa AI, trí nhớ và nhật ký.
+- Đồng bộ danh mục (`web/dongbo.js`, đường `/dongbo` trong `maychu/worker.js`): mã hóa trên máy bằng chìa ngẫu nhiên, máy chủ chỉ giữ gói đã mã hóa. Chìa chuyển qua mã quét hoặc Chép mã, không gửi lên máy chủ. Hai máy cùng sửa danh mục thì hỏi giữ bản nào.

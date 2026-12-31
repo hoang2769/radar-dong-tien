@@ -9,7 +9,8 @@ const BANG = [
   'CREATE TABLE IF NOT EXISTS dem(ngay TEXT PRIMARY KEY, n INTEGER)',
   'CREATE TABLE IF NOT EXISTS nho(id INTEGER PRIMARY KEY, luc INTEGER, chu TEXT)',
   'CREATE TABLE IF NOT EXISTS chat(id INTEGER PRIMARY KEY, luc INTEGER, hoi TEXT, dap TEXT)',
-  'CREATE TABLE IF NOT EXISTS nhatky(id INTEGER PRIMARY KEY, luc INTEGER, coin TEXT, ma TEXT, huong TEXT, gia REAL, lydo TEXT)'
+  'CREATE TABLE IF NOT EXISTS nhatky(id INTEGER PRIMARY KEY, luc INTEGER, coin TEXT, ma TEXT, huong TEXT, gia REAL, lydo TEXT)',
+  'CREATE TABLE IF NOT EXISTS dongbo(ma TEXT PRIMARY KEY, ban INTEGER, luc INTEGER, goi TEXT)'
 ];
 
 const LUAT = `Bạn là Trợ lý KBA, giúp một người đầu tư crypto cá nhân đọc số liệu trên trang web của họ.
@@ -134,6 +135,26 @@ const DUONG = {
     await env.DB.prepare('INSERT INTO nhatky(luc,coin,ma,huong,gia,lydo) VALUES(?,?,?,?,?,?)').bind(luc, coin, cat(b.ma, 20), b.huong, gia, cat(b.lydo, 400)).run();
     return { ok: 1 };
   },
+  // Đồng bộ danh mục: máy chủ chỉ giữ một gói đã mã hóa, không có chìa để mở. ban là số thứ tự, ai cầm bản cũ thì không ghi đè được
+  'GET /dongbo': async (req, env) => {
+    const q = new URL(req.url).searchParams, x = await env.DB.prepare('SELECT * FROM dongbo').first();
+    if (!x) return { ban: 0 };
+    if (x.ma !== q.get('ma')) return { khac: 1 };
+    return x.ban === +q.get('ban') ? { ban: x.ban, luc: x.luc } : { ban: x.ban, luc: x.luc, goi: JSON.parse(x.goi) };
+  },
+  'POST /dongbo': async (req, env) => {
+    const b = await doc(req, 6e5), { ma, ban, goi } = b, db = env.DB, luc = Date.now();
+    if (!/^[0-9a-f]{32}$/.test(ma) || !Number.isInteger(ban) || ban < 0 || typeof goi?.iv != 'string' || typeof goi?.d != 'string') throw new Loi(400, 'Gói đồng bộ không đúng.');
+    const g = JSON.stringify({ iv: goi.iv, d: goi.d });
+    if (b.moi === 1) { await db.batch([db.prepare('DELETE FROM dongbo'), db.prepare('INSERT INTO dongbo VALUES(?,1,?,?)').bind(ma, luc, g)]); return { ban: 1, luc }; }
+    // Mỗi lệnh ghi tự kiểm số bản, nên hai máy gửi cùng lúc thì chỉ một máy ghi được
+    const n = ban ? await db.prepare('UPDATE dongbo SET ban=ban+1,luc=?,goi=? WHERE ma=? AND ban=? RETURNING ban').bind(luc, g, ma, ban).first('ban')
+      : await db.prepare('INSERT INTO dongbo SELECT ?,1,?,? WHERE NOT EXISTS(SELECT 1 FROM dongbo) RETURNING ban').bind(ma, luc, g).first('ban');
+    if (n) return { ban: n, luc };
+    const x = await db.prepare('SELECT * FROM dongbo').first();
+    return !x ? { mat: 1 } : x.ma !== ma ? { khac: 1 } : { xung: 1, ban: x.ban };
+  },
+  'POST /dongbo/xoa': async (req, env) => { await env.DB.prepare('DELETE FROM dongbo WHERE ma=?').bind(cat((await doc(req, 200)).ma, 32)).run(); return { ok: 1 }; },
   'POST /ra': async (req, env, ma) => { await env.DB.prepare('DELETE FROM phien WHERE ma=?').bind(ma).run(); return { ok: 1 }; }
 };
 
