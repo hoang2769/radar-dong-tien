@@ -1,5 +1,5 @@
 // Thử máy chủ trên máy, AI giả. Chạy: npm i miniflare@4 (ở thư mục khác) rồi MF=<đường dẫn miniflare> node maychu/thu.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync } from 'node:fs';
 import { createServer } from 'node:http';
 const { Miniflare } = await import(process.env.MF || 'miniflare');
 let kieu = 'ok', nhan = [];
@@ -11,8 +11,9 @@ const AIGIA = createServer((q, s) => { let b = ''; q.on('data', d => b += d); q.
   s.end(JSON.stringify({ candidates: [{ content: { parts: [{ thought: true, text: 'nghĩ' }, { text: JSON.stringify({ ketluan: 'NEAR khỏe hơn', coin: ['NEAR', 'LINK', 'A', 'B'], chon: 'NEAR', ungho: ['a'], chonglai: ['b'], theodoi: 'c', huong: 'bay', hoitiep: [], nho: 'Thích mid cap' }) }] } }] }));
 }); }).listen(0); await new Promise(r => AIGIA.on('listening', r));
 const ma = readFileSync(new URL('./worker.js', import.meta.url), 'utf8').replace('https://generativelanguage.googleapis.com', `http://127.0.0.1:${AIGIA.address().port}`);
-const W = 'https://web.test', tao = v => new Miniflare({ modules: true, script: ma, compatibilityDate: '2026-01-01', d1Databases: ['DB'], bindings: { WEB: W, ...v } });
-const mf = tao({ KHOA_AI: 'khoa-bi-mat', MAT_KHAU: 'mat-khau-dai-123' }); let dat = 0, hong = 0;
+const CHO = mkdtempSync('/tmp/kba-');
+const W = 'https://web.test', tao = v => new Miniflare({ modules: true, script: ma, compatibilityDate: '2026-01-01', durableObjects: { KHO: { className: 'Kho', useSQLite: true } }, durableObjectsPersist: CHO, bindings: { WEB: W, ...v } });
+const mf = tao({ KHOA_AI: 'khoa-bi-mat', MAT_KHAU: 'mat-khau-dai-123', MOI_NGAY: '8' }); let dat = 0, hong = 0;
 const ok = (t, d) => { d ? dat++ : hong++; if (!d) console.log('HỎNG', t); };
 const goi = async (d, { m = 'POST', b, p, o = W, ip = '1.1.1.1', f = mf } = {}) => { const r = await f.dispatchFetch('https://x.test' + d, { method: m, body: m == 'POST' ? (typeof b == 'string' ? b : JSON.stringify(b ?? {})) : undefined, headers: { ...o && { origin: o }, 'cf-connecting-ip': ip, ...p && { authorization: 'Bearer ' + p } } }); const t = await r.text(); return { s: r.status, h: r.headers, t, j: t ? JSON.parse(t) : null }; };
 let r = await goi('/', { m: 'GET', o: '' }); ok('trang kiểm', r.j.sansang && !r.t.includes('bi-mat'));
@@ -33,5 +34,7 @@ const nk = { coin: 'near', ma: 'NEAR', huong: 'tot', gia: 2.65, luc: 1 }; ok('gh
 r = await goi('/so', { m: 'GET', p: p2 }); ok('đồng bộ', r.j.nho.length == 1 && r.j.chat.length == 4 && r.j.nhatky.length == 1 && Date.now() - r.j.nhatky[0].luc < 6e4);
 await goi('/nho/xoa', { p, b: { id: 1 } }); await goi('/chat/xoa', { p }); r = await goi('/so', { m: 'GET', p }); ok('xóa được', !r.j.nho.length && !r.j.chat.length && r.j.nhatky.length == 1);
 ok('đường lạ', (await goi('/abc', { p })).s == 404); await goi('/ra', { p }); ok('thoát', (await goi('/so', { m: 'GET', p })).s == 401 && (await goi('/so', { m: 'GET', p: p2 })).s == 200);
-const db = await mf.getD1Database('DB'); ok('không lưu mã phiên gốc', !(await db.prepare('SELECT ma FROM phien').all()).results.some(x => x.ma == p2)); await db.prepare('UPDATE dem SET n=150').run(); ok('trần mỗi ngày', (await goi('/hoi', { p: p2, b: { cau: 'x' } })).s == 429);
+const luu = readdirSync(CHO, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => readFileSync(f.parentPath + '/' + f.name, 'latin1')).join('');
+ok('không lưu mã phiên gốc, mật khẩu, khóa', luu.includes('nhatky') && ![p2, 'mat-khau-dai-123', 'khoa-bi-mat'].some(x => luu.includes(x)));
+let tran; for (let i = 0; i < 9; i++) tran = await goi('/hoi', { p: p2, b: { cau: 'x' } }); ok('trần mỗi ngày', tran.s == 429 && tran.j.loi.includes('8 câu'));
 console.log(`${dat} đạt, ${hong} hỏng`); await mf.dispose(); AIGIA.close(); process.exit(hong ? 1 : 0);

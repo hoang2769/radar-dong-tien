@@ -2,7 +2,6 @@
 // Chỉ chủ web dùng được: mọi đường trừ /vao đều cần mã phiên, mã phiên chỉ có khi nhập đúng mật khẩu.
 const AI = 'https://generativelanguage.googleapis.com/v1beta/models/', NGAY = 864e5;
 const BAN = [['gemini-3.5-flash', 'low', 30000], ['gemini-3.5-flash-lite', 'high', 21000]];
-const MOI_NGAY = 150;
 
 const BANG = [
   'CREATE TABLE IF NOT EXISTS phien(ma TEXT PRIMARY KEY, het INTEGER)',
@@ -41,8 +40,13 @@ const KHUON = { type: 'OBJECT', required: ['ketluan', 'coin', 'chon', 'ungho', '
 class Loi extends Error { constructor(ma, chu) { super(chu); this.ma = ma; } }
 const bam = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const cat = (s, n) => String(s ?? '').trim().slice(0, n), mang = (a, n, d) => (Array.isArray(a) ? a : []).slice(0, n).map(x => cat(x, d)).filter(Boolean);
-let san;
-const taoBang = db => san ??= db.batch(BANG.map(q => db.prepare(q))).catch(e => { san = null; throw e; });
+
+// Kho dữ liệu SQLite nằm ngay trong máy chủ, bọc lại cho gọn
+const kho = sql => {
+  const chay = (q, a) => { const c = sql.exec(q, ...a), results = c.toArray(); return { results, meta: { last_row_id: /^INSERT/.test(q) ? sql.exec('SELECT last_insert_rowid() i').one().i : 0 } }; };
+  const cau = (q, a = []) => ({ bind: (...b) => cau(q, b), run: async () => chay(q, a), first: async k => { const x = chay(q, a).results[0]; return x ? (k ? x[k] : x) : null; }, lam: () => chay(q, a) });
+  return { prepare: q => cau(q), batch: async L => L.map(x => x.lam()) };
+};
 
 async function doc(req, max) {
   const t = await req.text();
@@ -94,7 +98,8 @@ async function hoi(req, env) {
   const db = env.DB, b = await doc(req, 60000), cau = cat(b.cau, 600), so = cat(JSON.stringify(b.so ?? {}), 40000);
   if (!cau) throw new Loi(400, 'Chưa có câu hỏi.');
   const n = await db.prepare('INSERT INTO dem VALUES(?,1) ON CONFLICT(ngay) DO UPDATE SET n=n+1 RETURNING n').bind(new Date().toISOString().slice(0, 10)).first('n');
-  if (n > MOI_NGAY) throw new Loi(429, `Hôm nay đã hỏi đủ ${MOI_NGAY} câu.`);
+  const tran = +env.MOI_NGAY || 150;
+  if (n > tran) throw new Loi(429, `Hôm nay đã hỏi đủ ${tran} câu.`);
   const [nho, cu] = await db.batch([db.prepare('SELECT chu FROM nho ORDER BY id'), db.prepare('SELECT hoi,dap FROM chat WHERE luc>? ORDER BY id DESC LIMIT 4').bind(Date.now() - 72e5)]);
   const nd = [];
   for (const c of cu.results.reverse()) nd.push({ role: 'user', parts: [{ text: c.hoi }] }, { role: 'model', parts: [{ text: JSON.parse(c.dap).ketluan }] });
@@ -132,19 +137,17 @@ const DUONG = {
   'POST /ra': async (req, env, ma) => { await env.DB.prepare('DELETE FROM phien WHERE ma=?').bind(ma).run(); return { ok: 1 }; }
 };
 
-export default {
-  async fetch(req, env) {
-    const nguon = req.headers.get('origin') || '', u = new URL(req.url), dung = (env.WEB || '').split(',').includes(nguon);
-    const dau = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'origin', ...dung && { 'access-control-allow-origin': nguon, 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST', 'access-control-max-age': '86400' } };
-    const tra = (j, s = 200) => new Response(JSON.stringify(j), { status: s, headers: dau });
-    if (req.method == 'OPTIONS') return new Response(null, { status: dung ? 204 : 403, headers: dau });
-    try {
+async function xuLy(req, env) {
+  const nguon = req.headers.get('origin') || '', u = new URL(req.url), dung = (env.WEB || '').split(',').includes(nguon);
+  const dau = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', vary: 'origin', ...dung && { 'access-control-allow-origin': nguon, 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST', 'access-control-max-age': '86400' } };
+  const tra = (j, s = 200) => new Response(JSON.stringify(j), { status: s, headers: dau });
+  if (req.method == 'OPTIONS') return new Response(null, { status: dung ? 204 : 403, headers: dau });
+  try {
       // Trang kiểm: chỉ nói thiếu gì, không lộ giá trị
-      const thieu = [!env.DB && 'DB', !env.KHOA_AI && 'KHOA_AI', !env.MAT_KHAU && 'MAT_KHAU', env.MAT_KHAU && env.MAT_KHAU.length < 10 && 'MAT_KHAU cần từ 10 ký tự'].filter(Boolean);
+      const thieu = [!env.KHOA_AI && 'KHOA_AI', !env.MAT_KHAU && 'MAT_KHAU', env.MAT_KHAU && env.MAT_KHAU.length < 10 && 'MAT_KHAU cần từ 10 ký tự'].filter(Boolean);
       if (u.pathname == '/' && req.method == 'GET') return tra({ ten: 'Trợ lý KBA', sansang: !thieu.length, thieu });
       if (!dung) throw new Loi(403, 'Chỉ nhận yêu cầu từ web KBA.');
       if (thieu.length) throw new Loi(503, 'Máy chủ còn thiếu: ' + thieu.join(', '));
-      await taoBang(env.DB);
       if (req.method == 'POST' && u.pathname == '/vao') return tra(await vao(req, env));
       const m = (req.headers.get('authorization') || '').match(/^Bearer ([0-9a-f]{64})$/), ma = m && await bam(m[1] + env.MAT_KHAU);
       if (!ma || !await env.DB.prepare('SELECT 1 FROM phien WHERE ma=? AND het>?').bind(ma, Date.now()).first()) throw new Loi(401, 'Cần nhập mật khẩu lại.');
@@ -155,5 +158,11 @@ export default {
       if (e instanceof Loi) return tra({ loi: e.message }, e.ma);
       console.log('LOI', e.stack || e); return tra({ loi: 'Máy chủ gặp lỗi. Thử lại sau.' }, 500);
     }
-  }
-};
+}
+
+// Một kho duy nhất cho chủ web
+export class Kho {
+  constructor(ctx, env) { for (const q of BANG) ctx.storage.sql.exec(q); this.env = { ...env, DB: kho(ctx.storage.sql) }; }
+  fetch(req) { return xuLy(req, this.env); }
+}
+export default { fetch: (req, env) => env.KHO.get(env.KHO.idFromName('chu')).fetch(req) };

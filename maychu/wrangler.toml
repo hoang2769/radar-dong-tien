@@ -8,6 +8,10 @@ keep_vars = true
 [vars]
 WEB = "https://hoang2769.github.io"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "kba-tro-ly"
+[[durable_objects.bindings]]
+name = "KHO"
+class_name = "Kho"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Kho"]
