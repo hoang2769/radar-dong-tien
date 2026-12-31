@@ -346,3 +346,4 @@
 {"n":346,"t":1798720479,"k":"m2","i":"yield-guild-games","s":"YGG","p":0.019649,"b":50903.0}	8eef514f03f2c4fdd9c07daf0446e188df8a80f45524d3d30a38f00c2d02e8dc
 {"n":347,"t":1798722547,"k":"m4","i":"pi-network","s":"PI","p":0.057045,"b":50918.0}	ee80b81af997a95358ad22e11ce8db5941ac9b25d6367ef8efa47851f8929ab0
 {"n":348,"t":1798724200,"k":"m2","i":"arpa","s":"ARPA","p":0.0069504,"b":50823.0}	e038fe1fe918b73a7aee496765bf94e76e3aa752965bc2c1105af1cb59a390b4
+{"n":349,"t":1798727711,"k":"bx","i":"shiba-inu","s":"SHIB","p":3.02e-06,"b":50933.0}	ad136fecdb8f60125d3387cb52da725f287c5bc1146edd934c4883860c3dd9c8
