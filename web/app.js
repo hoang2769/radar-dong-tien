@@ -153,7 +153,7 @@ function route(){if(!D)return;stopFx();stopFx=()=>{};redraw=[];ro.disconnect();t
  document.querySelectorAll('.ngr').forEach(e=>{const a=e.firstElementChild;e.dataset.g==(p=='token'?'Chọn coin':g?.g)?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
  const T0=g&&g.g in{'Thị trường':1,'Dòng tiền':1,'Chọn coin':1}?g.L[0][0]:p=='overview'?p:p=='token'?'gom':'';
  document.querySelectorAll('.dd a,#tabs a,#sheet a').forEach(a=>a.hash=='#'+(a.closest('#tabs')?T0:p)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));{const m=$('#tabm');T0?m.removeAttribute('aria-current'):m.setAttribute('aria-current','true')}document.activeElement?.closest?.('.dd')&&document.activeElement.blur();lay(location.hash.slice(1)||p);tick()}
-addEventListener('hashchange',()=>MU.page(()=>{route();scrollTo(0,0)}));
+addEventListener('hashchange',()=>MU.page(route));
 const keep=f=>{const y=scrollY;f();scrollTo(0,y)};
 const retable=()=>{const b=$('#tb');if(b)b.innerHTML=table(filt());else keep(route)};
 app.addEventListener('click',e=>{const x=e.target;if(x.dataset.calc){DR={s:x.dataset.calc,d:1,fx:0,e:'',sl:'',lev:3};location.hash='mine';setTimeout(suggest,250);return}const w=x.closest('[data-w]'),s=x.closest('[data-s]'),g=x.closest('[data-go]');
