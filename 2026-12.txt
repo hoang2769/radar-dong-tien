@@ -344,3 +344,4 @@
 {"n":344,"t":1798720479,"k":"m2","i":"golem","s":"GLM","p":0.077099,"b":50903.0}	985a03b16e66f9ef455f398d9a41e3048aaad0d00da7ec4bac17e216faa41218
 {"n":345,"t":1798720479,"k":"m2","i":"amp-token","s":"AMP","p":0.00045681,"b":50903.0}	ecdce04bff19b662035dcdf29adebe025bc53220a5d70f41c79a14195baf3c63
 {"n":346,"t":1798720479,"k":"m2","i":"yield-guild-games","s":"YGG","p":0.019649,"b":50903.0}	8eef514f03f2c4fdd9c07daf0446e188df8a80f45524d3d30a38f00c2d02e8dc
+{"n":347,"t":1798722547,"k":"m4","i":"pi-network","s":"PI","p":0.057045,"b":50918.0}	ee80b81af997a95358ad22e11ce8db5941ac9b25d6367ef8efa47851f8929ab0
