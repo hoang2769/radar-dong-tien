@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 GIU = ("oi_history.json", "etf.json", "exflow.json", "hlhist.json", "chainbal.json", "holders.json", "gom.json", "rank.json", "near.json", "chup.json", "chup_bsc.json",
-       "supply.json", "majors.json", "lab_state.json", "view_state.json", "so_gia.json")
+       "supply.json", "majors.json", "lab_state.json", "view_state.json", "so_gia.json", "soi_chainlink.json")
 KHO, NHAN = "hoang2769/radar-dong-tien", "sao-luu"
 TEN = re.compile(r"sl-(\d{4}-\d\d-\d\d)\.tar\.gz")
 NGAY = 14

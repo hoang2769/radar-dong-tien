@@ -4,7 +4,7 @@ Năm loại, xếp từ chắc tới không chắc:
   mk   hàng vừa rời hợp đồng giữ phần chưa lưu hành của dự án, kể cả khi đi vòng qua sàn
   doi  rút từ sàn, nhưng trong cùng vài giờ có ví lớn khác nạp vào chính sàn đó chừng ấy coin. Cộng lại thì không ai mua thêm
   san  rút từ sàn mà không thấy khoản nạp nào bù. Có thể là mua, không chắc tuyệt đối
-  dex  nhận từ hợp đồng hoặc bể thanh khoản
+  dex  nhận từ sàn phi tập trung
   vi   nhận từ ví khác đã giữ coin từ trước: OTC, lưu ký hay cùng một chủ thì chuỗi không cho biết
 """
 
@@ -27,12 +27,14 @@ def gop(ops, a, into, gap=HOUR):
     return out
 
 
-def bu(rut, nap, near=6 * HOUR):
-    """Ghép khoản rút khỏi sàn với khoản nạp vào cùng sàn, cặp nào gần giờ nhất thì ghép trước, mỗi khoản nạp chỉ dùng một lần.
+def bu(rut, nap, near=6 * HOUR, gan=.03):
+    """Ghép khoản rút khỏi sàn với khoản nạp vào cùng sàn, mỗi khoản nạp chỉ dùng một lần. Cặp có lượng lệch nhau không quá `gan`
+    được ghép trước vì là dấu vết rõ nhất, sau đó mới tới cặp gần giờ nhất.
 
     rut, nap: [(giây, lượng)]. -> với mỗi khoản rút: [(số thứ tự khoản nạp, phần ghép được)]"""
     con_r, con_n, out = [v for _, v in rut], [v for _, v in nap], [[] for _ in rut]
-    for d, i, j in sorted((abs(r[0] - n[0]), i, j) for i, r in enumerate(rut) for j, n in enumerate(nap) if abs(r[0] - n[0]) <= near):
+    for _, _, i, j in sorted((abs(r[1] - n[1]) > gan * max(r[1], n[1]), abs(r[0] - n[0]), i, j)
+                             for i, r in enumerate(rut) for j, n in enumerate(nap) if abs(r[0] - n[0]) <= near):
         v = min(con_r[i], con_n[j])
         if v > 0:
             out[i].append((j, v))
@@ -42,7 +44,7 @@ def bu(rut, nap, near=6 * HOUR):
 
 
 class Lan:
-    """lich(ví, từ giây, tới giây) -> [(giây, từ, tới, lượng)]. loai(ví) -> 'mk' | 'san' | 'dex' | 'vi'. ten(ví sàn) -> tên sàn."""
+    """lich(ví, từ giây, tới giây) -> [(giây, từ, tới, lượng)]. loai(ví) -> 'mk' | 'san' | 'dex' | 'hop' | 'vi'. ten(ví sàn) -> tên sàn."""
 
     def __init__(self, lich, loai, ten, least, near=6 * HOUR, sau=48 * HOUR, buoc=4):
         self.lich, self.loai, self.ten, self.least, self.near, self.sau, self.buoc = lich, loai, ten, least, near, sau, buoc
@@ -50,6 +52,8 @@ class Lan:
     def goc(self, a, t, v, k=0):
         """`v` coin rời ví `a` lúc `t` thì vốn từ đâu tới. -> [(loại, lượng, ví gốc, giây, ví sàn)]"""
         c = self.loai(a)
+        if c == "hop":                                         # ví hợp đồng, kho stake: không phải chỗ mua bán
+            return [("vi", v, a, t, None)]
         if c != "vi":
             return [(c, v, a, t, a)]
         if k >= self.buoc:
@@ -66,7 +70,7 @@ class Lan:
         return out + ([("vi", con, a, t, None)] if con > 0 else [])
 
     def xet(self, nhan):
-        """nhan: [(ví, từ giây, tới giây)] là các quãng ví lớn nhận nhiều. -> [[giây, ví nhận, lượng, {loại: lượng}, [[loại, ví gốc, lượng], …]]]"""
+        """nhan: [(ví, từ giây, tới giây)] là các quãng ví lớn nhận nhiều. -> [[giây, ví nhận, lượng, {loại: lượng}, [[loại, ví gốc, lượng, giây đầu của ngày coin rời ví gốc], …]]]"""
         R, W = [], {}
         for a, t0, t1 in nhan:
             for s, e, f, v in gop(self.lich(a, t0, t1), a, True):
@@ -88,16 +92,30 @@ class Lan:
             for (t, v, i, j, s), P in zip(L, bu([(x[0], x[1]) for x in L], [(n[0], n[1]) for n in N], self.near)):
                 new, con = [], v
                 for k, y in P:
-                    for c, z, a, *_ in self.goc(N[k][2], N[k][0], y):
-                        new.append(("mk" if c == "mk" else "doi", z, a))
+                    for c, z, a, u, *_ in self.goc(N[k][2], N[k][0], y):
+                        new.append(("mk" if c == "mk" else "doi", z, a, u))
                     con -= y
-                thay[i, j] = new + ([("san", con, s)] if con > 1e-9 * v else [])
+                thay[i, j] = new + ([("san", con, s, t)] if con > 1e-9 * v else [])
         out = []
         for i, (t, a, v, L) in enumerate(R):
             D, G = {}, {}
             for j, x in enumerate(L):
-                for c, y, g in thay.get((i, j), [(x[0], x[1], x[2])]):
+                for c, y, g, u in thay.get((i, j), [x[:4]]):
                     D[c] = D.get(c, 0) + y
-                    G[c, g] = G.get((c, g), 0) + y
-            out.append([t, a, v, D, sorted(([c, g, y] for (c, g), y in G.items()), key=lambda z: -z[2])])
+                    k = (c, g, int(u // 86400))
+                    G[k] = G.get(k, 0) + y
+            out.append([t, a, v, D, sorted(([c, g, y, d * 86400] for (c, g, d), y in G.items()), key=lambda z: -z[2])])
         return sorted(out)
+
+    def toi(self, f, v, t, k=0):
+        """`v` coin tới ví `f` lúc `t` rồi đi đâu: bao nhiêu trong đó lên sàn hoặc DEX trong khung `sau`. Ví nạp của sàn không có tên nên phải xem nó chuyển tiếp."""
+        c = self.loai(f)
+        if c in ("san", "dex"):
+            return v
+        if c != "vi" or k >= 2:
+            return 0
+        return min(v, sum(self.toi(b, x, s, k + 1) for s, _, b, x in gop(self.lich(f, t, t + self.sau), f, False) if x >= self.least))
+
+    def di(self, a, t0, t1):
+        """Phần ví `a` chuyển sang ví khác mà không lên sàn: là chuyển ví, chưa phải bán."""
+        return sum(v - self.toi(b, v, s) for s, _, b, v in gop(self.lich(a, t0, t1), a, False) if v >= self.least)

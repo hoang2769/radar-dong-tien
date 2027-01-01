@@ -18,6 +18,7 @@ from pathlib import Path
 import holders as HD
 import chup as CH
 import rank as RK
+import soi as SO_
 import wallets as W
 
 DAY = 86400
@@ -552,16 +553,45 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
     except Exception as e:
         D, QC = {}, {}
         err.append(f"nhóm hạng: {type(e).__name__} {str(e)[:60]}")
+    SO = {}
+    for i, c in json.loads((HD.ROOT / "soi.json").read_text("utf-8")).items():   # coin được soi kỹ
+        if i in N and H["t"][i]["c"] == "ethereum":
+            try:
+                he, rk = 10 ** unit[i], json.loads((cache / "rank.json").read_text("utf-8"))
+                node = RK.Node(RK.NODE["ethereum"])
+                a0 = plat[i]["ethereum"].lower()
+
+                def doc(A, d):                             # số dư cuối ngày d
+                    R = []
+                    for k in range(0, len(A), RK.SIZE):
+                        R += dec(node.ask("eth_call", [{"to": multi, "data": enc([(a0, bal(a)) for a in A[k:k + RK.SIZE]])}, hex(rk["b"]["ethereum"][str(d)])]))
+                    if None in R:
+                        raise SO_.Het("số dư thiếu")
+                    return [v / he for v in R]
+
+                def loai(a):
+                    code = {**H["code"].get("ethereum", {}), **C["ethereum"]}
+                    if a not in code and a not in own:
+                        code.update(new := Q["ethereum"].code([a]))
+                        C["ethereum"].update(new)
+                    return "san" if a in own else "dex" if a in DEX or DEX_NAME.match(name.get(a, "")) or code.get(a) == 2 else "hop" if code.get(a, 1) else "vi"
+                if x := SO_.chay(i, c, cache, rk["t"][i]["w"], own, mine(i), loai, he, live[i] / he, doc, a0, say, now):
+                    SO[i] = x
+            except Exception as e:
+                err.append(f"soi {i}: {type(e).__name__} {str(e)[:60]}")
+    st["hits"] += HD.HITS
+    HD.HITS.clear()
     (out_dir / "gom").mkdir(exist_ok=True)
-    out, days, clus = {}, {}, []
+    out, days, clus, RG = {}, {}, [], {}
     for i in T:                                            # mỗi coin một tệp riêng cho biểu đồ theo ngày, chỉ tải khi mở coin đó
         X = st["xn"][i] = {d: v for d, v in st["xn"].get(i, {}).items() if int(d) > today - HIST}
         if i in N and H["t"][i]["c"] != "ethereum":        # chain khác chỉ có số dư ví sàn theo ngày: lấy chênh lệch hai ngày liền nhau
             E = {int(d): v for d, v in st["ex"].get(i, {}).items()}
-            X |= {str(d): (E[d - 1] - v) / 100 * live[i] / 10 ** unit[i] for d, v in E.items() if d < today and E.get(d - 1) and abs(v / E[d - 1] - 1) <= JUMP}
+            X |= {str(d): (E[d - 1] - v) / 100 * live[i] / 10 ** unit[i] for d, v in E.items() if d < today and d > st["exi"].get(i, 0) and E.get(d - 1) and abs(v / E[d - 1] - 1) <= JUMP}
         x = chart(track[i], st["w"].get(i, {}), N[i], K[i], live[i], unit[i], today) if i in N else {}
         if i in N and (r := RK.chart(D.get(i, {}), N[i], K[i], live[i], unit[i], today, 5 if H["t"][i]["c"] == "ethereum" else CH.LEAST)):
             x["r"] = r | ({} if H["t"][i]["c"] == "ethereum" else {"sn": 1})
+            RG[i] = x["r"]
             q, m = QC.get(i, ({}, None))
             if (q := RK.packs(q, unit[i])):
                 x["r"]["q"] = q
@@ -571,6 +601,8 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
         elif i in N and CH.LIVE and CH.LIVE.st.get(i, {}).get("D"):   # BNB Chain đang ghi, chưa đủ ngày để vẽ
             o = CH.LIVE.st[i]
             x["r"] = {"w": [min(o["D"]) + 1, min(1000, len(o["w"]))]}
+        if i in SO:
+            x["s"] = {k: v for k, v in SO[i].items() if k not in ("G", "S7")}
         if X:
             x["x"] = sorted([int(d), sig6(v)] for d, v in X.items())
         else:
@@ -586,10 +618,14 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
             F.append([today, {a: str(v) for a, v in N[i].items() if K[i][a][0] == "lon" and pct(i, v) >= LEAST}])
         st["fix"][i] = [x for x in F if x[0] >= today - WIN[-1] - 7]
         out[i] = coin(i, T[i], H["t"][i], N[i], K[i], live[i], unit[i], st, track[i], today, now, price(i), flow.get("wal", {}))
+        if i in SO and i in RG and "w" in out[i]:
+            SO_.ghep(RG[i], SO[i], out[i], live[i] / 10 ** unit[i], lambda p, i=i: round(p / 100 * live[i] / 10 ** unit[i] * T[i]["p"]), verdict)
+            p = out_dir / "gom" / (i + ".json")
+            p.write_text(json.dumps({**json.loads(p.read_text("utf-8")), "r": RG[i]}, separators=(",", ":"), allow_nan=False), "utf-8")
     for i in list(st["w"]):
         if i not in T:
-            for k in ("w", "ex", "whale", "fix", "bad", "xn"):
-                st[k].pop(i, None)
+            for k in ("w", "ex", "whale", "fix", "bad", "xn", "exw", "exi"):
+                st.get(k, {}).pop(i, None)
     # Coin có lệnh cá voi nhưng chưa có danh sách ví: vẫn đưa dấu cá ra
     for i in st["whale"]:
         if i in T and i not in out and (x := fishes(st, i, now)):
@@ -618,6 +654,18 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
     return {"n": len(full)}
 
 
+def moc_san(st, nhan, today):
+    """Danh sách ví sàn có nhãn vừa thêm hay bớt ví đáng kể thì các ngày trước thiếu ví đó: ghi mốc để không so qua mốc.
+
+    nhan: {coin: {ví: % nguồn cung}}. Lần đầu chạy chưa biết hôm trước gồm ví nào nên coi như danh sách vừa đổi."""
+    cu, moc = st.setdefault("exw", {}), st.setdefault("exi", {})
+    for i, x in nhan.items():
+        y = cu.get(i) or {}
+        if sum(v for a, v in x.items() if a not in y) + sum(v for a, v in y.items() if a not in x) >= MOVE:
+            moc[i] = today
+        cu[i] = {a: round(v, 4) for a, v in x.items()}
+
+
 def ex_days(st, H, N, live, unit, K, sent, plat, Q, cache, today, err):
     """Phần nguồn cung nằm trên mọi ví sàn đã biết, mỗi ngày một số."""
     try:
@@ -625,7 +673,9 @@ def ex_days(st, H, N, live, unit, K, sent, plat, Q, cache, today, err):
     except Exception:
         X = {}
     D = {day_no(d): v for d, v in X.items()}
-    more = {i: sum(v for a, v in N[i].items() if K[i][a][0] == "san" and a not in sent) / live[i] * 100 for i in N}   # ví sàn chỉ có nhãn
+    nhan = {i: {a: v / live[i] * 100 for a, v in N[i].items() if K[i][a][0] == "san" and a not in sent} for i in N}   # ví sàn chỉ có nhãn
+    more = {i: sum(x.values()) for i, x in nhan.items()}
+    moc_san(st, nhan, today)
     for i in N:
         E = st["ex"].setdefault(i, {})
         if H["t"][i]["c"] == "ethereum":
@@ -749,6 +799,7 @@ def coin(i, t, h, now_, kinds, live, unit, st, track, today, now, price, wal):
         share[kinds[a][0]] += pct(now_[a])
     circ = min(100, t["mc"] / t["p"] / (live / 10 ** unit) * 100)
     E = {int(d): v for d, v in st["ex"].get(i, {}).items()}
+    e0 = max(st.get("ex0", 0), st.get("exi", {}).get(i, 0))
     g, fl = split(share, next((E[d] for d in (today, today - 1, today - 2) if d in E), None), circ)
     usd = lambda p: round(p / 100 * live / 10 ** unit * t["p"])
     o = {"c": h["c"], "at": round(h["t"] * 1000), "sup": live / 10 ** unit, "g": g and {k: round(v, 3) for k, v in g.items()}, "fl": fl and round(fl, 2), "w": {}, **fishes(st, i, now)}
@@ -767,7 +818,7 @@ def coin(i, t, h, now_, kinds, live, unit, st, track, today, now, price, wal):
         if len(R) < FEW or hs < THIN or cov < COVER:
             continue
         base, G = n, sum(r[1] for r in R.values())
-        ex, en = on_exchange(E, today, n, st.get("ex0", 0))
+        ex, en = on_exchange(E, today, n, e0)
         m = pct(G)
         o["w"][str(n)] = {"st": verdict(m, ex), "g": round(m, 4), "d": round(pct(sum(r[0] for r in R.values())), 4), "usd": usd(m),
                           "fl": round(m / (fl + max(m, 0)) * 100, 2) if fl else None, "ex": ex if ex is None else round(ex, 4), "en": en,
@@ -780,7 +831,7 @@ def coin(i, t, h, now_, kinds, live, unit, st, track, today, now, price, wal):
         L = [a for a in big if a in W_ and W_[a]["c"] <= today - base]
         D = list(range(today - base, today))
         line = [sum(at(W_[a]["d"], d, W_[a]["c"]) for a in L) for d in D] + [sum(now_[a] for a in L)]
-        o["ln"] = [D[0], [round(pct(v), 4) for v in line], [round(E[d], 4) if d in E and d >= st.get("ex0", 0) else None for d in [*D, today]], len(L)]
+        o["ln"] = [D[0], [round(pct(v), 4) for v in line], [round(E[d], 4) if d in E and d >= e0 else None for d in [*D, today]], len(L)]
         up = o["w"][str(base)]["g"] >= 0
         s0 = started({d: [v] for d, v in zip([*D, today], line)}, D[0], line[-1], up)
         o["s0"] = s0

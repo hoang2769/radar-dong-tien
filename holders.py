@@ -18,6 +18,7 @@ KEEP, TOP, MANY = 9, 100, 6    # số ngày giữ, số ví đem so, nằm trong
 RANK = (10, 30, 60, 100)       # chia ví theo thứ hạng: 1–10, 11–30, 31–60, 61–100
 KEY = os.environ.get("ETHPLORER_KEY") or "freekey"
 STEP = 3.2 if KEY == "freekey" else .4   # giây giữa hai lượt gọi, theo giới hạn của từng loại khóa
+SOI = set(json.loads((ROOT / "soi.json").read_text("utf-8")))   # coin soi kỹ: số người giữ hỏi mỗi ngày
 SPAN = 75                      # mỗi lần chạy dùng tối đa ngần này giây
 
 
@@ -166,7 +167,7 @@ def update(tokens, plat, post, rpc, cache, out_dir, say, n=20 if KEY == "freekey
             h.update(t=now, top=W[:TOP], more=[x for x, _ in W[TOP:]], long=int(KEY != "freekey"))   # hạng 101 trở đi chỉ dùng cho nhóm hạng ví (rank.py)
             h["d"][str(today)] = {x[2:14]: s for x, s in W[:TOP]}
             h["d"] = {k: v for k, v in h["d"].items() if int(k) > today - KEEP}
-            if len(h["d"]) > 1 and (not h.get("n") or today - h["n"][-1][0] >= 3):   # số người giữ đổi chậm: 3 ngày hỏi một lần, ngày đầu thì khỏi
+            if len(h["d"]) > 1 and (not h.get("n") or today - h["n"][-1][0] >= (1 if t["id"] in SOI else 3)):   # số người giữ đổi chậm: 3 ngày hỏi một lần, ngày đầu thì khỏi
                 try:
                     n1 = int(fetch(f"{API[c]}/getTokenInfo/{a}?apiKey={KEY}").get("holdersCount") or 0)
                     if n1:

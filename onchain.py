@@ -502,7 +502,7 @@ def fundamentals(get, tokens):
         for p in L:
             i = who(p)
             if i in ids and p.get("total30d") is not None:
-                o = out.setdefault(i, {"f": 0, "f0": 0, "r": 0, "r0": 0, "r7": 0, "tvl": 0, "tvl0": 0, "hr": 0})
+                o = out.setdefault(i, {"f": 0, "f0": 0, "r": 0, "r0": 0, "r7": 0, "tvl": 0, "tvl0": 0, "br": 0, "hr": 0})
                 o[key] += p["total30d"]
                 o[key + "0"] += p.get("total60dto30d") or 0
                 if key == "r":
@@ -516,6 +516,9 @@ def fundamentals(get, tokens):
         if i in out and p.get("category") not in ("CEX", "Chain"):
             out[i]["tvl"] += p.get("tvl") or 0
             out[i]["tvl0"] += p.get("tvlPrevMonth") or 0
+            out[i]["br"] += (p.get("tvl") or 0) * ("Bridge" in (p.get("category") or ""))
+    for o in out.values():                                 # phần lớn nằm trong cầu nối: là giá trị coin khác đi qua, không phải tiền người ta gửi vào dự án
+        o["br"] = int(o["br"] * 2 > o["tvl"] > 0)
     out = {i: {k: round(v) for k, v in o.items()} for i, o in out.items() if o["f"] >= 10_000 or o["r"] >= 10_000}
     # Vụ hack lớn nhất trong 2 năm qua, từ 1 triệu USD
     for h in get("https://api.llama.fi/hacks"):

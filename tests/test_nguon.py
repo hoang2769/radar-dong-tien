@@ -17,7 +17,7 @@ class TestNguon(unittest.TestCase):
         """Ví b nạp vào sàn 480, ví a rút 500 cùng giờ: chỉ 20 là phần không ai bù."""
         R = self.chay([(1000, "S", "a", 500), (2000, "b", "S", 480)], {"S": "san"}, [("a", 0, 9999)])
         self.assertEqual(R[0][3], {"doi": 480, "san": 20})
-        self.assertEqual(R[0][4], [["doi", "b", 480], ["san", "S", 20]])
+        self.assertEqual(R[0][4], [["doi", "b", 480, 0], ["san", "S", 20, 0]])
 
     def test_khoan_nap_chi_dung_mot_lan(self):
         R = self.chay([(1000, "S", "a", 500), (1500, "S", "c", 500), (1200, "b", "S", 500)], {"S": "san"}, [("a", 0, 9999), ("c", 0, 9999)])
@@ -38,6 +38,12 @@ class TestNguon(unittest.TestCase):
         """Ví gửi chỉ vừa nhận 300 từ sàn, còn lại là coin cũ: phần cũ là 'vi'."""
         R = self.chay([(1000, "S", "y", 300), (4000, "y", "a", 900)], {"S": "san"}, [("a", 0, 9999)])
         self.assertEqual(R[0][3], {"san": 300, "vi": 600})
+
+    def test_gui_di(self):
+        """a gửi 300 cho ví nạp của sàn, 500 cho ví khác, 200 thẳng lên sàn: chỉ 500 là chuyển ví."""
+        ops = [(10, "a", "n", 300), (900, "n", "S", 300), (20, "a", "b", 500), (30, "a", "S", 200)]
+        lich = lambda a, t0, t1: [x for x in ops if a in x[1:3] and t0 <= x[0] <= t1]
+        self.assertEqual(N.Lan(lich, lambda a: "san" if a == "S" else "vi", None, 100).di("a", 0, 99), 500)
 
     def test_gop_lenh(self):
         self.assertEqual(N.gop([(0, "S", "a", 1), (60, "S", "a", 2), (9999, "S", "a", 4)], "a", True), [[0, 60, "S", 3], [9999, 9999, "S", 4]])

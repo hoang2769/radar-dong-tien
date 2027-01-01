@@ -307,7 +307,8 @@ def quality(t, fund, sup, unlock, vol30, dev=None):
     if r and r.get("tvl0", 0) > 1e7:
         g = (r["tvl"] / r["tvl0"] - 1) * 100
         if fair("tăng tiền gửi", g):
-            add(1 if g >= 5 else -1 if g <= -20 else 0, "Tiền gửi vào dự án", f"TVL {usd(r['tvl'])}, {pc(g)} so với tháng trước")
+            add(1 if g >= 5 else -1 if g <= -20 else 0, *(("Giá trị qua cầu nối", f"Cầu nối đang giữ {usd(r['tvl'])}, {pc(g)} so với tháng trước") if r.get("br") else
+                                                          ("Tiền gửi vào dự án", f"TVL {usd(r['tvl'])}, {pc(g)} so với tháng trước")))
     y = supply_year(sup or {})
     if y is False:                                         # nguồn trả số vô lý: không cộng, không trừ
         y = None
