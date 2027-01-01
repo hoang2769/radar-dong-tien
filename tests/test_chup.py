@@ -158,6 +158,39 @@ class Nguon(unittest.TestCase):
         self.assertEqual(o["k"], {"san": "san", "chung": "nh"})
         self.assertEqual(C.kind(o, "chung"), "nh")
 
+    def test_doc_do_thi_lan_sau_doc_tiep(self):
+        """QUBIC bị chặn giữa chừng: số đã hỏi được giữ lại, lần sau không hỏi lại từ đầu."""
+        A, n, hong = [f"{'B' * 58}{k:02d}" for k in range(5)], [], [True]
+
+        def ask(u, *a, **k):
+            if "rich-list" in u:
+                return {"richList": {"entities": [{"identity": x} for x in A] if "page=1&" in u else []}}
+            if len(n) == 3 and hong[0]:
+                raise OSError("429")
+            n.append(u[-60:])
+            return {"balance": {"balance": "7"}}
+        old, C.ask, C.nghi, ng = C.ask, ask, lambda *a: None, C.nghi
+        try:
+            with tempfile.TemporaryDirectory() as t:
+                j, r = C.Job(Path(t), seed=False), []
+                j.guard("qubic-network", lambda o: r.append(C.qubic(o, j.stop)))
+                hong[0] = False
+                j.guard("qubic-network", lambda o: r.append(C.qubic(o, j.stop)))
+                self.assertEqual((n, r[0][0], "tam" in j.st["qubic-network"]), (A, dict.fromkeys(A, 7), False))
+        finally:
+            C.ask, C.nghi = old, ng
+
+    def test_polkadot(self):
+        """Địa chỉ đổi qua lại đúng, kho của mạng bị tách ra, số dư gồm cả phần đang giữ."""
+        a = "13UVJyLnbVp9RBZYFwFGyDvVd1y27Tt8tkntv6Q7JVPhFsTB"
+        s = {p[0]: p for p in C.PAST}["polkadot"][1]()
+        self.assertEqual((s.name(s.pub(a).hex()), s.pub(a)[:4]), (a, b"modl"))
+        b = s.name("11" * 32)
+        le = lambda v: int(v * 10 ** 10).to_bytes(16, "little").hex()
+        s.rpc = lambda m, p: "0xabc" if m == "chain_getFinalizedHead" else [{"changes": [[s.key(x), "0x" + "00" * 16 + le(v) + le(2) + "00" * 32] for x, v in ((a, 5), (b, 3))]}]
+        o = {"big": [a, b]}
+        self.assertEqual((s.wallets(o), C.kind(o, a), C.kind(o, b)), ({a: 7, b: 5}, "hd", ""))
+
     def test_duong_cong(self):
         """Ví thường nằm trên đường cong, ví của chương trình thì không."""
         self.assertTrue(C.curve("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"))

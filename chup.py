@@ -8,6 +8,7 @@ Chạy trong luồng riêng, song song với phần còn lại của collect.py.
 """
 import base64
 import gzip
+import hashlib
 import heapq
 import json
 import os
@@ -15,6 +16,7 @@ import re
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -30,7 +32,7 @@ BSC = "https://bsc-rpc.publicnode.com"
 EX = re.compile(r"binance|upbit|bithumb|coinbase|kraken|okx|okex|bybit|bitget|kucoin|gate\.?io|^gate\b|mexc|htx|huobi|crypto\.com|bitstamp|bitfinex|gemini|"
                 r"robinhood|coinone|korbit|bitpanda|etoro|bitbank|coincheck|bitflyer|btcturk|revolut|uphold|bitso|indodax|bitvavo|bitrue|bingx|lbank|"
                 r"poloniex|whitebit|coinex|exchange|bitkub|coinspot|swissborg|nexo|changenow|probit|bitmart|hashkey|paribu|luno|coins\.ph|^xt\b|biconomy|pionex|sbi|gmo|independent reserve|swyftx|coinjar|wirex|paypal|venmo", re.I)
-HD = re.compile(r"foundation|treasury|burn|black ?hole|assistance|system|bridge|pool|elector|locker|baker|delegat|fund\b|ripple|staking|contract|hyperevm|validator|"
+HD = re.compile(r"foundation|treasury|burn|black ?hole|assistance|system|bridge|pool|protocol labs|elector|locker|baker|delegat|fund\b|ripple|staking|contract|hyperevm|validator|"
                 r"airdrop|mining|miner|deployer|reserve|vault|hip-2|telegram|fragment", re.I)
 
 
@@ -362,16 +364,18 @@ def flux(o, stop):
 
 def qubic(o, stop):
     """Danh sách hạng của nguồn chỉ làm mới theo kỳ, nên chỉ lấy tên ví ở đó rồi hỏi số dư hiện tại từng ví."""
-    U, A = "https://rpc.qubic.org/v1/", []
-    for p in range(1, 7):
-        A += [z["identity"] for z in ask(f"{U}rich-list?page={p}&pageSize=100")["richList"]["entities"]]
-
-    def f(a):
-        if stop.is_set():
-            raise InterruptedError
-        return a, int(ask(U + "balances/" + a)["balance"]["balance"])
-    with ThreadPoolExecutor(3) as x:
-        L = dict(x.map(f, A))
+    U, A, d = "https://rpc.qubic.org/v1/", [], int(time.time() // DAY)
+    if o.get("tam", {}).get("d") != d:
+        for p in range(1, 7):
+            A += [z["identity"] for z in ask(f"{U}rich-list?page={p}&pageSize=100", nap=5)["richList"]["entities"]]
+            nghi(stop, 1)
+        o["tam"] = {"d": d, "a": A, "v": {}}
+    A, L = o["tam"]["a"], o["tam"]["v"]                    # nguồn giới hạn lượt hỏi: hỏi lần lượt, chưa xong thì lượt chạy sau hỏi tiếp
+    for a in A:
+        if a not in L:
+            L[a] = int(ask(U + "balances/" + a, nap=5)["balance"]["balance"])
+            nghi(stop, .1)
+    o.pop("tam")
     for a in L:
         if re.fullmatch(r"[A-Z]A{50,}[A-Z]{4}", a):        # địa chỉ hợp đồng của mạng
             o.setdefault("k", {})[a] = "hd"
@@ -390,7 +394,7 @@ def rif(o, stop):
                 o.setdefault("k", {})[a["hash"]] = "hd"
         if not x.get("next_page_params"):
             break
-        nx = "?" + "&".join(f"{k}={v}" for k, v in x["next_page_params"].items())
+        nx = "?" + "&".join(f"{k}={'null' if v is None else v}" for k, v in x["next_page_params"].items())
         nghi(stop, .4)
     note(o, T)
     return L, time.time()
@@ -494,6 +498,206 @@ class Xtz:
             return dict(zip(A, x.map(f, A)))
 
 
+RONG = re.compile(r"0x(00{20,}.*|20{30,}.*|010{30,}.*|(f|d|e){38,}.*|0{30,}dead)", re.I)     # địa chỉ hệ thống, địa chỉ đốt
+
+
+class Evm:
+    """Coin gốc của mạng kiểu Ethereum. Node còn nhớ khối cũ nên đọc đúng số dư ở khối cuối mỗi ngày, 500 ví một lượt hỏi."""
+
+    def __init__(self, rpc, rich, step, size=500):
+        self.u, self.rich, self.step, self.size = rpc, rich, step, size
+
+    def rpc(self, m, p):
+        for k in range(5):
+            r = ask(self.u, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p})
+            if r.get("result") is not None:
+                return r["result"]
+            time.sleep(1 + 2 * k)
+        raise RuntimeError(str(r.get("error"))[:60])
+
+    def last(self, days):
+        """{ngày: khối cuối ngày}"""
+        when = lambda n: int(self.rpc("eth_getBlockByNumber", [hex(n), False])["timestamp"], 16)
+        n = int(self.rpc("eth_blockNumber", []), 16) - 5
+        t, out = when(n), {}
+        for d in sorted(days, reverse=True):
+            e = (d + 1) * DAY
+            n = RK.end_block(e, when, n - max(1, round((t - e) / self.step)), self.step)
+            out[d], t = n, e
+        return out
+
+    def wallets(self, o):
+        L, K = self.rich(o), o.setdefault("k", {})
+        o["ask"] = 1                                       # chưa biết ví riêng hay hợp đồng thì chưa cộng
+        for a in L:
+            if RONG.fullmatch(a):
+                K[a] = "hd"
+        N = [a for a in L if a not in K]
+        for i in range(0, len(N), 20):
+            try:
+                X = ask(self.u, [{"jsonrpc": "2.0", "id": j, "method": "eth_getCode", "params": [a, "latest"]} for j, a in enumerate(N[i:i + 20])])
+                for z in X:                                # 0xef0100 là ví thường có gắn lệnh, không phải hợp đồng
+                    c = z["result"]
+                    K[N[i + z["id"]]] = "" if c == "0x" or c.startswith("0xef0100") else "hd"
+            except (OSError, ValueError, KeyError, TypeError):
+                break
+        return L
+
+    def read(self, o, A, days, stop, n=1):
+        import onchain as ON
+        E = self.last(days)
+
+        def f(j):
+            d, B = j
+            if stop.is_set():
+                raise InterruptedError
+            V = ON.decode_calls(self.rpc("eth_call", [{"to": ON.MULTICALL, "data": ON.encode_calls([(ON.MULTICALL, "4d2301cc" + "0" * 24 + a[2:].lower()) for a in B])}, hex(E[d])]))
+            if len(V) != len(B) or None in V:
+                raise ValueError("thiếu số dư")
+            return d, B, V
+        out = {a: {} for a in A}
+        with ThreadPoolExecutor(n) as x:
+            for d, B, V in x.map(f, [(d, A[i:i + self.size]) for d in days for i in range(0, len(A), self.size)]):
+                for a, v in zip(B, V):
+                    out[a][d] = v / 1e18
+        return out
+
+
+def avax(o):
+    """Danh sách của Routescan: 100 ví một trang."""
+    L, nx = {}, ""
+    for _ in range(13):
+        x = ask("https://api.routescan.io/v2/network/mainnet/evm/43114/addresses?sort=balance,desc&limit=100" + nx)
+        L.update({z["address"].lower(): int(float(z["balance"])) / 1e18 for z in x["items"]})
+        if not x["link"].get("nextToken"):
+            break
+        nx = "&next=" + urllib.parse.quote(x["link"]["nextToken"])
+    return L
+
+
+def flr(o, stop):
+    """Flare: trang khám phá chính thức, 50 ví một trang, mỗi ngày đọc một lần."""
+    L, K, nx = {}, o.setdefault("k", {}), ""
+    for _ in range(26):
+        x = ask("https://flare-explorer.flare.network/api/v2/addresses" + nx)
+        for z in x["items"]:
+            a = z["hash"].lower()
+            L[a] = int(z["coin_balance"]) / 1e18
+            K[a] = "hd" if z.get("is_contract") or RONG.fullmatch(a) else label(z.get("name"))
+        if not x.get("next_page_params"):
+            break
+        nx = "?" + "&".join(f"{k}={'null' if v is None else v}" for k, v in x["next_page_params"].items())
+        nghi(stop, 1)
+    return L, time.time()
+
+
+class Dot:
+    """Mạng Polkadot và Kusama. Node đọc được số dư ở khối cũ nhưng không có danh sách ví lớn: danh sách đầu nằm trong bộ dựng sẵn,
+    mỗi lượt chạy quét thêm một phần trong tổng số tài khoản để bắt ví lớn mới. Số dư gồm cả phần đang stake."""
+    ACC = "0x26aa394eea5630e07c48ae0c9558cef7b99d880ec681799c0cf30e8886371da9"
+    NOW = "0xf0c365c3cf59d671eb72da0e7a4113c49f1f0515f462cdcf84e0f1d6045dfcbb"
+
+    def __init__(self, host, dec, ss, low, step, part):
+        self.u, self.dec, self.ss, self.low, self.step, self.part = f"https://{host}", 10 ** dec, ss, low, step, part
+
+    def rpc(self, m, p):
+        for k in range(5):
+            r = ask(self.u, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p})
+            if r.get("result") is not None:
+                return r["result"]
+            time.sleep(1 + 2 * k)
+        raise RuntimeError(str(r.get("error"))[:60])
+
+    def val(self, v):
+        b = bytes.fromhex(v[2:]) if v else b"\0" * 48      # số dư tự do cộng phần đang giữ lại
+        return (int.from_bytes(b[16:32], "little") + int.from_bytes(b[32:48], "little")) / self.dec
+
+    def name(self, h):
+        b = bytes([self.ss]) + bytes.fromhex(h)
+        return to58(b + hashlib.blake2b(b"SS58PRE" + b).digest()[:2])
+
+    pub = staticmethod(lambda a: un58(a, 35)[1:33])
+
+    def key(self, a):
+        b = self.pub(a)
+        return self.ACC + hashlib.blake2b(b, digest_size=16).hexdigest() + b.hex()
+
+    def scan(self, h, a):
+        """Ví từ mức `low` trở lên trong nhóm khóa bắt đầu bằng byte a."""
+        pre, out = f"{self.ACC}{a:02x}", {}
+        s = pre
+        while True:
+            K = self.rpc("state_getKeysPaged", [pre, 1000, s, h])
+            if K:
+                for k, v in self.rpc("state_queryStorageAt", [K, h])[0]["changes"]:
+                    if v and (x := self.val(v)) >= self.low:
+                        out[self.name(k[-64:])] = x
+            if len(K) < 1000:
+                return out
+            s = K[-1]
+
+    def more(self, o):
+        """Quét tiếp một phần danh sách tài khoản, chạy ở mọi lượt."""
+        h, W = self.rpc("chain_getFinalizedHead", []), o.setdefault("big", [])
+        for _ in range(self.part):
+            p = o["sc"] = (o.get("sc", -1) + 1) % 256
+            W += sorted(set(self.scan(h, p)) - set(W))
+
+    def wallets(self, o):
+        h, K, W = self.rpc("chain_getFinalizedHead", []), o.setdefault("k", {}), o.get("big", [])
+        for a in W:                                        # tài khoản của mạng: kho bạc, bể stake, cầu nối sang mạng con
+            if self.pub(a)[:4] in (b"modl", b"para", b"sibl"):
+                K[a] = "hd"
+        V = {}
+        for i in range(0, len(W), 500):
+            B = {self.key(a): a for a in W[i:i + 500]}
+            V.update({B[k]: self.val(v) for k, v in self.rpc("state_queryStorageAt", [list(B), h])[0]["changes"]})
+        return dict(sorted(V.items(), key=lambda z: -z[1])[:1300])
+
+    def last(self, days):
+        num = lambda h: int(self.rpc("chain_getHeader", [h])["number"], 16)
+        def when(n):
+            return int.from_bytes(bytes.fromhex(self.rpc("state_getStorage", [self.NOW, self.rpc("chain_getBlockHash", [n])])[2:]), "little") / 1000
+        n = num(self.rpc("chain_getFinalizedHead", []))
+        t, out = when(n), {}
+        for d in sorted(days, reverse=True):
+            e = (d + 1) * DAY
+            n = RK.end_block(e, when, n - max(1, round((t - e) / self.step)), self.step)
+            out[d], t = n, e
+        return out
+
+    def read(self, o, A, days, stop, n=3):
+        E = {d: self.rpc("chain_getBlockHash", [b]) for d, b in self.last(days).items()}
+
+        def f(j):
+            d, B = j
+            if stop.is_set():
+                raise InterruptedError
+            return d, {B[k]: self.val(v) for k, v in self.rpc("state_queryStorageAt", [list(B), E[d]])[0]["changes"]}
+        out = {a: {} for a in A}
+        with ThreadPoolExecutor(n) as x:
+            for d, R in x.map(f, [(d, {self.key(a): a for a in A[i:i + 500]}) for d in days for i in range(0, len(A), 500)]):
+                for a, v in R.items():
+                    out[a][d] = v
+        if any(len(r) != len(days) for r in out.values()):
+            raise ValueError("thiếu số dư")
+        return out
+
+
+def fil(o, stop):
+    """Filecoin: danh sách ví lớn của Filfox."""
+    L, K, T = {}, o.setdefault("k", {}), {}
+    for i in range(14):
+        for z in ask(f"https://filfox.info/api/v1/rich-list?pageSize=100&page={i}")["richList"]:
+            L[z["address"]] = int(z["balance"]) / 1e18
+            T[z["address"]] = (z.get("tag") or {}).get("name") or ""
+            if z["actor"] in ("evm", "paymentchannel", "storageminer", "miner") or re.fullmatch(r"f0\d{1,3}", z["address"]):
+                K[z["address"]] = "hd"
+        nghi(stop, .3)
+    note(o, T)
+    return L, time.time()
+
+
 def day_of(s):
     import calendar
     return calendar.timegm(time.strptime(s[:19], "%Y-%m-%dT%H:%M:%S")) // DAY
@@ -557,11 +761,16 @@ LISTS = [
     [("qtum", qtum, I("Qtum.info", "https://qtum.info", "https://qtum.info/address/"))],
     [("zelcash", flux, I("Flux Explorer", "https://explorer.runonflux.io", "https://explorer.runonflux.io/address/"))],
     [("qubic-network", qubic, I("Qubic", "https://qubic.org", "https://explorer.qubic.org/network/address/"))],
+    [("filecoin", fil, I("Filfox", "https://filfox.info", "https://filfox.info/address/"))],
+    [("flare-networks", flr, I("Flare Explorer", "https://flare-explorer.flare.network", "https://flare-explorer.flare.network/address/"))],
     [("rif-token", rif, I("Blockscout", "https://rootstock.blockscout.com", "https://rootstock.blockscout.com/address/"))],
 ]
 PAST = [("ripple", Xrp, 180, I("XRPSCAN", "https://xrpscan.com", "https://xrpscan.com/account/")),
         ("tezos", Xtz, 180, I("TzKT", "https://tzkt.io", "https://tzkt.io/")),
-        ("hedera-hashgraph", Hbar, 45, I("Hedera Mirror Node", "https://hedera.com", "https://hashscan.io/mainnet/account/"))]
+        ("hedera-hashgraph", Hbar, 45, I("Hedera Mirror Node", "https://hedera.com", "https://hashscan.io/mainnet/account/")),
+        ("avalanche-2", lambda: Evm("https://api.avax.network/ext/bc/C/rpc", avax, 1.11), 180, I("Routescan", "https://routescan.io", "https://snowtrace.io/address/")),
+        ("polkadot", lambda: Dot("polkadot-asset-hub-rpc.polkadot.io", 10, 0, 500, 2.03, 1), 180, I("Polkadot", "https://polkadot.com", "https://assethub-polkadot.subscan.io/account/")),
+        ("kusama", lambda: Dot("kusama-asset-hub-rpc.polkadot.io", 12, 2, 300, 2.1, 4), 180, I("Kusama", "https://kusama.network", "https://assethub-kusama.subscan.io/account/"))]
 # coin có từ 60% nguồn cung nằm trên Solana
 SOL = {"pump-fun": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
        "jupiter-exchange-solana": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
@@ -614,11 +823,11 @@ def curve(a):
 B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
-def un58(s):
+def un58(s, size=32):
     n = 0
     for c in s:
         n = n * 58 + B58.index(c)
-    return n.to_bytes(32, "big")
+    return n.to_bytes(size, "big")
 
 
 def to58(b):
@@ -837,6 +1046,8 @@ class Job:
             pass
         except Exception as e:
             self.err.append(f"{i}: {type(e).__name__} {str(e)[:50]}")
+        if o.get("tam") and i not in self.new:             # đọc dở: giữ phần đã có cho lượt sau
+            self.st.setdefault(i, {})["tam"] = o["tam"]
 
     def lists(self, g):
         for i, f, _ in g:
@@ -864,6 +1075,9 @@ class Job:
         days = [d for d in days if d >= hi - 7]                      # lịch sử xa nằm trong bộ dựng sẵn, ở đây chỉ bù tuần gần nhất
         if days:
             self.guard(i, lambda o: past(o, S(), days, self.stop))
+        s = S()
+        if hasattr(s, "more") and not self.stop.is_set():
+            self.guard(i, s.more)
 
     def finish(self, tokens, out_dir, say, wait=25):
         t0 = time.time()
