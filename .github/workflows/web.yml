@@ -4,34 +4,44 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "7,37 * * * *"
-permissions: {contents: read, pages: write, id-token: write}
+permissions: {contents: read, pages: write, id-token: write, actions: read}
 concurrency: {group: pages, cancel-in-progress: false}
 jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}"}
-    outputs: {sl: "${{ steps.sl.outputs.co }}"}
+    outputs: {sl: "${{ steps.sl.outputs.co }}", nhanh: "${{ steps.nhanh.outputs.co }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
+      # Chỉ sửa giao diện thì dùng lại số liệu của bản trước, đăng trong khoảng một phút; không chắc thì chạy đầy đủ
+      - id: nhanh
+        if: github.event_name == 'push'
+        run: python nhanh.py
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
       - uses: actions/cache/restore@v4
+        if: steps.nhanh.outputs.co != '1'
         with: {path: cache, key: "radar-${{ github.run_id }}", restore-keys: radar-}
-      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near tests.test_chup
+      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near tests.test_chup tests.test_nhanh
       # Bộ nhớ đệm bị xóa hay hỏng thì lấy lại lịch sử từ bản sao lưu gần nhất; không lấy được thì dừng, lượt sau thử lại
-      - run: python sao_luu.py lay
+      - if: steps.nhanh.outputs.co != '1'
+        run: python sao_luu.py lay
         env: {GITHUB_TOKEN: "${{ github.token }}"}
       - run: python bai.py
       # Lỗi nguồn dữ liệu thì dừng ở đây, trang đang chạy giữ nguyên bản trước
-      - run: python collect.py
+      - if: steps.nhanh.outputs.co != '1'
+        run: python collect.py
         env: {SOSOVALUE_KEY: "${{ secrets.SOSOVALUE_KEY }}", GITHUB_TOKEN: "${{ github.token }}", ETHPLORER_KEY: "${{ secrets.ETHPLORER_KEY }}", HELIUS_KEY: "${{ secrets.HELIUS_KEY }}", GEMINI_KEY: "${{ secrets.GEMINI_KEY }}"}
       # Cảnh báo Telegram, chỉ chạy khi có secret TELEGRAM_TOKEN; lỗi ở đây không chặn việc cập nhật trang
-      - run: python alerts.py
+      - if: steps.nhanh.outputs.co != '1'
+        run: python alerts.py
         continue-on-error: true
         env: {TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}", WATCH: "${{ vars.WATCH }}"}
       # Mỗi ngày một gói lịch sử, việc đưa lên nằm ở job luu
       - id: sl
+        if: steps.nhanh.outputs.co != '1'
         continue-on-error: true
         run: python sao_luu.py goi goi-sao-luu
         env: {GITHUB_TOKEN: "${{ github.token }}"}
@@ -40,10 +50,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with: {name: goi-sao-luu, path: goi-sao-luu, retention-days: 1, compression-level: 0}
       # Giữ phần đã tải kể cả khi hỏng giữa chừng, lần sau khỏi tải lại từ đầu
-      - if: always()
+      - if: always() && steps.nhanh.outputs.co != '1'
         uses: actions/cache/save@v4
         with: {path: cache, key: "radar-${{ github.run_id }}-${{ github.run_attempt }}"}
       - uses: actions/upload-artifact@v4
+        if: steps.nhanh.outputs.co != '1'
         continue-on-error: true
         with: {name: so-tin-hieu, path: web/data/so, retention-days: 3}
       - uses: actions/upload-pages-artifact@v3
@@ -60,6 +71,7 @@ jobs:
   # Bản sao sổ tín hiệu ở nhánh riêng, chỉ ghi thêm. Quyền ghi nằm ở đây, phần tải số liệu không có quyền này
   so:
     needs: web
+    if: needs.web.outputs.nhanh != '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     continue-on-error: true

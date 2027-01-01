@@ -1,4 +1,4 @@
-"""Ví NEAR gốc: 200 tài khoản stake nhiều nhất nắm thêm hay bớt bao nhiêu mỗi ngày.
+"""Ví NEAR gốc: 1.000 tài khoản stake nhiều nhất nắm thêm hay bớt bao nhiêu mỗi ngày.
 
 Danh sách lấy từ mọi bể stake (FastNEAR), mỗi tuần một lần. Lịch sử lấy từ NearBlocks (miễn phí, chậm), nên đọc dần
 trong một luồng riêng, chạy cùng lúc với phần còn lại của collect.py và dừng khi phần kia xong.
@@ -19,11 +19,11 @@ from pathlib import Path
 DAY, E0 = 86400, date(1970, 1, 1)
 RPC, API = "https://free.rpc.fastnear.com", "https://api.nearblocks.io/v3/accounts/"
 START = (date(2026, 10, 2) - E0).days     # ngày đầu của bộ dựng sẵn
-HIST, TOP, REDO, FRESH = 180, 200, 2, 7   # số ngày giữ, số ví, số ngày cuối đọc lại, số ngày làm mới danh sách
+HIST, TOP, CORE, REDO, FRESH = 180, 1000, 200, 2, 7   # số ngày giữ, số ví, số ví đầu luôn đọc trước, số ngày cuối đọc lại, số ngày làm mới danh sách
 BIG = .0005                               # một ví đổi từ 0,05% nguồn cung trong một ngày: tách riêng, vì dễ là chuyển ví
 FULL = .95                                # ngày nào chưa đủ 95% số ví thì để trống
 LIQUID = {"meta-pool.near", "linear-protocol.near", "lst.rhealab.near"}   # hợp đồng stake hộ nhiều người, không phải một chủ
-GR = ((1, 100), (101, 200))
+GR = ((1, 100), (101, 200), (201, 500), (501, 1000))
 
 
 def num(s):
@@ -125,22 +125,29 @@ def stakers(stop, call=call):
 
 
 def chart(st, sup, today):
-    """Gói số cho trang, cùng dạng với rank.chart. x là khoản chuyển rất lớn, không cộng vào n."""
+    """Gói số cho trang, cùng dạng với rank.chart. x là khoản chuyển rất lớn, không cộng vào n.
+    Ngày cuối tính theo nhóm đầu. Nhóm sau đọc chậm hơn: chưa đủ ví thì chưa hiện, ngày nào chưa đọc tới thì để trống."""
     L, F = st["l"]["w"], st["f"]
-    A = [a for a, _ in L if a in F]
-    if len(A) < TOP * .9 or not sup:
-        return {}
     d0 = max(START, today - HIST)
-    end = next((d for d in range(today - 1, d0, -1) if sum(F[a]["t"] >= d for a in A) >= FULL * len(A)), None)
-    if end is None:
+
+    def last(lo, hi):
+        g = [a for a, _ in L[lo - 1:hi]]
+        if len(g) < (hi - lo + 1) * .9 or sum(a in F for a in g) < FULL * len(g):
+            return None
+        return next((d for d in range(today - 1, d0, -1) if sum(a in F and F[a]["t"] >= d for a in g) >= FULL * len(g)), None)
+    end = last(1, CORE)
+    E = {k: end if k[1] <= CORE else last(*k) for k in GR}
+    if not sup or not end:
         return {}
+    show = [k for k in GR if E[k]]
+    A = [(a, b) for lo, hi in show for a, b in L[lo - 1:hi] if a in F]
     n, seen, G, B, top = end - d0 + 1, [], [], [], [None] * (end - d0 + 1)
-    for lo, hi in GR:
+    for lo, hi in show:
         s, x = [0.] * n, [0.] * n
         for a, _ in L[lo - 1:hi]:
             for d, v in F.get(a, {"d": {}})["d"].items():
                 i = int(d) - d0
-                if not 0 <= i < n:
+                if not 0 <= i < n or int(d) > E[lo, hi]:
                     continue
                 if abs(v) >= BIG * sup:
                     x[i] += v
@@ -149,14 +156,14 @@ def chart(st, sup, today):
                     s[i] += v
                     if lo == 1 and abs(v) > abs(top[i][1] if top[i] else 0):
                         top[i] = [a, float(f"{v:.5g}")]
-        G.append({"k": [lo, hi], "n": [float(f"{v:.6g}") for v in s], "x": [float(f"{v:.6g}") for v in x]})
+        G.append({"k": [lo, hi], **{q: [float(f"{v:.6g}") if d0 + i <= E[lo, hi] else None for i, v in enumerate(z)] for q, z in (("n", s), ("x", x))}})
     for t in top:
         if t:
             if t[0] not in seen:
                 seen.append(t[0])
             t[0] = seen.index(t[0])
     return {"d0": d0, "g": G, "t": top, "a": seen, "bl": sorted(B, key=lambda b: -abs(b[1]))[:60],
-            "stk": [len(A), round(sum(b for a, b in L if a in F) / sup * 100, 1)]}
+            "stk": [len(A), round(sum(b for _, b in A) / sup * 100, 1)]}
 
 
 class Job:
@@ -179,12 +186,13 @@ class Job:
         hi = today - 1 if now % DAY > 6 * 3600 else today - 2      # nguồn chốt số ngày hôm trước chậm vài giờ
         try:
             R = Reader(self.stop)
-            if today - st["l"]["t"] >= FRESH:
+            if today - st["l"]["t"] >= FRESH or len(st["l"]["w"]) < TOP:
                 try:
                     st["l"] = {"t": today, "w": stakers(self.stop)}
                 except (OSError, ValueError, KeyError) as e:
                     self.note = f"danh sách: {type(e).__name__} {str(e)[:50]}"
-            for a, _ in sorted(st["l"]["w"], key=lambda w: st["f"].get(w[0], {"t": 0})["t"]):
+            W = [a for a, _ in st["l"]["w"]]
+            for a in sorted(W[:CORE], key=lambda a: st["f"].get(a, {"t": 0})["t"]) + sorted(W[CORE:], key=lambda a: st["f"].get(a, {"t": 0})["t"]):
                 o = st["f"].get(a)
                 if o and o["t"] >= hi:
                     continue
@@ -222,4 +230,4 @@ class Job:
                 G = json.loads(g.read_text("utf-8"))
                 G["h"]["near"] = [0, len(x.get("x", [])), 0, len(r["g"][0]["n"])]
                 g.write_text(json.dumps(G, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
-        say(f"  ví NEAR: đọc thêm {self.done} ví, {len(r['g'][0]['n']) if r else 0} ngày đủ số" + (f"; {self.note}" if self.note else ""))
+        say(f"  ví NEAR: đọc thêm {self.done} ví, có {len(st['f'])}/{len(st['l']['w'])} ví, {len(r['g'][0]['n']) if r else 0} ngày đủ số" + (f"; {self.note}" if self.note else ""))

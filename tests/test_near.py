@@ -46,6 +46,16 @@ class Near(unittest.TestCase):
         self.assertEqual(r["bl"], [[T - 3, 6000, "w0"]])
         self.assertEqual((r["stk"][0], len(r["t"]), len(r["g"][0]["n"])), (200, 60, 60))
 
+    def test_lower_groups_wait_for_their_wallets(self):
+        s = self.state()
+        s["l"]["w"] += [[f"v{i}", 500 - i] for i in range(800)]
+        self.assertEqual([g["k"] for g in N.chart(s, 1e7, T)["g"]], [[1, 100], [101, 200]])       # chưa đọc ví nào của nhóm sau
+        s["f"].update({f"v{i}": {"t": T - 1 - (i < 60), "d": {str(T - 1): 1, str(T - 2): 2}} for i in range(300)})
+        r = N.chart(s, 1e7, T)
+        self.assertEqual([g["k"] for g in r["g"]], [[1, 100], [101, 200], [201, 500]])
+        self.assertEqual((r["g"][2]["n"][-2:], r["g"][0]["n"][-1]), ([600, None], 1000))           # ngày cuối mới có 80% số ví
+        self.assertEqual(r["stk"][0], 500)
+
     def test_unfinished_day_is_hidden(self):
         self.assertEqual(len(N.chart(self.state(11), 1e7, T)["g"][0]["n"]), 59)
         self.assertEqual(len(N.chart(self.state(9), 1e7, T)["g"][0]["n"]), 60)
