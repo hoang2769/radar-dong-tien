@@ -205,7 +205,8 @@ def evidence(t, s, ps, oc, wal, unlock, rank=None, sup=None, coh=None, known=Fal
         q = (n - m if one else n) / sup * 100
         add("vi", sign(q, .2), f"100 ví lớn nhất {'nắm thêm' if q > 0 else 'nắm bớt'} {abs(q):.2f}% nguồn cung trong 30 ngày".replace(".", ",") + (", đã bỏ một ngày chuyển lớn bất thường" if one else ""))
     else:
-        add("vi", None, "Có số ví lớn nhưng chưa tách được ví sàn, nên không dùng để kết luận" if mixed else "Chưa đọc được số dư ví lớn của coin này")
+        add("vi", None, "Chỉ có số coin đang stake, nên không dùng để kết luận" if mixed == "sk" else
+            "Có số ví lớn nhưng chưa tách được ví sàn, nên không dùng để kết luận" if mixed else "Chưa đọc được số dư ví lớn của coin này")
     # 2. Nạp rút sàn, 7 ngày
     f = ((oc.get("flow") or {}).get("t") or {}).get(i)
     cyc = (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(i, ""))
@@ -539,7 +540,7 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=(), ranks=None, 
                        "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
                        "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else (((oc.get("flow") or {}).get("t", {}).get(t["id"]) or {}).get("cov") or (oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
         g, sp = (ranks or {}).get(t["id"]) or (None, None)
-        mixed = bool(g and g.get("nb") and not g["nb"]["e"])
+        mixed = "sk" if g and g.get("nb") and g["nb"].get("sk") else bool(g and g.get("nb") and not g["nb"]["e"])
         if mixed:         # nguồn không cho biết ví nào là ví sàn: đủ để xem, chưa đủ làm bằng chứng
             g = None
         x["bc"] = evidence(t, s, ps, oc, W, nx, g, sp or t["mc"] / t["p"], coh, bool(u), mixed)

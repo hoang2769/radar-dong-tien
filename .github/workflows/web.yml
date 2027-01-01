@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: {name: github-pages, url: "${{ steps.d.outputs.page_url || steps.d2.outputs.page_url }}"}
-    outputs: {sl: "${{ steps.sl.outputs.co }}", nhanh: "${{ steps.nhanh.outputs.co }}"}
+    outputs: {stake: "${{ steps.stake.outputs.stake }}", sl: "${{ steps.sl.outputs.co }}", nhanh: "${{ steps.nhanh.outputs.co }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,10 @@ jobs:
       - uses: actions/cache/restore@v4
         if: steps.nhanh.outputs.co != '1'
         with: {path: cache, key: "radar-${{ github.run_id }}", restore-keys: radar-}
-      - run: python -m unittest tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near tests.test_chup tests.test_nhanh
+      - uses: actions/cache/restore@v4
+        if: steps.nhanh.outputs.co != '1'
+        with: {path: cache_stake, key: "stake-${{ github.run_id }}", restore-keys: stake-}
+      - run: python -m unittest tests.test_stake tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near tests.test_chup tests.test_nhanh
       # Bộ nhớ đệm bị xóa hay hỏng thì lấy lại lịch sử từ bản sao lưu gần nhất; không lấy được thì dừng, lượt sau thử lại
       - if: steps.nhanh.outputs.co != '1'
         run: python sao_luu.py lay
@@ -39,6 +42,10 @@ jobs:
         run: python alerts.py
         continue-on-error: true
         env: {TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}", WATCH: "${{ vars.WATCH }}"}
+      - id: stake
+        if: steps.nhanh.outputs.co != '1'
+        continue-on-error: true
+        run: python stake.py can >> "$GITHUB_OUTPUT"
       # Mỗi ngày một gói lịch sử, việc đưa lên nằm ở job luu
       - id: sl
         if: steps.nhanh.outputs.co != '1'
@@ -68,6 +75,22 @@ jobs:
       - id: d2
         if: steps.d.outcome == 'failure'
         uses: actions/deploy-pages@v4
+  # SOL đang stake: mỗi ngày một lần sau nửa đêm UTC, khoảng 7 phút, chạy sau khi trang đã đăng xong
+  stake:
+    needs: web
+    if: needs.web.outputs.stake == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache/restore@v4
+        with: {path: cache_stake, key: "stake-${{ github.run_id }}", restore-keys: stake-}
+      - run: python stake.py
+      - uses: actions/cache/save@v4
+        with: {path: cache_stake, key: "stake-${{ github.run_id }}-${{ github.run_attempt }}"}
   # Bản sao sổ tín hiệu ở nhánh riêng, chỉ ghi thêm. Quyền ghi nằm ở đây, phần tải số liệu không có quyền này
   so:
     needs: web

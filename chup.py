@@ -166,6 +166,14 @@ def chart(o, sup, info):
             "nb": {"n": len(ok), "p": round(sum(now_[a] for a in ok) / sup * 100, 1), "e": sum(kind(o, a) == "san" for a in top), "m": sum(kind(o, a) == "nh" for a in top), **info}}
 
 
+def bolai(a, b):
+    """Lãi stake tự cộng vào số dư, gần như cùng một tỷ lệ cho mọi người. Lấy mức giữa của các ví chỉ nhích lên rất nhẹ làm lãi rồi trừ đi;
+    phần còn lại nhỏ hơn chính mức lãi đó thì coi là ví đứng yên."""
+    L = sorted(r for w in a if a[w] > 0 and 0 < (r := b[w] / a[w] - 1) < .002)
+    m = L[len(L) // 2] if len(L) >= 50 else 0
+    return {w: a[w] if abs(v := b[w] - a[w] * (1 + m)) <= a[w] * max(m, 2e-5) else a[w] + v for w in b}
+
+
 def kind(o, a):
     """'' là ví riêng, 'san' ví sàn, 'hd' hợp đồng hoặc ví của dự án, 'nh' ví đứng đầu ở nhiều coin. '?' chưa biết: chưa cộng."""
     return o.get("k", {}).get(a, "?" if o.get("ask") else "")
@@ -516,8 +524,8 @@ RONG = re.compile(r"0x(00{20,}.*|20{30,}.*|010{30,}.*|(f|d|e){38,}.*|0{30,}dead)
 class Evm:
     """Coin gốc của mạng kiểu Ethereum. Node còn nhớ khối cũ nên đọc đúng số dư ở khối cuối mỗi ngày, cả danh sách trong một lượt hỏi."""
 
-    def __init__(self, rpc, rich, step, size=1400):
-        self.u, self.rich, self.step, self.size = rpc, rich, step, size
+    def __init__(self, rpc, rich, step, size=1400, code=None, san=()):
+        self.u, self.rich, self.step, self.size, self.code, self.san = rpc, rich, step, size, code or rpc, san
 
     def rpc(self, m, p):
         for k in range(5):
@@ -544,10 +552,12 @@ class Evm:
         for a in L:
             if RONG.fullmatch(a):
                 K[a] = "hd"
+            elif a in self.san:
+                K[a] = "san"
         N = [a for a in L if a not in K]
         for i in range(0, len(N), 20):
             try:
-                X = ask(self.u, [{"jsonrpc": "2.0", "id": j, "method": "eth_getCode", "params": [a, "latest"]} for j, a in enumerate(N[i:i + 20])])
+                X = ask(self.code, [{"jsonrpc": "2.0", "id": j, "method": "eth_getCode", "params": [a, "latest"]} for j, a in enumerate(N[i:i + 20])])
                 for z in X:                                # 0xef0100 là ví thường có gắn lệnh, không phải hợp đồng
                     c = z["result"]
                     K[N[i + z["id"]]] = "" if c == "0x" or c.startswith("0xef0100") else "hd"
@@ -574,16 +584,22 @@ class Evm:
         return out
 
 
-def avax(o):
+def avax(o, chain=43114):
     """Danh sách của Routescan: 100 ví một trang."""
     L, nx = {}, ""
     for _ in range(13):
-        x = ask("https://api.routescan.io/v2/network/mainnet/evm/43114/addresses?sort=balance,desc&limit=100" + nx)
+        x = ask(f"https://api.routescan.io/v2/network/mainnet/evm/{chain}/addresses?sort=balance,desc&limit=100{nx}")
         L.update({z["address"].lower(): int(float(z["balance"])) / 1e18 for z in x["items"]})
         if not x["link"].get("nextToken"):
             break
         nx = "&next=" + urllib.parse.quote(x["link"]["nextToken"])
     return L
+
+
+def eth():
+    """Ethereum. ETH đem đi stake nằm chung trong một hợp đồng, không biết của ai, nên chỉ có ETH để trong ví."""
+    X = json.loads(Path(__file__).with_name("exchange_wallets.json").read_text("utf-8"))
+    return Evm(RK.NODE["ethereum"], lambda o: avax(o, 1), 12, code="https://ethereum-rpc.publicnode.com", san={a.lower() for L in X.values() if isinstance(L, list) for a in L})
 
 
 def flr(o, stop):
@@ -780,6 +796,7 @@ PAST = [("ripple", Xrp, 180, I("XRPSCAN", "https://xrpscan.com", "https://xrpsca
         ("tezos", Xtz, 180, I("TzKT", "https://tzkt.io", "https://tzkt.io/")),
         ("hedera-hashgraph", Hbar, 45, I("Hedera Mirror Node", "https://hedera.com", "https://hashscan.io/mainnet/account/")),
         ("avalanche-2", lambda: Evm("https://api.avax.network/ext/bc/C/rpc", avax, 1.11), 180, I("Routescan", "https://routescan.io", "https://snowtrace.io/address/", st=1)),
+        ("ethereum", eth, 180, I("Routescan", "https://routescan.io", "https://etherscan.io/address/", st=1)),
         ("polkadot", lambda: Dot("polkadot-asset-hub-rpc.polkadot.io", 10, 0, 40000, 2.03, 1), 180, I("Polkadot", "https://polkadot.com", "https://assethub-polkadot.subscan.io/account/")),
         ("kusama", lambda: Dot("kusama-asset-hub-rpc.polkadot.io", 12, 2, 300, 2.1, 4), 180, I("Kusama", "https://kusama.network", "https://assethub-kusama.subscan.io/account/"))]
 # coin có từ 60% nguồn cung nằm trên Solana
@@ -821,6 +838,7 @@ SOL = {"pump-fun": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
        "bonfida": "EchesyfXePKdLtoiZSL8pBe8Myagyy8ZRqsACNCFGnvp",
        "goatseus-maximus": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump"}
 INFO = {i: I("Solana", "https://solana.com", "https://solscan.io/account/") for i in SOL} | {i: x for g in LISTS for i, _, x in g} | {i: x for i, _, _, x in PAST}
+INFO["solana"] = I("Solana", "https://solana.com", "https://solscan.io/account/", sk=1)    # chỉ có SOL đang stake, do stake.py chụp
 
 
 def curve(a):
@@ -1016,6 +1034,8 @@ def settle(o, sup, today):
     for d in o.get("D", []):
         if d - 1 in o["D"] and str(d) not in R and d < today:
             a, b = pair(o, d)
+            if o.get("lai"):
+                b = bolai(a, b)
             R[str(d)] = day(a, b, {w for w in a if not kind(o, w)}, BIG * sup)
     o["R"] = {d: r for d, r in R.items() if int(d) >= today - HIST}
     if o.get("D"):
@@ -1038,12 +1058,25 @@ class Job:
                     self.st[i].update(v=o["v"], R={**{d: r for d, r in self.st[i].get("R", {}).items() if int(d) >= a}, **R})
                 else:                                      # ngày web tự đọc được giữ nguyên, bộ dựng sẵn chỉ bù ngày thiếu
                     self.st[i]["R"] = {**o.get("R", {}), **self.st[i].get("R", {})}
+        p = cache.parent / "cache_stake" / "sol.json"
+        if seed and p.exists():
+            self.stake(json.loads(p.read_text("utf-8")))
         self.th = [threading.Thread(target=self.lists, args=(g,), daemon=True) for g in LISTS] + [threading.Thread(target=self.olds, args=p[:3], daemon=True) for p in PAST]
         self.th.append(threading.Thread(target=Sol(self).run, daemon=True))
         S = json.loads(Path(__file__).with_name("vi_san.json").read_text("utf-8"))
         for i in ("algorand", "aptos"):                    # hai nguồn này không ghi tên ví sàn: dùng danh sách các sàn tự công bố
             if i in self.st:
                 self.st[i]["k"] = {**self.st[i].get("k", {}), **{a: "san" for a in self.st[i].get("w", {}) if a in S}}
+
+    def stake(self, x):
+        """Lần chụp SOL đang stake do stake.py để lại."""
+        if x["d"] in self.st.get("solana", {}).get("D", []):
+            return
+
+        def go(o):
+            put(o, x["d"], x["w"])
+            o["lai"], o["k"] = 1, {**o.get("k", {}), **x["k"]}
+        self.guard("solana", go)
 
     def start(self):
         for t in self.th:
