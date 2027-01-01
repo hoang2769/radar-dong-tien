@@ -187,7 +187,7 @@ def accum(t, ps, oc, w, unlock):
     return ph, ev
 
 
-def evidence(t, s, ps, oc, wal, unlock, rank=None, sup=None, coh=None, known=False):
+def evidence(t, s, ps, oc, wal, unlock, rank=None, sup=None, coh=None, known=False, mixed=False):
     """Bảng bằng chứng: bảy số liệu, mỗi số liệu tự nói 1 (nghiêng gom), 0 (đứng giữa), −1 (nghiêng xả) hoặc None (chưa có số).
     Ba nhóm khác nguồn: ví trên blockchain (vi, san, ca), lệnh trên sàn (lenh, kl), giá và nguồn cung (gia, mk).
     Chỉ kết luận khi có từ bốn số liệu, chênh từ ba, ví cùng chiều, và có ít nhất hai nhóm nguồn cùng chiều.
@@ -205,7 +205,7 @@ def evidence(t, s, ps, oc, wal, unlock, rank=None, sup=None, coh=None, known=Fal
         q = (n - m if one else n) / sup * 100
         add("vi", sign(q, .2), f"100 ví lớn nhất {'nắm thêm' if q > 0 else 'nắm bớt'} {abs(q):.2f}% nguồn cung trong 30 ngày".replace(".", ",") + (", đã bỏ một ngày chuyển lớn bất thường" if one else ""))
     else:
-        add("vi", None, "Chưa đọc được số dư ví lớn của coin này")
+        add("vi", None, "Có số ví lớn nhưng chưa tách được ví sàn, nên không dùng để kết luận" if mixed else "Chưa đọc được số dư ví lớn của coin này")
     # 2. Nạp rút sàn, 7 ngày
     f = ((oc.get("flow") or {}).get("t") or {}).get(i)
     cyc = (oc.get("cycle") or {}).get({"bitcoin": "btc", "ethereum": "eth"}.get(i, ""))
@@ -238,7 +238,8 @@ def evidence(t, s, ps, oc, wal, unlock, rank=None, sup=None, coh=None, known=Fal
     if a is None or t.get("x"):
         add("lenh", None, "Coin không có trên Binance")
     else:
-        r = t["n"]["30"] / t["v"]["30"] * 100 if t["v"].get("30") else 0
+        n30, v30 = (t[k].get(30, t[k].get("30")) or 0 for k in ("n", "v"))      # lúc dựng web khóa là số, đọc lại từ tệp thì khóa là chữ
+        r = n30 / v30 * 100 if v30 else 0
         add("lenh", 1 if a >= 60 and r > 0 else -1 if a <= 40 and r < 0 else 0, f"{'Mua' if r > 0 else 'Bán'} chủ động nhiều hơn {abs(r):.1f}% khối lượng trong 30 ngày".replace(".", ","))
     # 5. Khối lượng dồn vào ngày tăng hay ngày giảm
     c, w = s["c"], s["v"]
@@ -538,9 +539,10 @@ def build(radar, S, oc, sup, led=None, dev=None, own=None, hold=(), ranks=None, 
                        "sp": [float(f"{x:.3g}") for x in s["c"][-91::3] if x],
                        "tr": trust(ph, ev, 7 if t["id"] in ("bitcoin", "ethereum") else (((oc.get("flow") or {}).get("t", {}).get(t["id"]) or {}).get("cov") or (oc.get("flow") or {}).get("cov7") or 0) / 24, led or {}, checks)}
         g, sp = (ranks or {}).get(t["id"]) or (None, None)
-        if g and g.get("nb") and not g["nb"]["e"]:         # nguồn không cho biết ví nào là ví sàn: đủ để xem, chưa đủ làm bằng chứng
+        mixed = bool(g and g.get("nb") and not g["nb"]["e"])
+        if mixed:         # nguồn không cho biết ví nào là ví sàn: đủ để xem, chưa đủ làm bằng chứng
             g = None
-        x["bc"] = evidence(t, s, ps, oc, W, nx, g, sp or t["mc"] / t["p"], coh, bool(u))
+        x["bc"] = evidence(t, s, ps, oc, W, nx, g, sp or t["mc"] / t["p"], coh, bool(u), mixed)
         w = ((own or {}).get(t["id"]) or {}).get("w")
         if w and w["n"] >= 5:                              # đủ 5 ngày mới tính là ví lớn đang gom thêm
             x["vi"] = w["d"]
@@ -596,6 +598,11 @@ def mau(tokens, tk):
 def back(st, today, tk):
     """Ghi chiều của bảy bằng chứng mỗi ngày, giữ 9 ngày; b7 là bảng của đúng 7 ngày trước, để thấy mục nào vừa đổi."""
     H = st.setdefault("bh", {})
+    if st.get("bhv") != 2:                                # dòng lệnh mua bán ghi trước ngày sửa lỗi luôn là 0: coi như không có số, để không báo nhầm là vừa đổi
+        for h in H.values():
+            for i, z in h.items():
+                h[i] = z[:3] + "?" + z[4:]
+        st["bhv"] = 2
     H[str(today)] = {i: "".join("?" if d is None else "0+-"[d] for _, d, _ in x["bc"][4]) for i, x in tk.items() if x.get("bc")}
     for d in [d for d in H if int(d) < today - 8]:
         del H[d]

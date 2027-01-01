@@ -100,6 +100,9 @@ class ViewTest(unittest.TestCase):
         rk = lambda x: {"g": [{"n": [x] * 30}]}
         e = lambda x, oc=oc, ps=dict(self.PS, ma=True, new_lo=False), **k: V.evidence(dict(t, **k), s, ps, oc, ({}, {}, {}), None, rk(x), 1e9)
         g = e(1e5)                                          # 0,3% nguồn cung
+        self.assertEqual(e(1e5, n={30: 5}, v={30: 100}), g)  # khóa là số (lúc dựng web) hay là chữ đều ra như nhau
+        self.assertIn("nhiều hơn 5,0%", g[4][3][2])
+        self.assertIn("ví sàn", V.evidence(t, s, self.PS, oc, ({}, {}, {}), None, mixed=True)[4][0][2])
         self.assertEqual((g[0], [d for _, d, _ in g[4]]), ("gom", [1, 1, 0, 1, 1, 1, 0]))
         self.assertEqual(e(-1e5)[0], "chua")                # ví lớn ngược chiều với nạp rút thì phe ví không nghiêng
         n = e(0, {})
