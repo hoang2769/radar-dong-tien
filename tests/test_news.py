@@ -50,18 +50,45 @@ class Kinds(unittest.TestCase):
         self.assertTrue(N.relevant("US Treasury finalizes rules for stablecoins", []))
 
 
+class Loc(unittest.TestCase):
+    def test_junk(self):
+        bo = ("Bitcoin battles for $50K as US stocks fall", "CryptoQuant says bitcoin price could hit $99,000 in 2027", "Zcash nears $1K, heads for back-to-back annual gains", "Would Bitcoin survive a zombie apocalypse? Big Questions",
+              "Best and worst crypto stocks of 2026", "Bitcoin price tests $49K as markets brace for Fed minutes", "Three ways crypto could deepen its ties with Wall Street", "XRP bulls eye $3", "Analysts say Solana is next", "Will Ether recover?", "Crypto's 2027 outlook: Bitcoin's recovery and stablecoins")
+        giu = ("Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026", "Mt. Gox Wallets Move $1.66 Billion in Bitcoin", "Coinbase confirms $87.5M loss from Christmas Day exploit", "Vietnam grants first crypto exchange license to SCEX",
+               "Strategy adds 2,500 BTC, but Bitcoin holdings per share fall 5%", "Bitcoin miner sells to $12 billion fund", "Tom Lee's Bitmine Hits 5% of Ethereum Supply With Latest ETH Purchase")
+        self.assertEqual([t for t in bo if not N.JUNK.search(t)], [])
+        self.assertEqual([t for t in giu if N.JUNK.search(t)], [])
+
+    def test_fed(self):
+        self.assertTrue(N.keep("Federal Reserve issues FOMC statement", "Fed", []))
+        self.assertFalse(N.keep("Minutes of the Board's discount rate meetings on October 19", "Fed", []))
+        self.assertFalse(N.keep("SEC Approves 2027 PCAOB Budget and Accounting Support Fee", "SEC", []))
+
+    def test_server_same_rules(self):
+        """Đoạn hướng dẫn dịch ở máy chủ phải giống ở đây, và máy chủ đọc đúng các báo này."""
+        w = (Path(N.__file__).parent / "maychu/worker.js").read_text("utf-8")
+        self.assertIn(N.PROMPT, w)
+        self.assertIn(N.CHECK, w)
+        for n, u in N.FEEDS:
+            self.assertIn(f"['{n}', '{u}'", w)
+
+
 class Merge(unittest.TestCase):
     def test_same_story(self):
         a = item("Aave approves up to $63M to settle Kelp exploit debt", ts=1000)
         b = item("Aave to settle $63M Kelp exploit debt after vote", "Decrypt", 5000)
         r = N.merge([b, a])
         self.assertEqual(len(r), 1)
-        self.assertEqual((r[0]["ts"], r[0]["more"][0][0]), (1000, "Decrypt"))     # giữ giờ của báo đăng trước
+        self.assertEqual((r[0]["ts"], r[0]["src"], r[0]["more"][0][0]), (1000, "Decrypt", "Cointelegraph"))     # giờ của báo đăng trước, tiêu đề của báo chắc hơn
         self.assertIn(["2 báo cùng đưa", 25], N.score(r[0], {})[1])
 
     def test_different(self):
-        r = N.merge([item("Bitcoin ETFs draw $282M on Christmas Eve"), item("Bitcoin ETFs extend recovery with $449M", "Decrypt", 2000), item("Old story about Aave hack", ts=3000), item("Bitcoin slips below $48K", ts=4000)])
-        self.assertEqual(len(r), 4)
+        L = [item("Bitcoin ETFs draw $282M on Christmas Eve", "CoinDesk"), item("Bitcoin ETFs extend recovery with $449M", "Decrypt", 2000), item("Old story about Aave hack", "The Block", 3000), item("Bitcoin slips below $48K", "SEC", 4000)]
+        self.assertEqual(len(N.merge(L)), 4)
+
+    def test_weak_alone_is_dropped(self):
+        """Cointelegraph đưa một mình thì không hiện."""
+        self.assertEqual(N.merge([item("Aave approves up to $63M to settle Kelp exploit debt")]), [])
 
     def test_notices_never_merge(self):
         r = N.merge([item("OKX to delist ACE spot trading pairs", "OKX", 1, on=0), item("Bitget to delist ACE spot trading pairs", "Bitget", 2, on=0)])
@@ -140,7 +167,7 @@ class Update(unittest.TestCase):
                "<item><title>Aave ad</title><link>https://a.b/press-release/2</link><pubDate>%s</pubDate></item><item><title>Aave bad</title><link>javascript:alert(1)</link><pubDate>%s</pubDate></item></channel></rss>") % ((formatdate(now),) * 3)
 
         def get(u):
-            if "cointelegraph" in u:
+            if "decrypt.co" in u:
                 return rss.encode()
             if "ticker/price" in u:
                 return json.dumps([{"symbol": "AAVEUSDT", "price": "102"}, {"symbol": "BTCUSDT", "price": "99"}])
@@ -163,13 +190,21 @@ class Update(unittest.TestCase):
             self.assertEqual(len(o["items"]), 1)
             x = o["items"][0]
             self.assertNotIn("vi", x)
+            may = {"tin": [{"u": "https://a.b/1", "ts": now, "t": x["o"], "src": "Decrypt", "vi": "Aave duyệt 63 triệu USD trả nợ vụ Kelp"}, {"u": "https://a.b/3", "ts": now - 99, "t": "Aave fixes outage", "src": "The Block", "vi": "Aave sửa lỗi 5 lần"}, {"u": "javascript:1", "ts": now, "t": "x", "src": "Fed"}], "src": {"The Block": {"ok": now * 1000}}}
+            N.may(d, lambda *a: None, lambda req, wait: json.dumps(may))
+            N._done.clear()
+            r = {q["u"]: q for q in N.update(T, d, d / "out", [], lambda *a: None, get, "")["items"]}
+            self.assertEqual(r["https://a.b/1"]["vi"], "Aave duyệt 63 triệu USD trả nợ vụ Kelp")
+            self.assertEqual((len(r), "vi" in r["https://a.b/3"]), (2, False))                 # bản dịch bịa con số thì không dùng
+            (d / "news_vi.json").unlink()
+            (d / "news_may.json").unlink()
             self.assertEqual((x["u"], x["r"]["aave"], x["b"]), ("https://a.b/1", [100.0, 102.0, 2.0], -1.0))
             it = [item(x["o"])]
             for k in range(2):
                 N.translate(it, {}, "k", d, lambda *a: None, call, nap=0)
             self.assertEqual(it[0]["vi"], "Aave duyệt 63 triệu USD trả nợ vụ Kelp")
             self.assertEqual(len(calls), 3)                                       # lần hai lấy từ kho, không gọi lại
-            self.assertEqual(N.by_coin(T, N.pull(get, d))["aave"][0], [now, x["o"], "https://a.b/1", "Cointelegraph"])
+            self.assertEqual(N.by_coin(T, N.pull(get, d))["aave"][0], [now, x["o"], "https://a.b/1", "Decrypt"])
 
 
 if __name__ == "__main__":

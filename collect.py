@@ -718,6 +718,7 @@ def build(limit):
         tmp.replace(OUT / name)
     try:
         import news
+        news.may(CACHE, say)
         news.update(tokens, CACHE, OUT, warn, say)
     except Exception as e:
         warn.append(f"Tin tức: không cập nhật được ({type(e).__name__}: {e}), dùng bản gần nhất")

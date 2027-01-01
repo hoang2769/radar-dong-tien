@@ -16,8 +16,12 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 DAY, KEEP, KEEP_EX = 86400, 14, 30                         # tin giữ 14 ngày, thông báo sàn thưa hơn nên giữ 30 ngày
-FEEDS = (("Cointelegraph", "https://cointelegraph.com/rss"), ("Decrypt", "https://decrypt.co/feed"),
-         ("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"))
+FEEDS = (("CoinDesk", "https://www.coindesk.com/arc/outboundfeeds/rss/"), ("The Block", "https://www.theblock.co/rss.xml"), ("Decrypt", "https://decrypt.co/feed"),
+         ("DL News", "https://www.dlnews.com/arc/outboundfeeds/rss/"), ("SEC", "https://www.sec.gov/news/pressreleases.rss"), ("Fed", "https://www.federalreserve.gov/feeds/press_monetary.xml"),
+         ("Cointelegraph", "https://cointelegraph.com/rss"))
+WEAK = {"Cointelegraph"}                                   # hay giật tít: chỉ dùng để đối chiếu, tin phải có nguồn khác cùng đưa mới hiện
+GOC = {"SEC", "Fed"}                                       # văn bản gốc của cơ quan Mỹ
+MAY, WEB = "https://kba-tro-ly.hoang2769.workers.dev/tin", "https://hoang2769.github.io"      # máy chủ riêng: đọc tin vài phút một lần và dịch sẵn
 BN = "https://data-api.binance.vision/api/v3"
 LLM = "https://generativelanguage.googleapis.com/v1beta"
 SEED = Path(__file__).resolve().parent / "news_vi_seed.json"
@@ -44,6 +48,18 @@ def _save(f, x):
 
 
 # ---------- Báo ----------
+def may(cache, say=print, call=None):
+    """Tin và bản dịch máy chủ riêng đã gom. Máy chủ nghỉ thì thôi, web tự đọc các báo như thường."""
+    try:
+        r = json.loads((call or _open)(urllib.request.Request(MAY, headers={"Origin": WEB, "User-Agent": "Mozilla/5.0 (compatible; rss-reader)"}), 40))
+        L = [x for x in r["tin"] if isinstance(x.get("t"), str) and re.match(r"https://", x.get("u") or "") and x.get("src") in {n for n, _ in FEEDS} and time.time() + 3600 > x["ts"] > time.time() - KEEP * DAY]
+    except Exception as e:
+        say(f"  Máy chủ tin: không đọc được ({getattr(e, 'code', None) or type(e).__name__})")
+        return
+    _save(cache / "news_may.json", {"L": L, "src": r.get("src", {})})
+    say(f"  Máy chủ tin: {len(L)} tin, {sum(bool(x.get('vi')) for x in L)} đã dịch; " + ", ".join(f"{k} {'được' if v.get('ok') else 'hỏng ' + str(v.get('ma') or '')}" for k, v in r.get("src", {}).items()))
+
+
 _done = {}                                                 # view.py và update() cùng cần tin, một lượt chạy chỉ tải một lần
 
 
@@ -53,14 +69,20 @@ def pull(get, cache):
     old = [x if len(x) > 4 else [*x, ""] for x in _load(f, [])]
     if now - _done.get(str(f), 0) < 900:
         return old
-    seen, ok = {x[2]: x for x in old}, {}
+    seen = {x[2]: x for x in old}
 
     def one(feed):
         try:
             return ET.fromstring(get(feed[1])).iter("item")
         except Exception:
             return None
-    with ThreadPoolExecutor(3) as ex:
+    M = _load(cache / "news_may.json", {"L": [], "src": {}})
+    for x in M["L"]:
+        if x["u"] not in seen:
+            seen[x["u"]] = row = [int(x["ts"]), x["t"][:180], x["u"], x["src"], str(x.get("cat") or "")[:120]]
+            old.append(row)
+    ok = {k: round(v["ok"] / 1000) for k, v in M["src"].items() if v.get("ok")}
+    with ThreadPoolExecutor(7) as ex:
         got = list(ex.map(one, FEEDS))
     for (name, _), items in zip(FEEDS, got):
         if items is None:
@@ -165,6 +187,13 @@ CRYPTO = re.compile(r"crypto|blockchain|token|stablecoin|\bDeFi\b|\bNFTs?\b|web3
 ROUND = re.compile(r"^Here.s what happened|Morning Minute|Hodler.s Digest|^(?:The |Decrypt.s )?(?:Year in|Top \d+|Best)\b|^The \d+ (?:most|best)|^(?:Five|\d+) of the|Things to know|of the Year\b|price (?:predictions?|analysis)|^\d+ (?:\w+ )?ways|^How |^Who |^What |^Why |^Every |^Welcome to|^From |opinion|year in review|\?$|Years Ago", re.I)
 
 
+# Giật tít, đoán giá, tin chỉ kể giá đang ở đâu (giá đã có sẵn trên web), xếp hạng, hỏi đáp: bỏ hẳn
+JUNK = re.compile(r"\bcould (?:hit|reach|rally|surge|soar|climb|fall|drop|crash|see)\b|\bprice (?:predict\w*|targets?|analysis|outlook|forecasts?|tests|jumps?|dips?|drops?|rises?|slides?|slumps?|surges?|rall\w+|falls?)\b|\b(?:bulls?|bears?|bullish|bearish)\b|\beye(?:s|ing)? \$|\bbattles? (?:for|to)\b"
+                  r"|\banalysts? (?:says?|predicts?|eyes?|warns?|sees?)\b|\btraders? (?:says?|eyes?|bets?|brace|watch|targets?)\b|here.?s (?:why|who|what|how)\b|\bbest and worst\b|winners and losers|resolutions\b|crystal ball|big questions|\?$|\bpoised\b|\b(?:soar|skyrocket|moonshot|parabolic|nosedive|bloodbath|carnage)\w*"
+                  r"|\b20\d\d outlook\b|\boutlook (?:for )?20\d\d|need to know|explained$|downside risk|\b(?:santa|christmas) rally\b|\b(?:breakout|death cross|golden cross|support level|resistance level)\b|\bshocking\b|\binsane\b|^(?:three|four|five|six|seven|ten|\d+) (?:ways|reasons|things|coins|tokens|altcoins)\b"
+                  r"|^(?:bitcoin|btc|ether|ethereum|eth|xrp|solana|sol|zcash|dogecoin)\b.{0,45}?\b(?:near|nears|at|to|above|below|around|tests|taps|hits|tops|reclaims?|retakes?|loses) \$\d[\d.,]*k?\b(?! ?(?:m|b|million|billion)\b)", re.I)
+
+
 def kind(title, cat=""):
     for k, rx in RULES:
         if rx.search(title):
@@ -174,6 +203,16 @@ def kind(title, cat=""):
 
 def relevant(title, cs):
     return bool(cs or CRYPTO.search(title))
+
+
+FOMC = re.compile(r"FOMC statement|minutes of the federal open market|economic projections|stablecoin|digital asset|emergency", re.I)
+
+
+def keep(title, src, cs):
+    """Tin có đáng đưa lên không: đúng chuyện crypto và không giật tít. Fed thì chỉ lấy quyết định lãi suất, biên bản họp và chuyện stablecoin."""
+    if src == "Fed":
+        return bool(FOMC.search(title))
+    return not JUNK.search(title) and (relevant(title, cs) or src in ("The Block", "CoinDesk") and kind(title) in ("hack", "mk"))
 
 
 UNIT = {"k": 1e3, "nghìn": 1e3, "ngàn": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6, "triệu": 1e6, "tr": 1e6, "b": 1e9, "bn": 1e9, "billion": 1e9, "tỷ": 1e9, "tỉ": 1e9,
@@ -242,12 +281,17 @@ def merge(items):
     for x in sorted(items, key=lambda x: x["ts"]):
         for y in reversed(out):
             if x["ts"] - y["ts"] <= 2 * DAY and not x.get("ru") and not y.get("ru") and "on" not in x and "on" not in y and same_story(x["t"], y["t"]):
-                y["more"].append([x["src"], x["u"], x["ts"]])
+                if y["src"] in WEAK and x["src"] not in WEAK:  # lấy tiêu đề và link của báo chắc hơn, giờ vẫn là giờ tin ra lần đầu
+                    z = {k: y[k] for k in ("src", "u", "ts", "t", "o")}
+                    y.update({k: x[k] for k in ("src", "u", "t", "o", "k")})
+                    y["more"].append([z["src"], z["u"], z["ts"]])
+                else:
+                    y["more"].append([x["src"], x["u"], x["ts"]])
                 y["c"] = list(dict.fromkeys(y["c"] + x["c"]))
                 break
         else:
             out.append(x)
-    return out
+    return [x for x in out if x["src"] not in WEAK]
 
 
 # ---------- Điểm ----------
@@ -272,6 +316,8 @@ def score(x, mc):
         w.append(["Số tiền từ $1 tỷ", 15])
     elif amt >= 5e7:
         w.append(["Số tiền từ $50 triệu", 10])
+    if x["src"] in GOC:
+        w.append(["Văn bản gốc của cơ quan Mỹ", 15])
     if x.get("on") == 0:
         w.append(["Sàn hủy niêm yết", 15])
     if x.get("on") in (0, 1):
@@ -510,6 +556,11 @@ def translate(items, names, key, cache, say, call=_open, budget=150, batch=20, n
     """Dịch các tiêu đề chưa có, theo lô. Đã dịch thì nhớ theo link, không dịch lại."""
     f = cache / "news_vi.json"
     kept = {**_load(SEED, {}), **_load(f, {})}
+    M = {x["u"]: x for x in _load(cache / "news_may.json", {"L": []})["L"] if x.get("vi")}
+    for x in items:                                        # máy chủ riêng đã dịch thì kiểm lại rồi dùng
+        m = M.get(x["u"])
+        if m and "on" not in x and m["t"] == x["o"] and kept.get(x["u"], {}).get("t") != x["o"] and (v := clean(x["o"], m)):
+            kept[x["u"]] = v
     todo = [x for x in items if "on" not in x and kept.get(x["u"], {}).get("t") != x["o"] and kept.get(x["u"], {}).get("n", 0) < 3]
     if key and todo:
         t0, mds, tries = time.time(), [], {}
@@ -568,10 +619,18 @@ def by_coin(tokens, rows, n=6):
     """Dạng cũ cho view.json: coin -> [[giờ, tiêu đề, link, báo]…]."""
     lex, out = lexicon(tokens), {}
     for x in rows:
+        if x[3] in WEAK or JUNK.search(x[1]):
+            continue
         for i in coins(x[1], lex):
             if len(out.setdefault(i, [])) < n:
                 out[i].append(x[:4])
     return out
+
+
+def luat(lex):
+    """Bộ luật lọc cho trang web, để tin máy chủ vừa gửi được lọc y như ở đây."""
+    return {"rx": lex[0].pattern.replace("(?P<", "(?<"), "own": lex[1], "rules": [[k, r.pattern] for k, r in RULES], "junk": JUNK.pattern, "round": ROUND.pattern, "crypto": CRYPTO.pattern,
+            "fomc": FOMC.pattern, "weak": sorted(WEAK), "goc": sorted(GOC), "stop": sorted(STOP), "base": BASE}
 
 
 def update(tokens, cache, out_dir, warn, say, get=fetch, key=None):
@@ -581,13 +640,14 @@ def update(tokens, cache, out_dir, warn, say, get=fetch, key=None):
         rows = pull(get, cache)
     except RuntimeError:
         rows = []
+    _save(out_dir / "tin_luat.json", luat(lex))
     items, skip = [], 0
     for ts, title, url, src, cat in rows:
         cs = coins(title, lex)
-        if not relevant(title, cs) and not (src == "Cointelegraph" and kind(title) in ("hack", "mk", "da")):
+        if not keep(title, src, cs):
             skip += 1
             continue
-        x = {"ts": ts, "t": title, "o": title, "u": url, "src": src, "k": kind(title, cat), "c": cs, "more": []}
+        x = {"ts": ts, "t": title, "o": title, "u": url, "src": src, "k": {"SEC": "pl", "Fed": "vm"}.get(src) or kind(title, cat), "c": cs, "more": []}
         if ROUND.search(title) or "Opinion" in cat or "Long Reads" in cat:
             x["ru"] = 1
         items.append(x)
