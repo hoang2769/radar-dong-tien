@@ -559,7 +559,7 @@ def models(key, call):
 def translate(items, names, key, cache, say, call=_open, budget=150, batch=20, nap=2):
     """Dịch các tiêu đề chưa có, theo lô. Đã dịch thì nhớ theo link, không dịch lại."""
     f = cache / "news_vi.json"
-    kept = {**_load(SEED, {}), **_load(f, {})}
+    kept = {**_load(f, {}), **_load(SEED, {})}                # bản dịch tay thắng bản máy dịch
     M = {x["u"]: x for x in _load(cache / "news_may.json", {"L": []})["L"] if x.get("vi")}
     for x in items:                                        # máy chủ riêng đã dịch thì kiểm lại rồi dùng
         m = M.get(x["u"])
