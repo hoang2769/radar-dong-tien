@@ -445,10 +445,19 @@ class Xrp:
     def one(self, a, E):
         """{ngày: số dư} cho mọi ngày trong E."""
         out, D = {}, sorted(E, reverse=True)
+        doc = lambda d: self.rpc("account_info", {"account": a, "ledger_index": E[d]})
         while D:
-            r = self.rpc("account_info", {"account": a, "ledger_index": E[D[0]]})
-            if r.get("error") == "actNotFound":
-                return {**out, **dict.fromkeys(D, 0)}
+            r = doc(D[0])
+            if r.get("error") == "actNotFound":            # chưa có ví, hoặc chủ đã xóa ví: còn ở ngày cũ nhất thì tìm ngày bị xóa
+                if len(D) == 1 or doc(D[-1]).get("error") == "actNotFound":
+                    return {**out, **dict.fromkeys(D, 0)}
+                i, j = 0, len(D) - 1                       # D[i] không còn ví, D[j] còn
+                while j - i > 1:
+                    m = (i + j) // 2
+                    i, j = (m, j) if doc(D[m]).get("error") == "actNotFound" else (i, m)
+                out.update(dict.fromkeys(D[:j], 0))
+                D = D[j:]
+                continue
             z = r["account_data"]
             same = [d for d in D if E[d] >= z["PreviousTxnLgrSeq"]] or D[:1]
             out.update(dict.fromkeys(same, int(z["Balance"]) / 1e6))
@@ -1022,6 +1031,11 @@ class Job:
             for i, o in json.loads(gzip.decompress(gz.read_bytes())).items():
                 if i not in self.st:
                     self.st[i] = o
+                elif o.get("v", 0) > self.st[i].get("v", 0):   # bản dựng lại đủ ví hơn: thay một lần các ngày cũ, ngày mới hơn giữ nguyên
+                    R, a = o["R"], min(map(int, o["R"]))
+                    for w, h in o.get("ex", {}).items():   # ví còn lớn mà danh sách của nguồn không có: theo dõi tiếp
+                        self.st[i].setdefault("w", {}).setdefault(w, h)
+                    self.st[i].update(v=o["v"], R={**{d: r for d, r in self.st[i].get("R", {}).items() if int(d) >= a}, **R})
                 else:                                      # ngày web tự đọc được giữ nguyên, bộ dựng sẵn chỉ bù ngày thiếu
                     self.st[i]["R"] = {**o.get("R", {}), **self.st[i].get("R", {})}
         self.th = [threading.Thread(target=self.lists, args=(g,), daemon=True) for g in LISTS] + [threading.Thread(target=self.olds, args=p[:3], daemon=True) for p in PAST]

@@ -1,4 +1,4 @@
-import base64, json, tempfile, threading, time, unittest
+import base64, gzip, json, tempfile, threading, time, unittest
 from pathlib import Path
 
 import chup as C
@@ -78,6 +78,18 @@ class Nguon(unittest.TestCase):
             C.ask = old
         self.assertEqual(r, {1: 0, **{d: 5 for d in range(2, 6)}, **{d: 8 for d in range(6, 11)}})
         self.assertEqual(len(n), 3)
+
+    def test_xrp_vi_da_xoa(self):
+        """Chủ xóa ví thì các ngày trước đó vẫn phải có số dư, không phải 0."""
+        def ask(u, q, **k):
+            i = q["params"][0]["ledger_index"]
+            return {"result": {"account_data": {"Balance": (9 if i >= 200 else 4) * 1e6, "PreviousTxnLgrSeq": 200 if i >= 200 else 10}} if i < 330 else {"error": "actNotFound"}}
+        old, C.ask = C.ask, ask
+        try:
+            r = C.Xrp().one("a", {d: d * 50 for d in range(1, 11)})
+        finally:
+            C.ask = old
+        self.assertEqual(r, {**{d: 4 for d in (1, 2, 3)}, **{d: 9 for d in (4, 5, 6)}, **{d: 0 for d in (7, 8, 9, 10)}})
 
     def test_nhan_hop_dong(self):
         """Hợp đồng và ví sàn có tên được tách khỏi ví riêng, số dư đổi đúng đơn vị."""
@@ -203,6 +215,24 @@ class Nguon(unittest.TestCase):
             finally:
                 C.past = old
             self.assertTrue(got and min(got) == hom - 3, got)
+
+    def test_ban_dung_lai_thay_mot_lan(self):
+        """Bộ dựng sẵn có số bản cao hơn thì thay ngày cũ đúng một lần; ngày web tự đọc sau đó giữ nguyên."""
+        goc = C.Path
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t)
+            (p / "chup_seed.json.gz").write_bytes(gzip.compress(json.dumps({"x": {"v": 2, "ex": {"b": [12, 7]}, "R": {"11": "moi", "12": "moi"}}}).encode()))
+            (p / "vi_san.json").write_text("[]")
+            (p / "chup.json").write_text(json.dumps({"x": {"w": {"a": [12, 5]}, "R": {"10": "cu", "11": "cu", "12": "cu", "13": "web"}}}))
+            C.Path = lambda f: p / "chup.py"
+            try:
+                j = C.Job(p)
+                self.assertEqual(j.st["x"], {"w": {"a": [12, 5], "b": [12, 7]}, "v": 2, "R": {"11": "moi", "12": "moi", "13": "web"}})
+                j.st["x"]["R"]["12"] = "web"
+                (p / "chup.json").write_text(json.dumps(j.st))
+                self.assertEqual(C.Job(p).st["x"]["R"]["12"], "web")
+            finally:
+                C.Path = goc
 
     def test_duong_cong(self):
         """Ví thường nằm trên đường cong, ví của chương trình thì không."""
