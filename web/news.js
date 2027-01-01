@@ -54,7 +54,7 @@ async function tlDoc(lai=0){clearTimeout(tlHen);if(document.hidden)return;let ch
   if(!TL.j){const r=await fetch('data/tin_luat.json',{cache:'no-cache'});if(!r.ok)throw 0;tlLuat(await r.json())}
   const r=await fetch(`${KBU}/tin?tu=${Math.floor(Date.now()/1e3)-172800}`,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw 0;const d=await r.json();if(!Array.isArray(d.tin))throw 0;
   const truoc=TL.moi.size,chu=new Map(nAll().map(x=>[x.u,(x.vi||'')+nSrc(x).size]));TL.L=d.tin;TL.at=d.luc;TL.v++;const A=nAll();TL.dau=1;
-  if(d.dich&&lai<3)cho=12;const doi=A.filter(x=>chu.get(x.u)!=(x.vi||'')+nSrc(x).size).length,moi=TL.moi.size-truoc;
+  if(d.dich&&lai<10)cho=12;const doi=A.filter(x=>chu.get(x.u)!=(x.vi||'')+nSrc(x).size).length,moi=TL.moi.size-truoc;
   if(location.hash=='#tin'){if(scrollY<240){if(doi||!$('.tlc'))keep(route);tlBao(0)}else if(moi){TL.cho=(TL.cho||0)+moi;tlBao(TL.cho)}const e=$('.tlc');if(e)e.textContent=tlGio()}
  }catch{cho=300}tlHen=setTimeout(()=>tlDoc(cho==12?lai+1:0),cho*1e3)}
 const tlGio=()=>nEn()?`Live, checked ${ago(TL.at)}`:`Tự cập nhật, kiểm ${ago(TL.at)}`;

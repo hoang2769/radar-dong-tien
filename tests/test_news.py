@@ -191,7 +191,9 @@ class Update(unittest.TestCase):
             x = o["items"][0]
             self.assertNotIn("vi", x)
             may = {"tin": [{"u": "https://a.b/1", "ts": now, "t": x["o"], "src": "Decrypt", "vi": "Aave duyệt 63 triệu USD trả nợ vụ Kelp"}, {"u": "https://a.b/3", "ts": now - 99, "t": "Aave fixes outage", "src": "The Block", "vi": "Aave sửa lỗi 5 lần"}, {"u": "javascript:1", "ts": now, "t": "x", "src": "Fed"}], "src": {"The Block": {"ok": now * 1000}}}
-            N.may(d, lambda *a: None, lambda req, wait: json.dumps(may))
+            lan = []
+            N.may(d, lambda *a: None, lambda req, wait: lan.append(1) or json.dumps({**may, "dich": int(len(lan) < 3)}), nap=0)
+            self.assertEqual(len(lan), 3)                                                      # chờ máy chủ dịch xong mới lấy
             N._done.clear()
             r = {q["u"]: q for q in N.update(T, d, d / "out", [], lambda *a: None, get, "")["items"]}
             self.assertEqual(r["https://a.b/1"]["vi"], "Aave duyệt 63 triệu USD trả nợ vụ Kelp")

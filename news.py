@@ -48,10 +48,14 @@ def _save(f, x):
 
 
 # ---------- Báo ----------
-def may(cache, say=print, call=None):
+def may(cache, say=print, call=None, nap=15):
     """Tin và bản dịch máy chủ riêng đã gom. Máy chủ nghỉ thì thôi, web tự đọc các báo như thường."""
     try:
-        r = json.loads((call or _open)(urllib.request.Request(MAY, headers={"Origin": WEB, "User-Agent": "Mozilla/5.0 (compatible; rss-reader)"}), 40))
+        for lan in range(9):                               # máy chủ đang dịch dở thì chờ xong, tối đa khoảng 2 phút
+            r = json.loads((call or _open)(urllib.request.Request(MAY, headers={"Origin": WEB, "User-Agent": "Mozilla/5.0 (compatible; rss-reader)"}), 40))
+            if not r.get("dich") or lan == 8:
+                break
+            time.sleep(nap)
         L = [x for x in r["tin"] if isinstance(x.get("t"), str) and re.match(r"https://", x.get("u") or "") and x.get("src") in {n for n, _ in FEEDS} and time.time() + 3600 > x["ts"] > time.time() - KEEP * DAY]
     except Exception as e:
         say(f"  Máy chủ tin: không đọc được ({getattr(e, 'code', None) or type(e).__name__})")

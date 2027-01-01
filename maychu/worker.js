@@ -171,19 +171,22 @@ async function hoiTin(env, luat, dong, khuon) {
   return null;
 }
 const canDich = `vi IS NULL AND n<3 AND src<>'Cointelegraph' AND ts>?`;
-async function dichTin(env) {
+// Dịch hết một lượt: mỗi lô 15 tiêu đề, lô nào AI hỏng thì dừng, lần hỏi sau làm tiếp
+async function dichTin(env) { for (let i = 0; i < 12 && await dichLo(env); i++); }
+async function dichLo(env) {
   const db = env.DB, luc = Date.now(), L = (await db.prepare(`SELECT u,t FROM tin WHERE ${canDich} ORDER BY ts DESC LIMIT 15`).bind(luc / 1000 - 14 * 86400).run()).results;
   if (!L.length) return;
   // Trần riêng mỗi ngày để tin tức không ăn hết lượt miễn phí của trợ lý
   const n = await db.prepare('INSERT INTO dem VALUES(?,1) ON CONFLICT(ngay) DO UPDATE SET n=n+1 RETURNING n').bind('tin ' + new Date().toISOString().slice(0, 10)).first('n');
   if (n > 60) return;
   const D = await hoiTin(env, DICH, L.map((x, id) => { const k = Object.keys(LOAI).find(k => LOAI[k].test(x.t)); return { id, title: x.t, kind: TENLOAI[k] || 'Khác', coins: [] }; }), { id: 'INTEGER', vi: 'STRING', why: 'STRING', en: 'STRING' });
-  if (!D) return;
-  const tot = L.map((x, id) => ({ ...x, id, vi: cat(D[id]?.vi, 260), why: cat(D[id]?.why, 220), en: cat(D[id]?.en, 240) })).filter(x => x.vi.length > 5 && !/<|https?:/.test(x.vi + x.why + x.en) && soKhop(x.t, x.vi));
+  if (!D) return false;
+  const tot = L.map((x, id) => ({ ...x, id, vi: cat(D[id]?.vi, 260).replace(/(\d) phần trăm/g, '$1%'), why: cat(D[id]?.why, 220), en: cat(D[id]?.en, 240) })).filter(x => x.vi.length > 5 && !/<|https?:/.test(x.vi + x.why + x.en) && soKhop(x.t, x.vi));
   const S = tot.length ? await hoiTin(env, SOAT, tot.map(x => ({ id: x.id, title: x.t, vi: x.vi, why: x.why })), { id: 'INTEGER', same: 'BOOLEAN', grounded: 'BOOLEAN' }) : {};
-  if (!S) return;
+  if (!S) return false;
   for (const x of L) await db.prepare('UPDATE tin SET n=n+1 WHERE u=?').bind(x.u).run();
   for (const x of tot) if (S[x.id]?.same === true) { const g = S[x.id].grounded === true; await db.prepare('UPDATE tin SET vi=?,why=?,en=? WHERE u=?').bind(x.vi, g ? x.why : '', g ? x.en : '', x.u).run(); }
+  return true;
 }
 
 let dangDoc = null, dangDich = null;
