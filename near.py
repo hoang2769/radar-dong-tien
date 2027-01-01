@@ -12,7 +12,6 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -21,6 +20,7 @@ RPC, API = "https://free.rpc.fastnear.com", "https://api.nearblocks.io/v3/accoun
 START = (date(2026, 10, 2) - E0).days     # ngày đầu của bộ dựng sẵn
 HIST, TOP, CORE, REDO, FRESH = 180, 1000, 200, 2, 7   # số ngày giữ, số ví, số ví đầu luôn đọc trước, số ngày cuối đọc lại, số ngày làm mới danh sách
 BIG = .0005                               # một ví đổi từ 0,05% nguồn cung trong một ngày: tách riêng, vì dễ là chuyển ví
+LOW = 200                                 # bỏ khoản nhỏ hơn mức này trong một bể khi cất danh sách
 FULL = .95                                # ngày nào chưa đủ 95% số ví thì để trống
 LIQUID = {"meta-pool.near", "linear-protocol.near", "lst.rhealab.near"}   # hợp đồng stake hộ nhiều người, không phải một chủ
 GR = ((1, 100), (101, 200), (201, 500), (501, 1000))
@@ -89,9 +89,10 @@ class Reader:
         return flows(bal, tx, lo, hi)
 
 
-def stakers(stop, call=call, gap=.1, wait=5):
+def stakers(stop, call=call, part=None, gap=.1, wait=5):
     """Mọi tài khoản đang stake, cộng qua mọi bể. Thiếu một lượt là bỏ, để không xếp hạng nhầm.
-    Hỏi lần lượt từng câu: hỏi bốn câu cùng lúc thì nguồn từ chối hết."""
+    Hỏi lần lượt từng câu: hỏi bốn câu cùng lúc thì nguồn từ chối hết. Cả danh sách cần khoảng 1.100 câu, dài hơn một lượt chạy,
+    nên bể nào xong thì cất vào part để lượt sau làm tiếp. part chỉ giữ khoản từ LOW NEAR trở lên trong một bể."""
     def rpc(m, p):
         for k in range(5):
             if stop.is_set():
@@ -109,19 +110,35 @@ def stakers(stop, call=call, gap=.1, wait=5):
     def view(a, m, x):
         r = rpc("query", {"request_type": "call_function", "finality": "final", "account_id": a, "method_name": m,
                           "args_base64": base64.b64encode(json.dumps(x).encode()).decode()})
-        return json.loads(bytes(r["result"])) if "result" in r else None      # bể không theo chuẩn chung thì bỏ qua
+        if "result" in r:
+            return json.loads(bytes(r["result"]))
+        if "MethodNotFound" in str(r.get("error")):      # bể không theo chuẩn chung, không có lệnh này: bỏ qua cả bể
+            return None
+        raise ValueError("bể trả lời lỗi")
+    today, part = int(time.time() // DAY), {} if part is None else part
+    if today - part.get("t", 0) > 1:
+        part.clear()
+        part.update(t=today, d={})
     V = [v["account_id"] for v in rpc("validators", [None])["current_validators"]]
-    A = Counter()
-    with ThreadPoolExecutor(1) as x:
-        N = dict(zip(V, x.map(lambda v: view(v, "get_number_of_accounts", {}), V)))
-        for L in x.map(lambda j: view(j[0], "get_accounts", {"from_index": j[1], "limit": 500}), [(p, i) for p in V if N[p] for i in range(0, N[p], 500)]):
+    if len(V) < 50:
+        raise ValueError("danh sách bể ngắn bất thường")
+    for p in V:
+        if p in part["d"]:
+            continue
+        o = Counter()
+        for i in range(0, view(p, "get_number_of_accounts", {}) or 0, 500):
+            L = view(p, "get_accounts", {"from_index": i, "limit": 500})
             if L is None:
-                raise ValueError("thiếu một phần danh sách")
+                break
             for z in L:
-                A[z["account_id"]] += (int(z["staked_balance"]) + int(z["unstaked_balance"])) / 1e24
+                o[z["account_id"]] += (int(z["staked_balance"]) + int(z["unstaked_balance"])) / 1e24
+        part["d"][p] = {a: round(v, 2) for a, v in o.items() if v >= LOW}
+    A = Counter()
+    for p in V:
+        A.update(part["d"][p])
     for a in LIQUID:
         A.pop(a, None)
-    if len(A) < 5000:
+    if len(A) < TOP * 2:
         raise ValueError("danh sách ngắn bất thường")
     return [[a, round(v)] for a, v in A.most_common(TOP)]
 
@@ -197,6 +214,8 @@ class Job:
                 lo = max(START, today - HIST, o["t"] - REDO if o else 0)
                 try:
                     got = R.wallet(a, lo, hi)
+                except InterruptedError:
+                    raise
                 except (OSError, ValueError, KeyError) as e:        # một ví hỏng thì sang ví sau, lần tới đọc lại
                     self.note = f"{a[:10]}: {type(e).__name__} {str(e)[:40]}"
                     if isinstance(e, TimeoutError):
@@ -208,7 +227,10 @@ class Job:
             read([a for a, _ in st["l"]["w"][:CORE]])             # nhóm đầu trước, rồi mới tới danh sách mới và nhóm sau
             if today - st["l"]["t"] >= FRESH or len(st["l"]["w"]) < TOP:
                 try:
-                    st["l"] = {"t": today, "w": stakers(self.stop)}
+                    st["l"] = {"t": today, "w": stakers(self.stop, part=st.setdefault("p", {}))}
+                    del st["p"]
+                except InterruptedError:
+                    raise
                 except (OSError, ValueError, KeyError) as e:
                     self.note = f"danh sách: {type(e).__name__} {str(e)[:50]}"
             W = [a for a, _ in st["l"]["w"]]
@@ -238,4 +260,4 @@ class Job:
                 G = json.loads(g.read_text("utf-8"))
                 G["h"]["near"] = [0, len(x.get("x", [])), 0, len(r["g"][0]["n"])]
                 g.write_text(json.dumps(G, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
-        say(f"  ví NEAR: đọc thêm {self.done} ví, có {len(st['f'])}/{len(st['l']['w'])} ví, {len(r['g'][0]['n']) if r else 0} ngày đủ số" + (f"; {self.note}" if self.note else ""))
+        say(f"  ví NEAR: đọc thêm {self.done} ví, có {len(st['f'])}/{len(st['l']['w'])} ví, {"danh sách mới: " + str(len(st["p"].get("d", {}))) + " bể, " if st.get("p") else ""}{len(r['g'][0]['n']) if r else 0} ngày đủ số" + (f"; {self.note}" if self.note else ""))

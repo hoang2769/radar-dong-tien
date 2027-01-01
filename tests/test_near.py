@@ -64,7 +64,7 @@ class Near(unittest.TestCase):
     def test_core_wallets_are_read_before_the_list(self):
         seen, old = [], (N.stakers, N.Reader)
         try:
-            N.stakers = lambda stop: seen.append("list") or [[f"{'w' if i < 200 else 'v'}{i}", 2000 - i] for i in range(1000)]
+            N.stakers = lambda stop, part: seen.append("list") or [[f"{'w' if i < 200 else 'v'}{i}", 2000 - i] for i in range(1000)]
             N.Reader = type("R", (), {"__init__": lambda s, stop: None, "wallet": lambda s, a, lo, hi: seen.append(a[0]) or {}})
             with tempfile.TemporaryDirectory() as d:
                 j = N.Job(Path(d), seed=False)
@@ -74,6 +74,40 @@ class Near(unittest.TestCase):
             N.stakers, N.Reader = old
         self.assertEqual(seen, ["w"] * 200 + ["list"] + ["v"] * 800)
         self.assertEqual(len(j.st["f"]), 1000)
+
+    def test_list_resumes_and_skips_pools_without_a_list(self):
+        import base64
+        stop, asked, part, old = threading.Event(), [], {}, N.TOP
+        V = [f"p{i}" for i in range(60)]
+
+        def call(u, b):
+            q = b["params"]
+            if b["method"] == "validators":
+                return {"result": {"current_validators": [{"account_id": v} for v in V]}}
+            p, x = q["account_id"], json.loads(base64.b64decode(q["args_base64"]))
+            asked.append(p)
+            if len(asked) == 41:
+                stop.set()
+            if q["method_name"] == "get_number_of_accounts":
+                return {"result": {"result": list(b"600")}}
+            if p == "p3":
+                return {"result": {"error": "MethodResolveError(MethodNotFound)"}}
+            i = x["from_index"]
+            return {"result": {"result": list(json.dumps([{"account_id": f"a{k}", "staked_balance": str((1000 - k) * 10 ** 24), "unstaked_balance": "0"} for k in range(i, min(600, i + 500))]).encode())}}
+        N.TOP = 200
+        try:
+            with self.assertRaises(InterruptedError):
+                N.stakers(stop, call, part, 0, 0)
+            done = len(part["d"])
+            self.assertTrue(5 < done < 20)
+            stop.clear()
+            first = set(part["d"])
+            n = len(asked)
+            L = N.stakers(stop, call, part, 0, 0)
+            self.assertFalse(first & set(asked[n:]))                      # bể đã xong không hỏi lại
+            self.assertEqual((L[0], len(L)), (["a0", 59000], 200))        # 59 bể có danh sách, bể p3 bỏ qua
+        finally:
+            N.TOP = old
 
     def test_finish_writes_and_keeps_other_data(self):
         with tempfile.TemporaryDirectory() as d:

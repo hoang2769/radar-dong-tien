@@ -51,4 +51,4 @@ Mở nhanh nhất: menu **Công cụ** (trang `#tools`). Chọn coin, bấm côn
 - Đồng bộ danh mục (`web/dongbo.js`, đường `/dongbo` trong `maychu/worker.js`): mã hóa trên máy bằng chìa ngẫu nhiên, máy chủ chỉ giữ gói đã mã hóa. Chìa chuyển qua mã quét hoặc Chép mã, không gửi lên máy chủ. Hai máy cùng sửa danh mục thì hỏi giữ bản nào.
 - NEAR (`near.py`): theo dõi 1.000 tài khoản stake nhiều nhất từ 1/1/2027, 200 ví đầu luôn đọc trước. Nhóm 201–500 và 501–1.000 chỉ hiện khi đã đọc 95% số ví. Đo được khoảng 110 ví mỗi lượt chạy.
 - Đăng nhanh (`nhanh.py`): lần đẩy chỉ đổi `web/`, `maychu/`, `*.md` thì dùng lại số liệu của bản trên main chưa quá 2 giờ. Không chắc điều gì thì chạy đầy đủ.
-- Danh sách ví NEAR (FastNEAR) phải hỏi lần lượt: 484 lượt trong 115 giây thì qua hết, hỏi 4 câu cùng lúc thì bị từ chối.
+- Danh sách ví NEAR (FastNEAR) phải hỏi lần lượt: hỏi 4 câu cùng lúc thì bị từ chối. Cả danh sách cần khoảng 1.100 câu, 5 phút, nên đọc dần qua vài lượt chạy.
