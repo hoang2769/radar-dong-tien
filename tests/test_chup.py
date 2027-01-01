@@ -79,6 +79,22 @@ class Nguon(unittest.TestCase):
         self.assertEqual(r, {1: 0, **{d: 5 for d in range(2, 6)}, **{d: 8 for d in range(6, 11)}})
         self.assertEqual(len(n), 3)
 
+    def test_nhan_hop_dong(self):
+        """Hợp đồng và ví sàn có tên được tách khỏi ví riêng, số dư đổi đúng đơn vị."""
+        A = {"multiversx": [{"address": "erd1" + "q" * 15 + "zz", "balance": "5" + "0" * 18}, {"address": "erd1abc", "balance": "3" + "0" * 18, "assets": {"name": "Exchange: UPbit"}}, {"address": "erd1rieng", "balance": "2" + "0" * 18}],
+             "stx": {"results": [{"address": "SP1.quy", "balance": "7000000"}, {"address": "SP2", "balance": "4000000"}]},
+             "rich-list": {"richList": {"entities": [{"identity": "J" + "A" * 55 + "VKHO"}, {"identity": "B" * 60}]}}, "balances/": {"balance": {"balance": "9"}}}
+        old, C.ask, C.nghi, n = C.ask, lambda u, *a, **k: next(v for q, v in A.items() if q in u), lambda *a: None, C.nghi
+        try:
+            r = {}
+            for k, f in (("egld", C.egld), ("stx", C.stx), ("qubic", C.qubic)):
+                o = {}
+                L = f(o, threading.Event())[0]
+                r[k] = [(v, C.kind(o, a)) for a, v in L.items()]
+        finally:
+            C.ask, C.nghi = old, n
+        self.assertEqual(r, {"egld": [(5, "hd"), (3, "san"), (2, "")], "stx": [(7, "hd"), (4, "")], "qubic": [(9, "hd"), (9, "")]})
+
     def test_hong_giua_chung_khong_mat_so_cu(self):
         with tempfile.TemporaryDirectory() as t:
             j = C.Job(Path(t), seed=False)

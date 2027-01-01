@@ -309,6 +309,93 @@ def apt(o, stop):
     return L, time.time()
 
 
+def nghi(stop, s):
+    if stop.wait(s):
+        raise InterruptedError
+
+
+def icp(o, stop):
+    L = {}
+    for i in range(0, 1500, 100):
+        for z in ask(f"https://ledger-api.internetcomputer.org/accounts?limit=100&offset={i}&sort_by=-balance")["accounts"]:
+            L[z["account_identifier"]] = int(z["balance"]) / 1e8
+        nghi(stop, .3)
+    return L, time.time()
+
+
+def stx(o, stop):
+    L, K = {}, o.setdefault("k", {})
+    for i in range(0, 1400, 200):
+        for z in ask(f"https://api.hiro.so/extended/v1/tokens/ft/stx/holders?limit=200&offset={i}", nap=8)["results"]:
+            L[z["address"]] = int(z["balance"]) / 1e6
+            if "." in z["address"]:                        # địa chỉ có dấu chấm là hợp đồng
+                K[z["address"]] = "hd"
+        nghi(stop, 1.5)
+    return L, time.time()
+
+
+def egld(o, stop):
+    X = ask("https://api.multiversx.com/accounts?size=1300&sort=balance&order=desc")
+    K = o.setdefault("k", {})
+    for z in X:
+        if z["address"].startswith("erd1" + "q" * 12):     # địa chỉ hợp đồng bắt đầu bằng một dãy số không
+            K[z["address"]] = "hd"
+    note(o, {z["address"]: (z.get("assets") or {}).get("name") or "" for z in X})
+    return {z["address"]: int(z["balance"]) / 1e18 for z in X}, time.time()
+
+
+def qtum(o, stop):
+    L = {}
+    for i in range(0, 1300, 100):
+        for z in ask(f"https://qtum.info/api/misc/rich-list?limit=100&offset={i}")["list"]:
+            L[z["address"]] = int(z["balance"]) / 1e8
+            if re.fullmatch(r"[0-9a-f]{40}", z["address"]):
+                o.setdefault("k", {})[z["address"]] = "hd"
+        nghi(stop, .5)
+    return L, time.time()
+
+
+def flux(o, stop):
+    X = ask("https://explorer.runonflux.io/api/statistics/richest-addresses-list")
+    return {z["address"]: z["balance"] for z in X}, time.time()
+
+
+def qubic(o, stop):
+    """Danh sách hạng của nguồn chỉ làm mới theo kỳ, nên chỉ lấy tên ví ở đó rồi hỏi số dư hiện tại từng ví."""
+    U, A = "https://rpc.qubic.org/v1/", []
+    for p in range(1, 7):
+        A += [z["identity"] for z in ask(f"{U}rich-list?page={p}&pageSize=100")["richList"]["entities"]]
+
+    def f(a):
+        if stop.is_set():
+            raise InterruptedError
+        return a, int(ask(U + "balances/" + a)["balance"]["balance"])
+    with ThreadPoolExecutor(3) as x:
+        L = dict(x.map(f, A))
+    for a in L:
+        if re.fullmatch(r"[A-Z]A{50,}[A-Z]{4}", a):        # địa chỉ hợp đồng của mạng
+            o.setdefault("k", {})[a] = "hd"
+    return L, time.time()
+
+
+def rif(o, stop):
+    U, nx, L, T = "https://rootstock.blockscout.com/api/v2/tokens/0x2acc95758f8b5f583470ba265eb685a8f45fc9d5/holders", "", {}, {}
+    for _ in range(24):
+        x = ask(U + nx)
+        for z in x["items"]:
+            a = z["address"]
+            L[a["hash"]] = int(z["value"]) / 1e18
+            T[a["hash"]] = a.get("name") or ""
+            if a.get("is_contract"):
+                o.setdefault("k", {})[a["hash"]] = "hd"
+        if not x.get("next_page_params"):
+            break
+        nx = "?" + "&".join(f"{k}={v}" for k, v in x["next_page_params"].items())
+        nghi(stop, .4)
+    note(o, T)
+    return L, time.time()
+
+
 class Xrp:
     """Số dư ở sổ cái cuối mỗi ngày. Mỗi lần hỏi biết luôn lần đổi trước đó, nên nhảy qua được những ngày ví đứng yên."""
     U, GAP = "https://xrplcluster.com", .085                # giây giữa hai lượt hỏi, dưới mức nguồn cho phép
@@ -464,6 +551,13 @@ LISTS = [
     [("tron", trx, TS), ("just", trc("TCFLL5dx5ZJdKnWuesXxi1VPwjLVmWZZy9", 18), TS), ("sun-token", trc("TSSMHYeV2uE9qYH95DqyoCuNCzEL1NvU3S", 18), TS),
      ("wink", trc("TLa2f6VPqDgRE67v1736s7bJ8Ray5wYjU7", 6), TS), ("bittorrent", trc("TAFjULxiVgT4qWk6UZwjqwZXTSaGaqnVp4", 18), TS),
      ("htx-dao", trc("TUPM7K8REVzD2UdV4R5fe5M8XbnR2DdoJ6", 18), TS)],
+    [("internet-computer", icp, I("ICP Ledger API", "https://internetcomputer.org", "https://dashboard.internetcomputer.org/account/"))],
+    [("blockstack", stx, I("Hiro", "https://www.hiro.so", "https://explorer.hiro.so/address/"))],
+    [("elrond-erd-2", egld, I("MultiversX", "https://multiversx.com", "https://explorer.multiversx.com/accounts/"))],
+    [("qtum", qtum, I("Qtum.info", "https://qtum.info", "https://qtum.info/address/"))],
+    [("zelcash", flux, I("Flux Explorer", "https://explorer.runonflux.io", "https://explorer.runonflux.io/address/"))],
+    [("qubic-network", qubic, I("Qubic", "https://qubic.org", "https://explorer.qubic.org/network/address/"))],
+    [("rif-token", rif, I("Blockscout", "https://rootstock.blockscout.com", "https://rootstock.blockscout.com/address/"))],
 ]
 PAST = [("ripple", Xrp, 180, I("XRPSCAN", "https://xrpscan.com", "https://xrpscan.com/account/")),
         ("tezos", Xtz, 180, I("TzKT", "https://tzkt.io", "https://tzkt.io/")),
