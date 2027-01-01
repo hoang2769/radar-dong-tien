@@ -44,15 +44,18 @@ def fetch(url, body=None, wait=45):
 
 def ask(url, body=None, tries=5, nap=2):
     for k in range(tries):
+        w = nap * (k + 1)
         try:
             return fetch(url, body)
         except urllib.error.HTTPError as e:
             if e.code != 429 and e.code < 500 or k == tries - 1:
                 raise
+            r = (e.headers or {}).get("Retry-After") or ""
+            w = max(w, min(90, int(r) + 1)) if r.isdigit() else w      # nguồn bảo chờ bao lâu thì chờ bấy lâu
         except (OSError, ValueError):
             if k == tries - 1:
                 raise
-        time.sleep(nap * (k + 1))
+        time.sleep(w)
 
 
 # ---------- phép tính thuần, có kiểm thử ----------
@@ -502,14 +505,14 @@ RONG = re.compile(r"0x(00{20,}.*|20{30,}.*|010{30,}.*|(f|d|e){38,}.*|0{30,}dead)
 
 
 class Evm:
-    """Coin gốc của mạng kiểu Ethereum. Node còn nhớ khối cũ nên đọc đúng số dư ở khối cuối mỗi ngày, 500 ví một lượt hỏi."""
+    """Coin gốc của mạng kiểu Ethereum. Node còn nhớ khối cũ nên đọc đúng số dư ở khối cuối mỗi ngày, cả danh sách trong một lượt hỏi."""
 
-    def __init__(self, rpc, rich, step, size=500):
+    def __init__(self, rpc, rich, step, size=1400):
         self.u, self.rich, self.step, self.size = rpc, rich, step, size
 
     def rpc(self, m, p):
         for k in range(5):
-            r = ask(self.u, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p})
+            r = ask(self.u, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, nap=15)
             if r.get("result") is not None:
                 return r["result"]
             time.sleep(1 + 2 * k)
@@ -549,8 +552,7 @@ class Evm:
 
         def f(j):
             d, B = j
-            if stop.is_set():
-                raise InterruptedError
+            nghi(stop, 4)                                  # nguồn tính lượt hỏi theo độ nặng, đọc khối cũ là nặng nhất
             V = ON.decode_calls(self.rpc("eth_call", [{"to": ON.MULTICALL, "data": ON.encode_calls([(ON.MULTICALL, "4d2301cc" + "0" * 24 + a[2:].lower()) for a in B])}, hex(E[d])]))
             if len(V) != len(B) or None in V:
                 raise ValueError("thiếu số dư")
@@ -740,7 +742,7 @@ class Hbar:
         return out
 
 
-I = lambda s, u, ad: {"s": s, "u": u, "ad": ad}
+I = lambda s, u, ad, **k: {"s": s, "u": u, "ad": ad, **k}                              # st: tiền gửi đi stake rời khỏi ví, nên hiện như nắm bớt
 TS, TV = I("Tronscan", "https://tronscan.org", "https://tronscan.org/#/address/"), I("TON Center", "https://toncenter.com", "https://tonviewer.com/")
 # id coin: (nguồn, thông tin cho trang). Cùng một dòng là cùng một trang web, đọc lần lượt; các dòng chạy song song.
 LISTS = [
@@ -757,18 +759,18 @@ LISTS = [
      ("htx-dao", trc("TUPM7K8REVzD2UdV4R5fe5M8XbnR2DdoJ6", 18), TS)],
     [("internet-computer", icp, I("ICP Ledger API", "https://internetcomputer.org", "https://dashboard.internetcomputer.org/account/"))],
     [("blockstack", stx, I("Hiro", "https://www.hiro.so", "https://explorer.hiro.so/address/"))],
-    [("elrond-erd-2", egld, I("MultiversX", "https://multiversx.com", "https://explorer.multiversx.com/accounts/"))],
+    [("elrond-erd-2", egld, I("MultiversX", "https://multiversx.com", "https://explorer.multiversx.com/accounts/", st=1))],
     [("qtum", qtum, I("Qtum.info", "https://qtum.info", "https://qtum.info/address/"))],
     [("zelcash", flux, I("Flux Explorer", "https://explorer.runonflux.io", "https://explorer.runonflux.io/address/"))],
     [("qubic-network", qubic, I("Qubic", "https://qubic.org", "https://explorer.qubic.org/network/address/"))],
-    [("filecoin", fil, I("Filfox", "https://filfox.info", "https://filfox.info/address/"))],
-    [("flare-networks", flr, I("Flare Explorer", "https://flare-explorer.flare.network", "https://flare-explorer.flare.network/address/"))],
+    [("filecoin", fil, I("Filfox", "https://filfox.info", "https://filfox.info/address/", st=1))],
+    [("flare-networks", flr, I("Flare Explorer", "https://flare-explorer.flare.network", "https://flare-explorer.flare.network/address/", st=1))],
     [("rif-token", rif, I("Blockscout", "https://rootstock.blockscout.com", "https://rootstock.blockscout.com/address/"))],
 ]
 PAST = [("ripple", Xrp, 180, I("XRPSCAN", "https://xrpscan.com", "https://xrpscan.com/account/")),
         ("tezos", Xtz, 180, I("TzKT", "https://tzkt.io", "https://tzkt.io/")),
         ("hedera-hashgraph", Hbar, 45, I("Hedera Mirror Node", "https://hedera.com", "https://hashscan.io/mainnet/account/")),
-        ("avalanche-2", lambda: Evm("https://api.avax.network/ext/bc/C/rpc", avax, 1.11), 180, I("Routescan", "https://routescan.io", "https://snowtrace.io/address/")),
+        ("avalanche-2", lambda: Evm("https://api.avax.network/ext/bc/C/rpc", avax, 1.11), 180, I("Routescan", "https://routescan.io", "https://snowtrace.io/address/", st=1)),
         ("polkadot", lambda: Dot("polkadot-asset-hub-rpc.polkadot.io", 10, 0, 500, 2.03, 1), 180, I("Polkadot", "https://polkadot.com", "https://assethub-polkadot.subscan.io/account/")),
         ("kusama", lambda: Dot("kusama-asset-hub-rpc.polkadot.io", 12, 2, 300, 2.1, 4), 180, I("Kusama", "https://kusama.network", "https://assethub-kusama.subscan.io/account/"))]
 # coin có từ 60% nguồn cung nằm trên Solana
@@ -1072,7 +1074,8 @@ class Job:
         days = [d for d in range(hi - back + 1, hi + 1) if str(d) not in R]
         if not R:
             return
-        days = [d for d in days if d >= hi - 7]                      # lịch sử xa nằm trong bộ dựng sẵn, ở đây chỉ bù tuần gần nhất
+        # "tu": coin không có danh sách ví của ngày cũ. Đọc lùi bằng danh sách hôm nay thì sót ví đã bán hết, số nghiêng về nắm thêm
+        days = [d for d in days if d >= max(hi - 7, self.st[i].get("tu", 0))]      # lịch sử xa nằm trong bộ dựng sẵn, ở đây chỉ bù tuần gần nhất
         if days:
             self.guard(i, lambda o: past(o, S(), days, self.stop))
         s = S()

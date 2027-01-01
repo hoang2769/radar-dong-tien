@@ -191,6 +191,19 @@ class Nguon(unittest.TestCase):
         o = {"big": [a, b]}
         self.assertEqual((s.wallets(o), C.kind(o, a), C.kind(o, b)), ({a: 7, b: 5}, "hd", ""))
 
+    def test_khong_doc_lui_khi_thieu_danh_sach_cu(self):
+        """Coin có mốc "tu" chỉ đọc từ ngày đó, vì danh sách hôm nay thiếu ví đã bán hết."""
+        with tempfile.TemporaryDirectory() as t:
+            j, got = C.Job(Path(t), seed=False), []
+            hom = int(time.time() // C.DAY)
+            j.st["x"] = {"R": {"1": {"n": [1]}}, "tu": hom - 3}
+            old, C.past = C.past, lambda o, src, days, stop: got.extend(days)
+            try:
+                j.olds("x", object, 180)
+            finally:
+                C.past = old
+            self.assertTrue(got and min(got) == hom - 3, got)
+
     def test_duong_cong(self):
         """Ví thường nằm trên đường cong, ví của chương trình thì không."""
         self.assertTrue(C.curve("9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"))
