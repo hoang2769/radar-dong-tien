@@ -61,6 +61,20 @@ class Near(unittest.TestCase):
         self.assertEqual(len(N.chart(self.state(9), 1e7, T)["g"][0]["n"]), 60)
         self.assertEqual(N.chart({"l": {"t": T, "w": []}, "f": {}}, 1e7, T), {})
 
+    def test_core_wallets_are_read_before_the_list(self):
+        seen, old = [], (N.stakers, N.Reader)
+        try:
+            N.stakers = lambda stop: seen.append("list") or [[f"{'w' if i < 200 else 'v'}{i}", 2000 - i] for i in range(1000)]
+            N.Reader = type("R", (), {"__init__": lambda s, stop: None, "wallet": lambda s, a, lo, hi: seen.append(a[0]) or {}})
+            with tempfile.TemporaryDirectory() as d:
+                j = N.Job(Path(d), seed=False)
+                j.st = {"l": {"t": 0, "w": [[f"w{i}", 1000 - i] for i in range(200)]}, "f": {}}
+                j.run()
+        finally:
+            N.stakers, N.Reader = old
+        self.assertEqual(seen, ["w"] * 200 + ["list"] + ["v"] * 800)
+        self.assertEqual(len(j.st["f"]), 1000)
+
     def test_finish_writes_and_keeps_other_data(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)

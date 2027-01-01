@@ -89,19 +89,21 @@ class Reader:
         return flows(bal, tx, lo, hi)
 
 
-def stakers(stop, call=call):
-    """Mọi tài khoản đang stake, cộng qua mọi bể. Thiếu một lượt là bỏ, để không xếp hạng nhầm."""
+def stakers(stop, call=call, gap=.1, wait=5):
+    """Mọi tài khoản đang stake, cộng qua mọi bể. Thiếu một lượt là bỏ, để không xếp hạng nhầm.
+    Hỏi lần lượt từng câu: hỏi bốn câu cùng lúc thì nguồn từ chối hết."""
     def rpc(m, p):
-        for k in range(4):
+        for k in range(5):
             if stop.is_set():
                 raise InterruptedError
+            stop.wait(gap)
             try:
                 r = call(RPC, {"jsonrpc": "2.0", "id": 1, "method": m, "params": p})
                 if "result" in r:
                     return r["result"]
             except (OSError, ValueError):
                 pass
-            stop.wait(1 + k)
+            stop.wait(wait * (1 + k))
         raise TimeoutError("FastNEAR không trả lời")
 
     def view(a, m, x):
@@ -110,7 +112,7 @@ def stakers(stop, call=call):
         return json.loads(bytes(r["result"])) if "result" in r else None      # bể không theo chuẩn chung thì bỏ qua
     V = [v["account_id"] for v in rpc("validators", [None])["current_validators"]]
     A = Counter()
-    with ThreadPoolExecutor(4) as x:
+    with ThreadPoolExecutor(1) as x:
         N = dict(zip(V, x.map(lambda v: view(v, "get_number_of_accounts", {}), V)))
         for L in x.map(lambda j: view(j[0], "get_accounts", {"from_index": j[1], "limit": 500}), [(p, i) for p in V if N[p] for i in range(0, N[p], 500)]):
             if L is None:
@@ -184,15 +186,11 @@ class Job:
         st, now = self.st, time.time()
         today = int(now // DAY)
         hi = today - 1 if now % DAY > 6 * 3600 else today - 2      # nguồn chốt số ngày hôm trước chậm vài giờ
-        try:
-            R = Reader(self.stop)
-            if today - st["l"]["t"] >= FRESH or len(st["l"]["w"]) < TOP:
-                try:
-                    st["l"] = {"t": today, "w": stakers(self.stop)}
-                except (OSError, ValueError, KeyError) as e:
-                    self.note = f"danh sách: {type(e).__name__} {str(e)[:50]}"
-            W = [a for a, _ in st["l"]["w"]]
-            for a in sorted(W[:CORE], key=lambda a: st["f"].get(a, {"t": 0})["t"]) + sorted(W[CORE:], key=lambda a: st["f"].get(a, {"t": 0})["t"]):
+        R = Reader(self.stop)
+        of = lambda a: st["f"].get(a, {"t": 0})["t"]
+
+        def read(W):
+            for a in sorted(W, key=of):
                 o = st["f"].get(a)
                 if o and o["t"] >= hi:
                     continue
@@ -202,10 +200,20 @@ class Job:
                 except (OSError, ValueError, KeyError) as e:        # một ví hỏng thì sang ví sau, lần tới đọc lại
                     self.note = f"{a[:10]}: {type(e).__name__} {str(e)[:40]}"
                     if isinstance(e, TimeoutError):
-                        break
+                        return
                     continue
                 st["f"][a] = {"t": hi, "d": {**{d: v for d, v in (o or {"d": {}})["d"].items() if today - HIST <= int(d) < lo}, **{str(d): v for d, v in got.items()}}}
                 self.done += 1
+        try:
+            read([a for a, _ in st["l"]["w"][:CORE]])             # nhóm đầu trước, rồi mới tới danh sách mới và nhóm sau
+            if today - st["l"]["t"] >= FRESH or len(st["l"]["w"]) < TOP:
+                try:
+                    st["l"] = {"t": today, "w": stakers(self.stop)}
+                except (OSError, ValueError, KeyError) as e:
+                    self.note = f"danh sách: {type(e).__name__} {str(e)[:50]}"
+            W = [a for a, _ in st["l"]["w"]]
+            read(W[:CORE])
+            read(W[CORE:])
         except InterruptedError:
             pass
 
