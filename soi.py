@@ -21,13 +21,17 @@ MIN = 1e-4                  # phần nguồn cung: ví nhận thêm từ ngần 
 NEAR, SAU = 3 * HOUR, 24 * HOUR
 CHO = 4 * HOUR              # chờ hết khung ghép nạp rút rồi mới tính ngày vừa qua
 SPAN = 200                  # giây tối đa mỗi lượt hỏi lịch sử
-TRANG = 14                  # số trang tối đa mỗi lần đọc một ví
+TRANG = 80                  # số trang tối đa mỗi lần đọc một ví
 LECH = 1e-7                 # sai số cho phép khi đối chiếu, phần nguồn cung
-V = 1
+V = 2
 
 
 class Het(Exception):
     """Hết giờ hoặc nguồn bận: giữ phần đã đọc, lượt sau làm tiếp."""
+
+
+class Hong(Exception):
+    """Số không đối chiếu được: thà không hiện còn hơn hiện sai."""
 
 
 # ---------- phép tính thuần, có kiểm thử ----------
@@ -133,7 +137,7 @@ class Lich:
                 raise Het(str(getattr(e, "code", type(e).__name__)))
             self.Q[k] = [[x["timestamp"], x["from"].lower(), x["to"].lower(), int(x["value"]) / self.he] for x in x.get("operations", [])
                          if x.get("from") and x.get("to") and x.get("type") != "approve"]
-            self.Q[k].append(int(len(x.get("operations", [])) >= n * .9))   # trang đầy thì còn trang sau
+            self.Q[k].append(int(bool(x.get("operations"))))   # nguồn có thể trả ít hơn số dòng đã xin, nên chỉ trang rỗng mới là hết
             time.sleep(HD.STEP)
         return self.Q[k][:-1], self.Q[k][-1]
 
@@ -148,6 +152,8 @@ class Lich:
             if not con or not L or L[-1][0] < t0 or L[-1][0] >= u:
                 break
             u = L[-1][0]
+        else:
+            raise Hong(f"{a[:10]} quá {TRANG} trang")
         return [x for x in out.values() if t0 <= x[0] <= t1]
 
 
@@ -189,6 +195,8 @@ def mot(c, st, W, own, mine, loai, he, sup, doc, today, het, token, fetch=None):
         else:
             st["ok"][f"{a}|{d}"] = 1
     lan = NG.Lan(lich, lambda a: "mk" if a in khoa else "hop" if a in stake else loai(a), lambda a: own[a], MIN / 2 * sup, NEAR, SAU)
+    if len(bad) > max(2, .05 * len(T + U)):
+        raise Hong(f"{len(bad)}/{len(T + U)} quãng không khớp số dư trên chuỗi")
     R = lan.xet([x for x in T if (x[0], x[1]) not in bad])
     di = {(t // DAY, a): lan.di(a, t, e) for a, t, e in U if (a, t) not in bad}
     R += [[t + DAY - 1, a, M[t // DAY][a] - M[t // DAY - 1].get(a, 0), {"chua": M[t // DAY][a] - M[t // DAY - 1].get(a, 0)}, []] for a, t in bad if M[t // DAY][a] > M[t // DAY - 1].get(a, 0)]
@@ -236,9 +244,11 @@ def chay(i, c, cache, W, own, mine, loai, he, sup, doc, token, say, now=None):
         t0 = time.time()
         try:
             st["ra"] = mot(c, st, W, own, mine, loai, he, sup, doc, today, t0 + SPAN, token)
-            say(f"  soi {i}: {len(st['ra']['W'])} ví, {st['ra']['bad']} quãng không khớp, {time.time() - t0:.0f}s")
+            say(f"  soi {i}: {len(st['ra']['W'])} ví, {len(st['L'])} trang, dài nhất {max(map(len, st['L'].values()), default=1) - 1} dòng, {st['ra']['bad']} quãng không khớp, {time.time() - t0:.0f}s")
         except Het as e:
             say(f"  soi {i}: chưa đọc xong, đã có {len(st.get('L', {}))} trang lịch sử {e}")
+        except Hong as e:
+            say(f"  soi {i}: không đăng, {e}")
         f.write_text(json.dumps(st, separators=(",", ":")), "utf-8")
     x = st.get("ra")
     return x if x and x["d"] >= today - 4 else None        # quá cũ thì thôi, trang dùng lại cách hiển thị chung

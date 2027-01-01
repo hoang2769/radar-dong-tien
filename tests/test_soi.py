@@ -53,18 +53,32 @@ class TestSoi(unittest.TestCase):
 
         def fetch(u):
             hoi.append(u)
-            return {"operations": [*ops, ops[0], {**ops[0], "type": "approve"}]}
+            het = f"timestamp={2 * D + 49}" in u             # trang sau rỗng thì mới là hết
+            return {"operations": [] if het else [*ops, ops[1], {**ops[1], "type": "approve"}]}
         L = S.Lich({}, "t", 1e18, 9e99, fetch, 100)
         S.HD.STEP, cu = 0, S.HD.STEP
         try:
             M = {1: {"0xa": 1}, 2: {"0xa": 4}}
             self.assertEqual(S.lech(L, "0xa", 2, M), 0)      # hai lệnh trùng hệt trong một giây vẫn tính đủ
             self.assertEqual(S.lech(L, "0xa", 2, M), 0)
-            self.assertEqual(len(hoi), 1)                    # lần sau không hỏi lại
+            self.assertEqual(len(hoi), 2)                    # lần sau không hỏi lại
         finally:
             S.HD.STEP = cu
         with self.assertRaises(S.Het):
             S.Lich({}, "t", 1, 0, fetch, 100)("0xa", 0, 9)
+
+    def test_trang_ngan_van_doc_tiep(self):
+        """Xin 1000 dòng mà nguồn chỉ trả 2 dòng mỗi trang: vẫn phải đọc tới hết."""
+        ops = [{"timestamp": 50 - k, "from": "0xS", "to": "0xA", "value": "1", "type": "transfer"} for k in range(9)]
+
+        def fetch(u):
+            t = int(u.split("timestamp=")[1].split("&")[0])
+            return {"operations": [x for x in ops if x["timestamp"] <= t][:2] if t > 42 else []}
+        S.HD.STEP, cu = 0, S.HD.STEP
+        try:
+            self.assertEqual(len(S.Lich({}, "t", 1, 9e99, fetch, 1000)("0xa", 0, 60)), 9)
+        finally:
+            S.HD.STEP = cu
 
     def test_ghep(self):
         x = {"d0": 99, "g": [{"k": (1, 100), "n": [5, 90, None]}]}
