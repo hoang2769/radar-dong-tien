@@ -771,7 +771,7 @@ PAST = [("ripple", Xrp, 180, I("XRPSCAN", "https://xrpscan.com", "https://xrpsca
         ("tezos", Xtz, 180, I("TzKT", "https://tzkt.io", "https://tzkt.io/")),
         ("hedera-hashgraph", Hbar, 45, I("Hedera Mirror Node", "https://hedera.com", "https://hashscan.io/mainnet/account/")),
         ("avalanche-2", lambda: Evm("https://api.avax.network/ext/bc/C/rpc", avax, 1.11), 180, I("Routescan", "https://routescan.io", "https://snowtrace.io/address/", st=1)),
-        ("polkadot", lambda: Dot("polkadot-asset-hub-rpc.polkadot.io", 10, 0, 500, 2.03, 1), 180, I("Polkadot", "https://polkadot.com", "https://assethub-polkadot.subscan.io/account/")),
+        ("polkadot", lambda: Dot("polkadot-asset-hub-rpc.polkadot.io", 10, 0, 40000, 2.03, 1), 180, I("Polkadot", "https://polkadot.com", "https://assethub-polkadot.subscan.io/account/")),
         ("kusama", lambda: Dot("kusama-asset-hub-rpc.polkadot.io", 12, 2, 300, 2.1, 4), 180, I("Kusama", "https://kusama.network", "https://assethub-kusama.subscan.io/account/"))]
 # coin có từ 60% nguồn cung nằm trên Solana
 SOL = {"pump-fun": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
