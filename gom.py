@@ -569,18 +569,24 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
                         raise SO_.Het("số dư thiếu")
                     return [v / he for v in R]
 
+                def lenh(d, het):                          # mọi lệnh chuyển trong ngày d; hôm nay thì tới khối mới nhất
+                    B = rk["b"]["ethereum"]
+                    b0, t0 = B[str(d - 1)] + 1, d * DAY
+                    if str(d) in B:
+                        return SO_.doc_lenh(node, a0, b0, B[str(d)], t0, t0 + DAY, he, het)
+                    b1 = min(int(node.ask("eth_blockNumber", []), 16) - 5, b0 + int((time.time() - t0) / 12))
+                    return SO_.doc_lenh(node, a0, b0, b1, t0, t0 + (b1 - b0 + 1) * 12, he, het)
+
                 def loai(a):
                     code = {**H["code"].get("ethereum", {}), **C["ethereum"]}
                     if a not in code and a not in own:
                         code.update(new := Q["ethereum"].code([a]))
                         C["ethereum"].update(new)
                     return "san" if a in own else "dex" if a in DEX or DEX_NAME.match(name.get(a, "")) or code.get(a) == 2 else "hop" if code.get(a, 1) else "vi"
-                if x := SO_.chay(i, c, cache, rk["t"][i]["w"], own, mine(i), loai, he, live[i] / he, doc, a0, say, now):
+                if x := SO_.chay(i, c, cache, rk["t"][i]["w"], own, mine(i), loai, live[i] / he, doc, lenh, say, now):
                     SO[i] = x
             except Exception as e:
                 err.append(f"soi {i}: {type(e).__name__} {str(e)[:60]}")
-    st["hits"] += HD.HITS
-    HD.HITS.clear()
     (out_dir / "gom").mkdir(exist_ok=True)
     out, days, clus, RG = {}, {}, [], {}
     for i in T:                                            # mỗi coin một tệp riêng cho biểu đồ theo ngày, chỉ tải khi mở coin đó
