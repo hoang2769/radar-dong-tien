@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 import chains as C
 import gom as GOM
 import holders as HD
+import san_bu as SB
 import wallets as W
 from pathlib import Path
 
@@ -175,9 +176,11 @@ def recent(L, now, least=600):
 def exchange_flows(tokens, plat, cache, warn, say):
     """Token nào đang được nạp lên hay rút khỏi sàn trên Ethereum."""
     platforms = {i: p["ethereum"] for i, p in plat.items() if "ethereum" in p}
-    wl = json.loads((ROOT / "exchange_wallets.json").read_text("utf-8"))
-    owner = {pad(a): n for n, L in wl.items() for a in L}
+    # Một danh sách ví sàn cho cả web: ví sàn tự công bố và ví có nhãn công khai. Đổi danh sách thì san_bu.py bù sổ cũ.
+    san = HD.names()["san"]
+    owner = {pad(a): n for a, n in san.items()}
     keys = list(owner)
+    nua = [keys[i:i + 1000] for i in range(0, len(keys), 1000)]   # node chỉ nhận 1.000 ví mỗi câu hỏi; lệnh giữa hai ví sàn thì fold bỏ nên không đếm hai lần
     f = cache / "exflow.json"
     st = json.loads(f.read_text("utf-8")) if f.exists() else {"hours": {}, "days": {}, "whales": [], "wallets": {}, "seg": []}
     head_block = rpc("eth_getBlockByNumber", ["latest", False])
@@ -205,9 +208,23 @@ def exchange_flows(tokens, plat, cache, warn, say):
         had = set().union(*list(st["days"].values())[-3:], *st["hours"].values())
         st["upto"] = dict.fromkeys(had, st.get("last", 0))
     redo, redo_w = mend(st)
+
+    def doc_them(a, b, them):
+        """Lệnh chuyển của các ví vừa thêm vào danh sách, trong đoạn khối chưa kịp đóng gói."""
+        T, R = [pad(x) for x in them], {}
+        L = [x for x in info]
+        for g in [L[:2], *(L[i:i + 10] for i in range(2, len(L), 10))]:
+            for k in range(a, b + 1, 1000):
+                for way in ([TRANSFER, T], [TRANSFER, None, T]):
+                    for x in rpc("eth_getLogs", [{"fromBlock": hex(k), "toBlock": hex(min(b, k + 999)), "address": g, "topics": way}]):
+                        if len(x["topics"]) == 3:
+                            i, _, d = info[x["address"].lower()]
+                            R[x["transactionHash"], x["logIndex"]] = (ts - (head - int(x["blockNumber"], 16)) * 12, i, "0x" + x["topics"][1][26:], "0x" + x["topics"][2][26:], int(x["data"], 16) / 10 ** d)
+        return list(R.values())
+    SB.chuyen(st, set(san), doc_them, say)
     upto = st["upto"]
     late = {v[0] for v in info.values() if upto.get(v[0], 0) < st.get("last", 0)}
-    say(f"  {len(info)} token Ethereum, {len(keys)} ví của {len(wl)} sàn")
+    say(f"  {len(info)} token Ethereum, {len(keys)} ví của {len(set(san.values()))} sàn")
 
     start = max(st.get("last", 0) + 1, head - MAX_BACK)
     if st.get("last") and start > st["last"] + 1:
@@ -223,7 +240,7 @@ def exchange_flows(tokens, plat, cache, warn, say):
     jobs = []
     for group, step, b0 in groups:
         for b in range(b0, head + 1, step):
-            for way in ([TRANSFER, keys], [TRANSFER, None, keys]):
+            for way in [w for n in nua for w in ([TRANSFER, n], [TRANSFER, None, n])]:
                 jobs.append((group, b, min(head, b + step - 1), way))
 
     def logs(j):
@@ -286,7 +303,7 @@ def exchange_flows(tokens, plat, cache, warn, say):
     st["seg"] = [s for s in st["seg"] if s[1] > ts - 30 * 86400]
     st["hours"] = {h: d for h, d in st["hours"].items() if int(h) > ts - 30 * 86400}
     st["wallets"] = {d: w for d, w in st["wallets"].items() if int(d) > ts // 86400 - 30}
-    st["whales"] = sorted((w for w in st["whales"] if w[0] > ts - 3 * 86400), key=lambda w: -w[0])[:1500]
+    st["whales"] = sorted((w for w in W.mot_lan(st["whales"]) if w[0] > ts - 3 * 86400), key=lambda w: -w[0])[:1500]
     cover = lambda w: round(sum(max(0, b - max(a, ts - w * HOUR)) for a, b in st["seg"]) / HOUR, 1)
 
     say("  số dư ví sàn")
@@ -320,8 +337,10 @@ def exchange_flows(tokens, plat, cache, warn, say):
         h = round((ts - since.get(cid, 0)) / HOUR, 1)
         if h < cover(168):
             out[cid]["cov"] = h
+    # Chain khác: nhãn công khai là của Ethereum, nên chỉ dùng ví do sàn tự công bố
+    cong_bo = [pad(a) for L in json.loads((ROOT / "exchange_wallets.json").read_text("utf-8")).values() for a in L]
     try:
-        out |= C.flows(tokens, plat, set(out), keys, post, encode_calls, decode_calls, MULTICALL, cache, warn, say)
+        out |= C.flows(tokens, plat, set(out), cong_bo, post, encode_calls, decode_calls, MULTICALL, cache, warn, say)
     except Exception as e:
         warn.append(f"Nạp rút sàn trên chain khác: không tải được ({type(e).__name__})")
     for i, w in top_wallet(st["wallets"], ts // 86400 - 7, {i: (out[i]["o7"] - out[i]["i7"]) / price[i] for i in res if price.get(i)}).items():
@@ -330,14 +349,14 @@ def exchange_flows(tokens, plat, cache, warn, say):
     for d in st["wallets"].values():
         for k, x in d.items():
             total[k] = total.get(k, 0) + x
-    own = {a for L in wl.values() for a in L}
+    own = set(san)
     buyers = sorted(([*k.split("|"), x * price.get(k.split("|")[0], 0)] for k, x in total.items()), key=lambda r: -r[2])
     buyers = [[c, w, round(u)] for c, w, u in buyers if w not in own and u >= 250_000][:60]
     code = is_contract([w for _, w, _ in buyers])
     return {"at": ts * 1000, "block": head, "cov24": cover(24), "cov7": cover(168), "days": len(D), "t": out,
             "whales": recent(st["whales"], ts), "buyers": [[*b, code[i]] for i, b in enumerate(buyers)],
             "hist": {cid: [[d, round(v[cid] * price.get(cid, 0))] for d, v in D if cid in v] for cid in ("tether", "usd-coin", "ethereum")},
-            "live": {a: list(info[a]) for a in A[:10]}, "ex": wl, "wal": wal, "funds": funds}
+            "live": {a: list(info[a]) for a in A[:10]}, "ex": {n: sorted(a for a in san if san[a] == n) for n in sorted(set(san.values()))}, "wal": wal, "funds": funds}
 
 
 def profiles(st, info, price, today, own, say):

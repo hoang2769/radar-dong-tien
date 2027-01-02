@@ -27,7 +27,7 @@ jobs:
       - uses: actions/cache/restore@v4
         if: steps.nhanh.outputs.co != '1'
         with: {path: cache_stake, key: "stake-${{ github.run_id }}", restore-keys: stake-}
-      - run: python -m unittest tests.test_stake tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near tests.test_chup tests.test_nhanh tests.test_nguon tests.test_soi
+      - run: python -m unittest tests.test_stake tests.test_metrics tests.test_onchain tests.test_view tests.test_universe tests.test_majors tests.test_alerts tests.test_holders tests.test_verify tests.test_gom tests.test_news tests.test_flowfix tests.test_rank tests.test_lichsu tests.test_saoluu tests.test_near tests.test_chup tests.test_nhanh tests.test_nguon tests.test_soi tests.test_kiem_coin tests.test_san_bu
       # Bộ nhớ đệm bị xóa hay hỏng thì lấy lại lịch sử từ bản sao lưu gần nhất; không lấy được thì dừng, lượt sau thử lại
       - if: steps.nhanh.outputs.co != '1'
         run: python sao_luu.py lay

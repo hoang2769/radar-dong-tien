@@ -1,0 +1,20 @@
+name: Kiểm số liệu mỗi ngày
+# Chỉ đọc web và nguồn gốc rồi so với nhau; có mục lệch thì báo Telegram. Không sửa gì.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * *"
+permissions: {contents: read}
+jobs:
+  kiem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      # Chỉ để biết cuộc trò chuyện Telegram đã nối; không lưu gì lại
+      - uses: actions/cache/restore@v4
+        with: {path: cache, key: "kiem-${{ github.run_id }}", restore-keys: radar-}
+      - run: python kiem_coin.py tat-ca
+        env: {TELEGRAM_TOKEN: "${{ secrets.TELEGRAM_TOKEN }}", TELEGRAM_CHAT: "${{ secrets.TELEGRAM_CHAT }}"}

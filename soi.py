@@ -25,7 +25,7 @@ SPAN = 200                  # giây tối đa mỗi lượt đọc lệnh chuy�
 NHO = 1e-6                  # phần nguồn cung: lệnh nhỏ hơn thì chỉ dùng để đối chiếu, không nhớ
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 LECH = 1e-7                 # sai số cho phép khi đối chiếu, phần nguồn cung
-V = 4
+V = 5
 
 
 class Het(Exception):
@@ -85,6 +85,15 @@ def tru(R, M, D, vi, di=None):
             x = out[d].setdefault(a, [0, 0])
             x[1] -= min(y, z)
     return out
+
+
+def doi_ky(T, D):
+    """Cả kỳ D mỗi ví nhận về (dương) hay gửi đi (âm) bao nhiêu do dời ví, không phải mua bán. T: kết quả của tru"""
+    S = defaultdict(float)
+    for d in D:
+        for a, (_, v) in T[d].items():
+            S[a] += v
+    return S
 
 
 def nhom(M, D, vi, T):
@@ -286,6 +295,7 @@ def mot(c, st, W, own, mine, loai, sup, doc, lenh, today, het):
             "ai": {k: [r(v), n] for k, (v, n) in ai_giu({a: v for a, v in M[D[-1]].items() if a in co}, sup, gi).items()},
             "mo": [[d, r(v), *q] for d, v, *q in st["mo"]], "ke": ky_sau(st["mo"]), "cho": c["san_lon"],
             "qu": [r(M[D[-1]][c["quy"]]), r(M[D[-1]][c["quy"]] - M[D[0] - 1][c["quy"]])], "them": len(them),
+            "dv": {str(n): {a: r(v) for a, v in doi_ky(X, D[-n:]).items() if abs(v) >= MIN / 10 * sup} for n in RK.BACK},
             "nh": {**{a: "khoa" for a in khoa}, **{a: "stake" for a in stake}, **{a: "nghi" for a in nghi}, **ten}}
 
 
@@ -298,7 +308,7 @@ def chay(i, c, cache, W, own, mine, loai, sup, doc, lenh, say, now=None):
         g = Path(__file__).with_name(f"soi_seed_{i}.json.gz")   # lệnh chuyển 31 ngày đầu đọc sẵn và đã đối chiếu, để khỏi chờ nhiều lượt
         if g.exists():
             st["N"] = json.loads(gzip.decompress(g.read_bytes()))
-        if cu.get("v") == 3:                               # bản 3 lưu cùng kiểu, số đã đối chiếu rồi
+        if cu.get("v") in (3, 4):                          # bản 3 và 4 lưu cùng kiểu, số đã đối chiếu rồi
             st.update({k: cu[k] for k in ("N", "M", "G") if k in cu})
     today = int((now - CHO) // DAY)
     if st.get("ra", {}).get("d") != today - 1:

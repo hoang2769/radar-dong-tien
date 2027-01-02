@@ -1,17 +1,20 @@
-"""Bài kiểm một coin trước khi coi là "chuẩn": python3 kiem_coin.py chainlink
+"""Bài kiểm một coin trước khi coi là "chuẩn": python3 kiem_coin.py chainlink (hay tat-ca)
 
 So số đang hiện trên web với nguồn gốc (chuỗi, Binance, CoinGecko, DefiLlama) và tìm số tự mâu thuẫn nhau. Chỉ đọc, không sửa gì.
 Coin nào còn dòng HỎNG thì chưa được thêm vào soi.json trên web."""
 import json
+import os
 import sys
 import time
 import urllib.request as U
 from collections import defaultdict
 
+import alerts as AL
 import holders as HD
 import rank as RK
+import soi as SO
 
-WEB = "https://hoang2769.github.io/radar-dong-tien/data/"
+WEB = os.environ.get("KIEM_WEB", "https://hoang2769.github.io/radar-dong-tien/data/")
 DAY = 86400
 
 
@@ -40,16 +43,15 @@ def trung(fx):
     return [k for k, t in g.items() if len(t) > 1]
 
 
-def nguoc(fd, san, d0, gia, least):
-    """Ngày mà dấu cá voi nói ngược với số dư sàn. fd: [[ngày, rút, nạp, …]], san: lượng trên sàn cuối mỗi ngày kể từ d0."""
-    out = []
-    for d, rut, nap, *_ in fd:
-        i = d - d0
-        if 0 < i < len(san) and abs(nap - rut) >= least:
-            x = (san[i] - san[i - 1]) * gia
-            if x * (nap - rut) < 0:
-                out.append([d, round(nap - rut), round(x)])
-    return out
+def co_that(r, logs, token, san, gia, he):
+    """Lệnh cá voi r có đúng là một lần chuyển giữa ví riêng và ví sàn trong giao dịch đó không. Cho phép trị giá lệch 20% vì giá đổi từ lúc ghi."""
+    for x in logs:
+        if x["address"].lower() == token and len(x["topics"]) == 3 and x["topics"][0] == SO.TRANSFER:
+            a, b = ("0x" + t[-40:] for t in x["topics"][1:])
+            vao = b in san and a not in san
+            if (vao if r[1] else a in san and b == r[4]) and san[b if r[1] else a] == r[3] and gan(int(x["data"], 16) / he * gia, r[2], .2):
+                return True
+    return False
 
 
 def doi_vi(R):
@@ -118,8 +120,9 @@ def kiem(i):
     ok(time.time() // DAY - s["d"] <= 1, "phần soi kỹ tính tới hết hôm qua")
     # các số trên web có nói ngược nhau không
     gia, d0 = t["p"], s["d"] - s["n"]
-    N = nguoc(g.get("fd", []), s["san"], d0, gia, max(25e4, t["mc"] * .001))
-    ok(not N, "dấu cá voi không ngược với số dư sàn", "; ".join(f"ngày {time.strftime('%d/%m', time.gmtime(d * DAY))}: cá voi nạp trừ rút {a / 1e6:+.1f} tr USD, sàn {b / 1e6:+.1f} tr USD" for d, a, b in N))
+    FX = g.get("fx", [])
+    sai = [r for r in FX if not co_that(r, node.ask("eth_getTransactionReceipt", [r[5]])["logs"], a0, own, t["p"], he)]
+    ok(not sai, "từng lệnh cá voi đang hiện có thật trên chuỗi", f"{len(FX) - len(sai)}/{len(FX)} lệnh" + "".join(f"; {r[5][:10]}" for r in sai))
     if f.get("res"):
         ok(gan(f["res"], s["san"][-1] * gia, .03), "hai mục cùng một lượng trên sàn", f"{f['res'] / gia / 1e6:.1f} / {s['san'][-1] / 1e6:.1f} tr")
     M = {int(d): v for d, v in x.get("x", [])}
@@ -127,17 +130,42 @@ def kiem(i):
     sai = [d for d in L if (y := s["san"][d - d0 - 1] - s["san"][d - d0]) * M[d] < 0 and max(abs(y), abs(M[d])) > 2e-5 * s["sup"]]
     ok(not sai, "nạp rút từng ngày cùng chiều với số dư sàn", f"{len(sai)}/{len(L)} ngày ngược chiều")
     nh = s["nh"]
-    B = [r[0][:8] for r in g.get("l", []) if r[0].lower() in nh]
+    B = [r[0][:8] for r in g.get("l", []) if r[1] == "lon" and nh.get(r[0].lower()) in ("khoa", "da", "stake", "nghi")]
     ok(not B, "ví đã biết chủ không nằm trong nhóm cá voi", ", ".join(B))
     for n, w in x["r"].get("m", {}).get("w", {}).items():
         P = [p for p in doi_vi(w["r"]) if max(abs(r[1]) for r in w["r"] if r[0] in p) >= 1e-4 * s["sup"]]
-        ok(not P or w.get("dv"), f"bảng ví thay đổi {n} ngày có ghi chú dời ví", f"{len(P)} cặp")
+        ok(w.get("dv") or not P, f"bảng ví thay đổi {n} ngày đã tách phần dời ví", f"{len(P)} cặp gần bằng nhau")
     return KQ
 
 
+def bao(chu):
+    """Gửi kết quả qua bot Telegram của trang. Không có khóa hay chưa biết cuộc trò chuyện thì thôi."""
+    khoa, chat, f = os.environ.get("TELEGRAM_TOKEN", "").strip(), os.environ.get("TELEGRAM_CHAT", "").strip(), AL.STATE
+    chat = chat or (json.loads(f.read_text("utf-8")).get("chat") if f.exists() else "")
+    if not khoa or not chat:
+        return print("Chưa gửi được Telegram: thiếu khóa hoặc cuộc trò chuyện")
+    try:
+        U.urlopen(U.Request(f"https://api.telegram.org/bot{khoa}/sendMessage", json.dumps({"chat_id": chat, "text": chu[:4000]}).encode(), {"Content-Type": "application/json"}), timeout=20)
+    except Exception as e:                                 # không in chi tiết: địa chỉ gọi có chứa khóa
+        print("Không gửi được Telegram:", type(e).__name__)
+
+
+def main(a):
+    """a: mã một coin, hoặc "tat-ca": mọi coin trong soi.json rồi báo Telegram nếu có mục lệch."""
+    hong = []
+    for i in json.loads((HD.ROOT / "soi.json").read_text("utf-8")) if a == "tat-ca" else [a]:
+        try:
+            KQ = kiem(i)
+        except Exception as e:
+            KQ = [(False, "chạy được bài kiểm", f"{type(e).__name__} {str(e)[:80]}")]
+        for c, ten, chi in KQ:
+            print("đạt " if c else "HỎNG", ten, f"({chi})" if chi else "")
+        print(f"{i}: {sum(c for c, *_ in KQ)}/{len(KQ)} đạt")
+        hong += [f"• {i}, cần đúng: {ten}" + (f" ({chi})" if chi else "") for c, ten, chi in KQ if not c]
+    if hong and a == "tat-ca":
+        bao("🔎 Kiểm số liệu hôm nay có mục chưa khớp:\n" + "\n".join(hong))
+    return bool(hong)
+
+
 if __name__ == "__main__":
-    KQ = kiem(sys.argv[1])
-    for c, ten, chi in KQ:
-        print("đạt " if c else "HỎNG", ten, f"({chi})" if chi else "")
-    print(f"{sum(c for c, *_ in KQ)}/{len(KQ)} đạt")
-    sys.exit(any(not c for c, *_ in KQ))
+    sys.exit(main(sys.argv[1]))

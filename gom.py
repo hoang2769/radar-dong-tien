@@ -18,6 +18,7 @@ from pathlib import Path
 import holders as HD
 import chup as CH
 import rank as RK
+import san_bu as SB
 import soi as SO_
 import wallets as W
 
@@ -447,7 +448,9 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
             err.append(f"{c}: {type(e).__name__} {str(e)[:60]}")
             Q.pop(c, None)
     pct = lambda i, v: v / live[i] * 100
-    K = {i: {a: HD.kind(a, own, {"fund": J["quy"], "other": J["hd"]}, H["code"].get(H["t"][i]["c"], {}), many) for a in N[i]} for i in N}
+    SJ = json.loads((HD.ROOT / "soi.json").read_text("utf-8"))   # coin được soi kỹ: ví nào của dự án, ví nào nhiều khả năng của sàn
+    BI = {i: biet(c) for i, c in SJ.items()}
+    K = {i: {a: BI.get(i, {}).get(a) or HD.kind(a, own, {"fund": J["quy"], "other": J["hd"]}, H["code"].get(H["t"][i]["c"], {}), many) for a in N[i]} for i in N}
 
     # 2. Chọn ví để dựng lịch sử, rồi đọc lệnh trong hạn mức còn lại của giờ này
     track = {}
@@ -526,7 +529,7 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
 
     # 3. Trên sàn theo ngày, nhóm ví chốt cứng, dấu cá, rồi ghép lại
     ex_days(st, H, N, live, unit, K, sent, plat, Q, cache, today, err)
-    whales(st, cache, T, plat, H, flow, Q.get("ethereum"), now, err)
+    whales(st, cache, T, plat, H, flow, Q.get("ethereum"), now, err, own)
     try:
         flows = day_flows(json.loads((cache / "exflow.json").read_text("utf-8")), today)
     except Exception:
@@ -554,7 +557,7 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
         D, QC = {}, {}
         err.append(f"nhóm hạng: {type(e).__name__} {str(e)[:60]}")
     SO = {}
-    for i, c in json.loads((HD.ROOT / "soi.json").read_text("utf-8")).items():   # coin được soi kỹ
+    for i, c in SJ.items():   # coin được soi kỹ
         if i in N and H["t"][i]["c"] == "ethereum":
             try:
                 he, rk = 10 ** unit[i], json.loads((cache / "rank.json").read_text("utf-8"))
@@ -607,11 +610,16 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
                 clus += [[i, d, *y] for d, L in q if d >= today - 30 for y in L]
             if m and m.get("w"):
                 x["r"]["m"] = RK.moved(m, unit[i])
+                if i in SO:                                # mấy giờ đầu ngày phần soi kỹ chưa tới hôm qua: giữ bảng trước cho khớp
+                    giu = st.setdefault("mdv", {})
+                    if doi_vi(x["r"]["m"], SO[i]):
+                        giu[i] = x["r"]["m"]
+                    x["r"]["m"] = giu.get(i, x["r"]["m"])
         elif i in N and CH.LIVE and CH.LIVE.st.get(i, {}).get("D"):   # BNB Chain đang ghi, chưa đủ ngày để vẽ
             o = CH.LIVE.st[i]
             x["r"] = {"w": [min(o["D"]) + 1, min(1000, len(o["w"]))]}
         if i in SO:
-            x["s"] = {k: v for k, v in SO[i].items() if k not in ("G", "S7")}
+            x["s"] = {k: v for k, v in SO[i].items() if k not in ("G", "S7", "dv")}
         if X:
             x["x"] = sorted([int(d), sig6(v)] for d, v in X.items())
         else:
@@ -625,8 +633,8 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
         F = st["fix"].setdefault(i, [])
         if not F or today - F[-1][0] >= 7:                 # mỗi tuần chốt một nhóm ví, sau đó dù bán hết vẫn đo tiếp
             F.append([today, {a: str(v) for a, v in N[i].items() if K[i][a][0] == "lon" and pct(i, v) >= LEAST}])
-        st["fix"][i] = [x for x in F if x[0] >= today - WIN[-1] - 7]
-        out[i] = coin(i, T[i], H["t"][i], N[i], K[i], live[i], unit[i], st, track[i], today, now, price(i), flow.get("wal", {}))
+        st["fix"][i] = [[d, {a: v for a, v in A.items() if a not in BI.get(i, {})}] for d, A in F if d >= today - WIN[-1] - 7]
+        out[i] = coin(i, T[i], H["t"][i], N[i], K[i], live[i], unit[i], st, track[i], today, now, price(i), flow.get("wal", {}), {a: n for a, (_, n) in BI.get(i, {}).items()} | SJ.get(i, {}).get("ten", {}))
         if i in SO and i in RG and "w" in out[i]:
             SO_.ghep(RG[i], SO[i], out[i], live[i] / 10 ** unit[i], lambda p, i=i: round(p / 100 * live[i] / 10 ** unit[i] * T[i]["p"]), verdict)
             p = out_dir / "gom" / (i + ".json")
@@ -683,8 +691,15 @@ def ex_days(st, H, N, live, unit, K, sent, plat, Q, cache, today, err):
         X = {}
     D = {day_no(d): v for d, v in X.items()}
     nhan = {i: {a: v / live[i] * 100 for a, v in N[i].items() if K[i][a][0] == "san" and a not in sent} for i in N}   # ví sàn chỉ có nhãn
+    for i in N:                                            # Ethereum: sổ nạp rút đã đọc đủ mọi ví sàn, không cộng thêm ví có nhãn
+        if H["t"][i]["c"] == "ethereum":
+            nhan[i] = {}
+            if i in st.get("exw", {}):                     # lần đầu chuyển sang một danh sách: lấy lại các ngày cũ từ sổ đã bù
+                st["exw"].pop(i)
+                st.get("exi", {}).pop(i, None)
+                st["ex"][i] = {}
     more = {i: sum(x.values()) for i, x in nhan.items()}
-    moc_san(st, nhan, today)
+    moc_san(st, {i: x for i, x in nhan.items() if H["t"][i]["c"] != "ethereum"}, today)
     for i in N:
         E = st["ex"].setdefault(i, {})
         if H["t"][i]["c"] == "ethereum":
@@ -706,13 +721,49 @@ def ex_days(st, H, N, live, unit, K, sent, plat, Q, cache, today, err):
         st["ex"][i] = {d: v for d, v in E.items() if int(d) > today - HIST}
 
 
-def whales(st, cache, T, plat, H, flow, q, now, err):
+def biet(c):
+    """Ví đã biết chủ của một coin trong soi.json -> {ví: (loại, tên)}. Các ví này không phải cá voi."""
+    return {**{a: ("nhieu", f"Nhiều khả năng của {c['san_lon']}") for a in c["nghi"]}, **{a: ("hd", "Đang stake") for a in c["stake"]},
+            **{a: ("hd", "Quỹ và ví dự án") for a in c["da"]}, **{a: ("hd", "Dự án khóa") for a in c["khoa"]}}
+
+
+def doi_vi(m, s):
+    """Tách phần dời ví khỏi bảng ví thay đổi: mỗi dòng thêm lượng đã dời, tổng hai bên chỉ còn phần mua bán. s["dv"]: {số ngày: {ví: lượng}}"""
+    if m["d"] != s["d"] or any(n not in s.get("dv", {}) for n in m["w"]):
+        return False
+    for n, w in m["w"].items():
+        for r in w["r"]:
+            x = s["dv"][n].get(r[0], 0)
+            r.append(float(f"{max(-abs(r[1]), min(abs(r[1]), x)) if x * r[1] > 0 else 0:.5g}"))
+            k = 0 if r[1] > 0 else 1
+            w["s"][k] = float(f"{w['s'][k] - r[4]:.5g}")
+            w["n"][k] -= abs(r[4]) >= .95 * abs(r[1])
+        w["dv"] = 1
+    return True
+
+
+def sach(x, own):
+    """Dọn sổ cá voi của một coin: mỗi giao dịch một lần, bỏ ví nay đã biết là của sàn. x: {ngày: [[giây, chiều, usd, sàn, ví, tx, …]]}"""
+    t0 = {}
+    for L in x.values():
+        for r in L:
+            k = r[5], r[1], r[4]
+            t0[k] = min(t0.get(k, r[0]), r[0])
+    return {d: [r for r in L if r[4] not in own and r[0] == t0[r[5], r[1], r[4]]] for d, L in x.items()}
+
+
+def whales(st, cache, T, plat, H, flow, q, now, err, own=()):
     """Sổ lệnh nạp rút của cá voi, giữ 180 ngày. Mỗi dòng: [giây, 1 nạp/0 rút, usd, sàn, ví, tx, cỡ, số dư đo được]."""
     try:
         rows = json.loads((cache / "exflow.json").read_text("utf-8"))["whales"]
     except Exception:
         rows = []
-    rows = [r + ["", ""][:max(0, 9 - len(r))] for r in {(r[6], r[1], r[2], r[5], r[3]): r for r in [*rows, *flow.get("whales", [])]}.values()]
+    rows = [r + ["", ""][:max(0, 9 - len(r))] for r in {(r[6], r[1], r[2], r[5], r[3]): r for r in W.mot_lan([*rows, *flow.get("whales", [])])}.values()]
+    if own and st.get("ca") != SB.chu_ky(own):             # vừa đổi danh sách ví sàn: thêm một lần các lệnh lớn trước đó của ví mới
+        st["ca"] = SB.chu_ky(own)
+        co = {r[6] for r in rows}
+        rows += [r for r in SB.ca() if r[6] not in co]
+    st["whale"] = {i: sach(x, own) for i, x in st["whale"].items()}
     wal, M = flow.get("wal", {}), st["meas"]
     who = lambda r: (r[7] or r[5]).lower()
     ok = [r for r in rows if r[1] in T and r[6] and not r[8] and (not r[2] or r[7])]
@@ -749,7 +800,7 @@ def whales(st, cache, T, plat, H, flow, q, now, err):
         s = max(r[3] / n if now - r[0] < DAY else 0, tops.get((r[1], a), 0) / 100) if n else 0
         z = fish(r, b, tag) or own_fish(r, tag, s, s * n)
         L = st["whale"].setdefault(r[1], {}).setdefault(str(r[0] // DAY), [])
-        if z and not any(x[5] == r[6] and x[1] == r[2] and x[4] == a and x[2] == r[3] for x in L):
+        if z and a not in own and not any(x[5] == r[6] and x[1] == r[2] and x[4] == a and (x[2] == r[3] or x[0] != r[0]) for d in (-1, 0, 1) for x in st["whale"][r[1]].get(str(r[0] // DAY + d), [])):
             L.append([r[0], r[2], r[3], r[4], a, r[6], z, max(b, r[3] if r[2] else 0)])
     for i, x in list(st["whale"].items()):
         st["whale"][i] = {d: L for d, L in x.items() if L and int(d) > now // DAY - HIST}
@@ -800,7 +851,7 @@ def chart(track, W_, now_, kinds, live, unit, today):
     return {"d0": d0, "a": seen, "t": t, "g": [{"k": k, "c": [sum(a in W_ for a in A), round(sum(now_[a] for a in A if a in W_) / live * 100, 2)], "n": [get(x, d, 0) for d in D], "o": [get(x, d, 1) for d in D]} for (k, x), A in zip(R, [A for _, A in G if A])]}
 
 
-def coin(i, t, h, now_, kinds, live, unit, st, track, today, now, price, wal):
+def coin(i, t, h, now_, kinds, live, unit, st, track, today, now, price, wal, bi=None):
     """Mọi con số của một coin để trang vẽ. now_: {ví: số dư thô trên chain}."""
     pct, W_ = lambda v: v / live * 100, st["w"].get(i, {})
     share = defaultdict(float)
@@ -858,4 +909,6 @@ def coin(i, t, h, now_, kinds, live, unit, st, track, today, now, price, wal):
         R.append([a, kinds[a][0], kinds[a][1], W.size(b), round(pct(v), 4), [r and [round(pct(r[0]), 4), round(pct(r[1]), 4)] for r in x], s,
                   p and float(f"{p:.4g}"), last and [round(pct(q), 4) for q in last[2:]], w["c"] if w else None])
     o["l"] = R[:28]
+    if bi:                                                 # tên ví đã biết chủ, để bảng ví gọi đúng tên
+        o["nh"] = {a: bi[a] for a, _ in h["top"] if a in bi}
     return o

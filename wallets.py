@@ -50,6 +50,17 @@ def record(book, rows, price):
         w["t"][r["id"]] = round(w["t"].get(r["id"], 0) + (-usd if r["in"] else usd))
 
 
+def mot_lan(L):
+    """Mỗi giao dịch chỉ ghi một lần. Cùng giao dịch, token, chiều và ví mà có hai mốc giờ là bị đọc hai lượt: giữ lượt đầu.
+
+    Nhiều dòng cùng một mốc giờ là một giao dịch có nhiều chặng, giữ đủ. L: [[giây, token, chiều, usd, sàn, ví, tx, …]]"""
+    t0 = {}
+    for r in L:
+        k = r[6], r[1], r[2], r[5]
+        t0[k] = min(t0.get(k, r[0]), r[0])
+    return [r for r in L if r[0] == t0[r[6], r[1], r[2], r[5]]]
+
+
 def prune(book, today, days=30, keep=4000):
     """Chỉ giữ 30 ngày và các ví có tổng nạp rút lớn nhất."""
     for w in book.values():
