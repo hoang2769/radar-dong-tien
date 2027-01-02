@@ -19,7 +19,7 @@ function signals(t){const s=[],f=O.flow?.t?.[t.id],add=(g,k,x)=>s.push({g,k,x,w:
  const u=unext(t).filter(x=>x.left<=7&&x.pc>=1);if(u[0])add('spot',-1,`Dự kiến mở khóa ${nf(u[0].pc)}% trong ${u[0].left||1} ngày tới`);
  if(t.sc.heat>=80)add('spot',-1,'Giá đã tăng nóng');
  const p=perp(t.id);if(p?.f!=null&&p.oi>5e6){if(p.f>=.03)add('fut',-1,'Phe long trả phí cao, dễ bị xả');else if(p.f<=-.03)add('fut',0,'Phe short đông, dễ giật tăng')}
- const h=O.hl?.c?.find(c=>hlTok(c[0])==t);if(h){const a=h[1]+h[2],q=h[1]/a;if(a>=3e6&&h[3]+h[4]>=4&&(q>=.7||q<=.3))add('fut',q>.5?1:-1,`Cá voi Hyperliquid ${nf(Math.max(q,1-q)*100,0)}% ${q>.5?'long':'short'}`)}
+ const h=O.hl?.c?.find(c=>hlTok(c[0])==t);if(h){const a=h[1]+h[2],q=h[1]/a;if(a>=3e6&&h[3]+h[4]>=4&&(q>=.7||q<=.3))add('fut',q>.5?1:-1,`Nhóm lãi nhiều nhất trên Hyperliquid: ${nf(Math.max(q,1-q)*100,0)}% ${q>.5?'long':'short'}`)}
  return s}
 const chip=s=>`<span class="sg ${s.k>0?'g':s.k<0?'b':''}">${esc(s.x)}</span>`;
 const TXL=h=>`https://etherscan.io/tx/${h}`,ADL=a=>`https://etherscan.io/address/${a}`;

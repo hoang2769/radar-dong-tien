@@ -63,7 +63,7 @@ function fxP(){head('Futures','Có đáng đánh hôm nay không');const p=perp(
  fire=()=>{const q=liqAt('BTC'),u=q.up(.1),d=q.dn(.1);return[0,'Dễ bị thanh lý quanh giá 10%',d>u?usd(d)+' dưới':usd(u)+' trên',d>u*2?'Dưới giá dày hơn, giảm thì dễ rơi nhanh':u>d*2?'Trên giá dày hơn, tăng thì dễ giật mạnh':'Hai phía gần bằng nhau',[u/(u+d||1)*100,'Dưới giá','Trên giá',1]]};
  if(p?.f!=null)add(p.f>.02?-1:p.f<-.01?1:0,'Funding Bitcoin',pc(p.f,4),p.f>.02?'Long quá đông, dễ bị xả':p.f<-.01?'Short trả phí, dễ giật lên':'Cân bằng',[(p.f+.03)/.06*100,'Short trả','Long trả']);
  if(cr){const a=cr[1].at(-1),b=cr[2].at(-1);add(a>=2.5&&b<.9?-1:a<.8&&b>1.1?1:0,'Đám đông',`${nf(a/(1+a)*100,0)}% long`,a>=2.5&&b<.9?'Đám đông long, trader lớn short':`Trader lớn: ${nf(b/(1+b)*100,0)}% long`,[a/(1+a)*100,'Short','Long',1])}
- if(H){const x=H[0]/(H[0]+H[1])*100;add(x>58?1:x<42?-1:0,'Cá voi Hyperliquid',nf(x,0)+'% long',x>58?'Nghiêng long':x<42?'Nghiêng short':'Cân bằng',[x,'Short','Long',1])}
+ if(H){const x=H[0]/(H[0]+H[1])*100;add(x>58?1:x<42?-1:0,'Nhóm lãi nhiều nhất trên Hyperliquid',nf(x,0)+'% long',x>58?'Nghiêng long':x<42?'Nghiêng short':'Cân bằng',[x,'Short','Long',1])}
  if(q)R.push(fire());
  const n=R.reduce((a,x)=>a+x[0],0),K=LB?.s||{},hp=Object.entries(K).filter(([,x])=>x.v=='ok'||x.v=='hope'),ok=hp.some(([,x])=>x.v=='ok'),pos=hp.flatMap(([k,x])=>x.pos.map(z=>({...z,n:x.name}))).sort((a,b)=>b.t-a.t);
  app.innerHTML=`<p class="say">${ok?'Đã có cách đánh đạt chuẩn trong phòng thử.':'<b>Chưa nên dùng tiền thật.</b>'} ${n>=2?'Bối cảnh nghiêng về tăng.':n<=-2?'Bối cảnh nghiêng về giảm.':'Bối cảnh chưa nghiêng rõ bên nào.'}</p>

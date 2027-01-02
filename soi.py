@@ -25,7 +25,7 @@ SPAN = 200                  # giây tối đa mỗi lượt đọc lệnh chuy�
 NHO = 1e-6                  # phần nguồn cung: lệnh nhỏ hơn thì chỉ dùng để đối chiếu, không nhớ
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 LECH = 1e-7                 # sai số cho phép khi đối chiếu, phần nguồn cung
-V = 3
+V = 4
 
 
 class Het(Exception):
@@ -103,6 +103,41 @@ def ky_sau(mo):
     D = sorted(x[0] for x in mo)
     G = [b - a for a, b in zip(D, D[1:])]
     return [D[-1] + min(G), D[-1] + max(G)] if len(G) >= 2 else None
+
+
+def doi_lon(rows, least):
+    """Mọi địa chỉ có mức đổi trong ngày từ `least`. Nhờ vậy ví vừa bán sạch, nay không còn trong bảng hạng, vẫn được tính."""
+    n = defaultdict(float)
+    for _, f, to, v in rows:
+        n[f] -= v
+        n[to] += v
+    return [a for a, v in n.items() if abs(v) >= least]
+
+
+def hang_di(lich, khoa, san, da, d, buoc=2):
+    """Hàng rời kho dự án trong ngày d đi tới đâu trong 24 giờ: {tên sàn: lượng, "da": về ví khác của dự án, "": không thấy lên sàn}."""
+    S, dung = Counter(), Counter()
+
+    def di(a, v, t, b):
+        if a in san:
+            S[san[a]] += v
+        elif a in da:
+            S["da"] += v
+        elif not b:
+            S[""] += v
+        else:
+            for o in sorted(lich(a, t, t + DAY)):
+                if o[1] == a and v > 0 and (x := min(v, o[3] - dung[o])) > 0:
+                    dung[o] += x
+                    v -= x
+                    di(o[2], x, o[0], b - 1)
+            if v > 0:
+                S[""] += v
+    for a in khoa:
+        for o in sorted(lich(a, d * DAY, (d + 1) * DAY - 1)):
+            if o[1] == a and o[2] not in khoa:
+                di(o[2], o[3], o[0], buoc)
+    return {k: float(f"{v:.6g}") for k, v in S.most_common() if v > 0}
 
 
 def ai_giu(B, sup, loai, dau=100):
@@ -194,22 +229,29 @@ def mot(c, st, W, own, mine, loai, sup, doc, lenh, today, het):
     """Tính một coin. Trả về gói số cho trang, hoặc None nếu chưa đọc xong lịch sử."""
     D = list(range(today - NGAY, today))
     M = {int(d): v for d, v in st.get("M", {}).items()}
-    khoa, stake, nghi, ten = set(c["khoa"]), set(c["stake"]), set(c["nghi"]), c["ten"]
-    A = list(dict.fromkeys([*W, *own, *khoa, *stake, *nghi, *ten]))
-    so_du(M, A, [D[0] - 2, D[0] - 1, *D], doc)
+    khoa, stake, nghi, ten, da = set(c["khoa"]), set(c["stake"]), set(c["nghi"]), c["ten"], set(c["da"])
+    A = list(dict.fromkeys([*W, *own, *khoa, *stake, *nghi, *ten, *da]))
+    cac = [D[0] - 2, D[0] - 1, *D]
+    so_du(M, A, cac, doc)
     st["M"] = M
-    vi = mine(A) - khoa - stake                            # đúng các ví rank.py cộng vào nhóm
     kho = Kho(st.setdefault("N", {}))
     for d in [D[0] - 1, *D]:
         if str(d) not in kho.N:
             rows = lenh(d, het)
+            A = list(dict.fromkeys([*A, *doi_lon(rows, MIN * sup)]))
+            so_du(M, A, cac, doc)
             if X := lech(rows, M, d, sup):
                 raise Hong(f"ngày {d}: {len(X)} ví không khớp số dư, lệch nhất {max(X, key=lambda x: abs(x[1]))}")
             kho.them(d, rows, NHO * sup)
+    them = {a for d in D for a in doi_lon({o for L in kho.ngay(d).values() for o in L}, MIN * sup)} - set(A) | set(A) - set(W) - set(own) - khoa - stake - nghi - set(ten) - da
+    A = list(dict.fromkeys([*A, *sorted(them)]))           # ví từng đổi lớn trong kỳ mà bảng hạng hôm nay không còn
+    so_du(M, A, cac, doc)
+    vi = mine(A) - khoa - stake - da
+    W = [*W, *sorted(them - set(W))]
     dd = Kho({**kho.N})                                    # mấy giờ đầu hôm nay chỉ để ghép nạp rút cuối ngày qua, không lưu lại
     dd.them(today, lenh(today, het), NHO * sup)
     least = MIN / 2 * sup
-    lan = NG.Lan(dd, lambda a: "mk" if a in khoa else "hop" if a in stake else loai(a), lambda a: own[a], least, NEAR, SAU)
+    lan = NG.Lan(dd, lambda a: "mk" if a in khoa else "hop" if a in stake or a in da else loai(a), lambda a: own[a], least, NEAR, SAU)
     R = lan.xet(nhan(M, D, vi, MIN * sup))
     di = {(t // DAY, a): lan.di(a, t, e) for a, t, e in nhan(M, D, vi, MIN * sup, -1)}
     X = tru(R, M, D, vi, di)
@@ -222,14 +264,17 @@ def mot(c, st, W, own, mine, loai, sup, doc, lenh, today, het):
     S7 = Counter()
     for w in K7:
         S7.update(w[2])
-    mo = {x[0]: x for x in [*st.get("mo", []), *c["mo"]]}   # [ngày, lượng, 1 nếu ngày chỉ là ước lượng theo lượng lưu hành, % lượng lưu hành lúc đó]
+    # [ngày, lượng, 1 nếu chưa thấy lệnh gốc trên chuỗi, % lượng lưu hành lúc đó, hàng đi đâu]. Đợt đã đối chiếu tay trong soi.json thắng đợt ghi cạnh nó.
+    mo = {x[0]: x for x in [*(x for x in st.get("mo", []) if all(abs(x[0] - y[0]) > 3 for y in c["mo"])), *c["mo"]]}
     for d in D:                                            # kho khóa vơi đi từ 0,1% nguồn cung trong một ngày là một đợt mở khóa
         v = sum(M[d - 1].get(a, 0) - M[d].get(a, 0) for a in khoa)
         if v >= .001 * sup and not any(abs(d - e) <= 3 for e in mo):
-            mo[d] = [d, v, 0, round(v / (sup - sum(M[d - 1].get(a, 0) for a in khoa)) * 100, 2)]
+            mo[d] = [d, v, 0, round(v / (sup - sum(M[d - 1].get(a, 0) for a in khoa)) * 100, 2), {}]
+        if d in mo and mo[d][4] == {} and str(d + 1) in dd.N:   # chờ đủ 24 giờ sau đó mới biết hàng đi đâu
+            mo[d] = [*mo[d][:4], hang_di(dd, khoa, own, da, d)]
     st["mo"] = sorted(mo.values())
     co = set(A)
-    gi = lambda a: "khoa" if a in khoa else "stake" if a in stake else "nghi" if a in nghi else "san" if a in own else "ten" if a in ten else "vi" if a in vi else "hd"
+    gi = lambda a: "khoa" if a in khoa else "stake" if a in stake else "da" if a in da else "nghi" if a in nghi else "san" if a in own else "ten" if a in ten else "vi" if a in vi else "hd"
     r = lambda v: float(f"{v:.6g}")
     luu = {**{d: g for d, g in st.get("G", {}).items() if int(d) >= today - 200}, **{str(d): [[r(v) for v in g] for g in G[d]] for d in D}}
     st["G"] = luu                                          # ngày đã soi thì giữ lại, để các kỳ dài dần cũng so được trên số đã trừ
@@ -240,6 +285,7 @@ def mot(c, st, W, own, mine, loai, sup, doc, lenh, today, het):
             "G": luu,
             "ai": {k: [r(v), n] for k, (v, n) in ai_giu({a: v for a, v in M[D[-1]].items() if a in co}, sup, gi).items()},
             "mo": [[d, r(v), *q] for d, v, *q in st["mo"]], "ke": ky_sau(st["mo"]), "cho": c["san_lon"],
+            "qu": [r(M[D[-1]][c["quy"]]), r(M[D[-1]][c["quy"]] - M[D[0] - 1][c["quy"]])], "them": len(them),
             "nh": {**{a: "khoa" for a in khoa}, **{a: "stake" for a in stake}, **{a: "nghi" for a in nghi}, **ten}}
 
 
@@ -248,16 +294,18 @@ def chay(i, c, cache, W, own, mine, loai, sup, doc, lenh, say, now=None):
     f, now = cache / f"soi_{i}.json", now or time.time()
     st = json.loads(f.read_text("utf-8")) if f.exists() else {}
     if st.get("v") != V:
-        st = {"v": V, "mo": st.get("mo", [])}
+        cu, st = st, {"v": V, "mo": st.get("mo", [])}
         g = Path(__file__).with_name(f"soi_seed_{i}.json.gz")   # lệnh chuyển 31 ngày đầu đọc sẵn và đã đối chiếu, để khỏi chờ nhiều lượt
         if g.exists():
             st["N"] = json.loads(gzip.decompress(g.read_bytes()))
+        if cu.get("v") == 3:                               # bản 3 lưu cùng kiểu, số đã đối chiếu rồi
+            st.update({k: cu[k] for k in ("N", "M", "G") if k in cu})
     today = int((now - CHO) // DAY)
     if st.get("ra", {}).get("d") != today - 1:
         t0 = time.time()
         try:
             st["ra"] = mot(c, st, W, own, mine, loai, sup, doc, lenh, today, t0 + SPAN)
-            say(f"  soi {i}: {len(st['ra']['W'])} ví, {len(st['N'])} ngày lệnh chuyển khớp số dư, {time.time() - t0:.0f}s")
+            say(f"  soi {i}: {len(st['ra']['W'])} ví, thêm {st['ra']['them']} ví ngoài bảng hạng, {len(st['N'])} ngày lệnh chuyển khớp số dư, {time.time() - t0:.0f}s")
         except Het as e:
             say(f"  soi {i}: chưa đọc xong, đã có {len(st.get('N', {}))} ngày {e}")
         except Hong as e:

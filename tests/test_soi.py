@@ -41,6 +41,19 @@ class TestSoi(unittest.TestCase):
         self.assertIsNone(S.ky_sau([[1, 5], [80, 5]]))
         self.assertEqual(S.ky_sau([[0, 1], [79, 1], [190, 1], [260, 1]]), [330, 371])
 
+    def test_doi_lon_bat_vi_da_ban_sach(self):
+        self.assertEqual(S.doi_lon([(1, "a", "b", 60), (2, "a", "c", 50), (3, "b", "c", 55)], 100), ["a", "c"])
+
+    def test_hang_di(self):
+        """Kho M nhả 100: 90 qua ví trung gian lên sàn, 10 về ví dự án. Lệnh của người khác trong ví trung gian không bị cộng lẫn."""
+        K = S.Kho({})
+        K.them(1, [(D + 10, "M", "t", 60), (D + 20, "t", "X", 60), (D + 30, "M", "t", 30), (D + 40, "M", "p", 10)], 0)
+        K.them(2, [(2 * D + 5, "t", "X", 31), (2 * D + 6, "X", "z", 90)], 0)
+        self.assertEqual(S.hang_di(K, {"M"}, {"X": "Sàn X"}, {"p"}, 1), {"Sàn X": 90, "da": 10})
+        K = S.Kho({})
+        K.them(1, [(D + 10, "M", "t", 60)], 0)
+        self.assertEqual(S.hang_di(K, {"M"}, {"X": "Sàn X"}, {"p"}, 1), {"": 60})
+
     def test_ai_giu_du_tong(self):
         B = {"s": 30, "a": 20, "b": 10, "c": 1}
         x = S.ai_giu(B, 100, lambda a: "san" if a == "s" else "vi", 3)
@@ -85,10 +98,13 @@ class TestSoi(unittest.TestCase):
         """Mỗi ví chỉ nằm trong một nhóm, và không ví nào của dự án bị coi là ví sàn."""
         own = S.HD.names()["san"]
         for c in json.loads(Path(S.__file__).with_name("soi.json").read_text("utf-8")).values():
-            A = [*c["khoa"], *c["stake"], *c["nghi"], *c["ten"]]
+            A = [*c["khoa"], *c["stake"], *c["nghi"], *c["ten"], *c["da"]]
+            self.assertIn(c["quy"], c["da"])
+            for _, v, _, _, di in c["mo"]:
+                self.assertEqual(sum(di.values()), v)                 # biết hết hàng đi đâu
             self.assertEqual(len(A), len(set(A)))
             self.assertTrue(all(len(a) == 42 and a == a.lower() for a in A))
-            self.assertFalse([a for a in [*c["khoa"], *c["stake"], *c["nghi"]] if a in own])
+            self.assertFalse([a for a in [*c["khoa"], *c["stake"], *c["nghi"], *c["da"]] if a in own])
 
 
 class TestMocSan(unittest.TestCase):

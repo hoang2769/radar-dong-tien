@@ -585,6 +585,9 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
                     return "san" if a in own else "dex" if a in DEX or DEX_NAME.match(name.get(a, "")) or code.get(a) == 2 else "hop" if code.get(a, 1) else "vi"
                 if x := SO_.chay(i, c, cache, rk["t"][i]["w"], own, mine(i), loai, live[i] / he, doc, lenh, say, now):
                     SO[i] = x
+                    if T[i].get("circ"):                   # hai nguồn độc lập: kho dự án trên chuỗi và lượng chưa lưu hành theo CoinGecko
+                        cl = x["sup"] * (1 - T[i]["circ"] / 100) - x["ai"]["khoa"][0]
+                        say(f"  soi {i}: lượng chưa lưu hành lệch kho dự án {cl / 1e6:+.2f} triệu" + (", CẦN XEM LẠI danh sách kho" if abs(cl) > .002 * x["sup"] else ""))
             except Exception as e:
                 err.append(f"soi {i}: {type(e).__name__} {str(e)[:60]}")
     (out_dir / "gom").mkdir(exist_ok=True)
