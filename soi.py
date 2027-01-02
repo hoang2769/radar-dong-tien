@@ -18,7 +18,7 @@ import rank as RK
 
 DAY, HOUR = 86400, 3600
 NGAY = 30                   # số ngày lần ngược
-MIN = 1e-4                  # phần nguồn cung: ví nhận thêm từ ngần này trong một ngày thì mới lần
+MIN = .99e-4                # phần nguồn cung: ví đổi từ ngần này trong một ngày thì mới lần. Thấp hơn 0,01% một chút để lệnh số tròn không rơi đúng mép
 NEAR, SAU = 3 * HOUR, 24 * HOUR
 CHO = 4 * HOUR              # chờ hết khung ghép nạp rút rồi mới tính ngày vừa qua
 SPAN = 200                  # giây tối đa mỗi lượt đọc lệnh chuyển
