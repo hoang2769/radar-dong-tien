@@ -44,10 +44,27 @@ class TestSanBu(unittest.TestCase):
     def test_doi_vi(self):
         """Ví a chuyển gần hết sang b: tổng hai bên chỉ còn phần không phải dời ví."""
         m = {"d": 9, "w": {"7": {"r": [["b", 280, 0, 5], ["c", 20, 3, 2], ["a", -290, 1, 9]], "n": [2, 1, 0, 0, 0, 0], "s": [300, -290]}}}
-        self.assertTrue(G.doi_vi(m, {"d": 9, "dv": {"7": {"a": -400, "b": 280, "c": -3}}}))
+        self.assertTrue(G.doi_vi(m, {"d": 9, "tong": {"7": [20, 0, 1, 0]}, "dv": {"7": {"a": -400, "b": 280, "c": -3}}}))
         w = m["w"]["7"]
-        self.assertEqual(([x[4] for x in w["r"]], w["s"], w["n"][:2]), ([280, 0, -290], [20, 0], [1, 0]))
-        self.assertFalse(G.doi_vi({"d": 10, "w": {"7": {}}}, {"d": 9, "dv": {"7": {}}}))
+        self.assertEqual(([x[4:] for x in w["r"]], w["s"], w["n"][:2]), ([[280, 0], [0, 0], [-290, 0]], [20, 0], [1, 0]))
+        self.assertFalse(G.doi_vi({"d": 10, "w": {"7": {}}}, {"d": 9, "tong": {"7": []}}))
+        m = {"d": 9, "w": {"7": {"r": [["b", 100, 0, 5]], "n": [1, 0], "s": [100, 0]}}}
+        G.doi_vi(m, {"d": 9, "tong": {"7": [20, 0, 1, 0]}, "dv": {"7": {}}, "mk": {"7": {"b": 80}}})
+        self.assertEqual(m["w"]["7"]["r"][0][4:], [80, 1])
+
+    def test_tong_ky(self):
+        """a dời sạch sang b; c mua 20; d bán 10 mà không dời; e nhận dời 5 nhưng vẫn bớt."""
+        import soi
+        self.assertEqual(soi.tong_ky({"a": 290, "d": 30, "e": 9}, {"b": 290, "c": 20, "d": 20, "e": 8}, "abcde", {"a": -290, "b": 290, "e": 5}), [20, -11, 1, 2])
+
+    def test_phan_mua_tru_doi_vi(self):
+        """Ví nhận coin từ ví khác thì phần mua bằng 0; ví mua thật giữ phần mua; kỳ chưa soi để trống."""
+        import soi
+        g = [[0, 0, 0] for _ in soi.RK.GR]
+        s = {"d": 9, "G": {"9": g}, "S7": {}, "S": {}, "san": [1] * 31, "mo": [], "ke": None, "dv": {"7": {"a": 30}, "30": {"a": 30}}, "mk": {"7": {}, "30": {"b": 5}}}
+        o = {"w": {}, "l": [["a", 0, 0, 0, 3, [[3, 3], [3, 3], [3, 3]]], ["b", 0, 0, 0, 1, [None, [1, 1], None]]]}
+        soi.ghep({"d0": 9, "g": []}, s, o, 1000, None, None)
+        self.assertEqual([z[5] for z in o["l"]], [[[3, 0], [3, 0], [3, None]], [None, [1, .5], None]])
 
     def test_biet(self):
         b = G.biet({"khoa": ["k"], "stake": ["s"], "nghi": ["n"], "da": ["d"], "san_lon": "Coinbase"})

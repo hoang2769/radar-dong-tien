@@ -25,7 +25,7 @@ SPAN = 200                  # giây tối đa mỗi lượt đọc lệnh chuy�
 NHO = 1e-6                  # phần nguồn cung: lệnh nhỏ hơn thì chỉ dùng để đối chiếu, không nhớ
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 LECH = 1e-7                 # sai số cho phép khi đối chiếu, phần nguồn cung
-V = 5
+V = 6
 
 
 class Het(Exception):
@@ -87,12 +87,26 @@ def tru(R, M, D, vi, di=None):
     return out
 
 
-def doi_ky(T, D):
-    """Cả kỳ D mỗi ví nhận về (dương) hay gửi đi (âm) bao nhiêu do dời ví, không phải mua bán. T: kết quả của tru"""
+def doi_ky(T, D, *k):
+    """Cả kỳ D mỗi ví nhận về (dương) hay gửi đi (âm) bao nhiêu do dời ví, không phải mua bán; k=0: nhận bao nhiêu hàng mở khóa; k=0,1: cả hai. T: kết quả của tru"""
     S = defaultdict(float)
     for d in D:
-        for a, (_, v) in T[d].items():
-            S[a] += v
+        for a, x in T[d].items():
+            S[a] += sum(x[j] for j in k or (1,))
+    return S
+
+
+def tong_ky(a, b, vi, X):
+    """Cả kỳ các ví thêm và bớt bao nhiêu sau khi bỏ phần X (dời ví, mở khóa). a, b: số dư đầu và cuối kỳ. -> [thêm, bớt, số ví thêm, số ví bớt]"""
+    S = [0, 0, 0, 0]
+    for x in vi:
+        v = b.get(x, 0) - a.get(x, 0)
+        e = X.get(x, 0) if X.get(x, 0) * v > 0 else 0
+        q = v - max(-abs(v), min(abs(v), e))
+        if abs(q) > .05 * abs(v):
+            k = 0 if v > 0 else 1
+            S[k] += q
+            S[k + 2] += 1
     return S
 
 
@@ -296,6 +310,8 @@ def mot(c, st, W, own, mine, loai, sup, doc, lenh, today, het):
             "mo": [[d, r(v), *q] for d, v, *q in st["mo"]], "ke": ky_sau(st["mo"]), "cho": c["san_lon"],
             "qu": [r(M[D[-1]][c["quy"]]), r(M[D[-1]][c["quy"]] - M[D[0] - 1][c["quy"]])], "them": len(them),
             "dv": {str(n): {a: r(v) for a, v in doi_ky(X, D[-n:]).items() if abs(v) >= MIN / 10 * sup} for n in RK.BACK},
+            "tong": {str(n): [round(v) for v in tong_ky(M[D[-n] - 1], M[D[-1]], vi, doi_ky(X, D[-n:], 0, 1))] for n in RK.BACK},
+            "mk": {str(n): {a: r(v) for a, v in doi_ky(X, D[-n:], 0).items() if v > 0} for n in RK.BACK},
             "nh": {**{a: "khoa" for a in khoa}, **{a: "stake" for a in stake}, **{a: "nghi" for a in nghi}, **ten}}
 
 
@@ -308,7 +324,7 @@ def chay(i, c, cache, W, own, mine, loai, sup, doc, lenh, say, now=None):
         g = Path(__file__).with_name(f"soi_seed_{i}.json.gz")   # lệnh chuyển 31 ngày đầu đọc sẵn và đã đối chiếu, để khỏi chờ nhiều lượt
         if g.exists():
             st["N"] = json.loads(gzip.decompress(g.read_bytes()))
-        if cu.get("v") in (3, 4):                          # bản 3 và 4 lưu cùng kiểu, số đã đối chiếu rồi
+        if cu.get("v") in (3, 4, 5):                       # bản 3 tới 5 lưu cùng kiểu, số đã đối chiếu rồi
             st.update({k: cu[k] for k in ("N", "M", "G") if k in cu})
     today = int((now - CHO) // DAY)
     if st.get("ra", {}).get("d") != today - 1:
@@ -346,6 +362,12 @@ def ghep(x, s, o, live, usd, verdict):
             p = lambda *c: round(sum(S.get(q, 0) for q in c) / live * 100, 4)
             w[n].update(g=round(v, 4), usd=usd(v), fl=None, ex=round(ex, 4), en=int(n), st=verdict(v, ex), src=[p("san"), p("dex"), p("mk"), p("doi", "vi")])
     w.pop("90", None)
+    for z in o.get("l", []):                               # phần mua của từng ví: trừ dời ví và hàng mở khóa, kỳ chưa soi thì để trống
+        for n, q in zip((7, 30, 90), z[5]):
+            if q:
+                x = s["dv"].get(str(n))
+                v = None if x is None else q[0] - (x.get(z[0].lower(), 0) + s["mk"][str(n)].get(z[0].lower(), 0)) / live * 100
+                q[1] = v and round(max(0, min(q[0], v)) if q[0] > 0 else min(0, max(q[0], v)), 4)
     o["so"] = {"mo": s["mo"], "ke": s["ke"]}
     if "ln" in o:                                          # đường lượng trên sàn: cộng đủ mọi ví sàn nên không nhảy khi danh sách nhãn đổi
         L = {s["d"] - len(s["san"]) + 1 + j: v for j, v in enumerate(s["san"])}

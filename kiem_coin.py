@@ -135,6 +135,15 @@ def kiem(i):
     for n, w in x["r"].get("m", {}).get("w", {}).items():
         P = [p for p in doi_vi(w["r"]) if max(abs(r[1]) for r in w["r"] if r[0] in p) >= 1e-4 * s["sup"]]
         ok(w.get("dv") or not P, f"bảng ví thay đổi {n} ngày đã tách phần dời ví", f"{len(P)} cặp gần bằng nhau")
+        z, j = {r[0].lower(): r for r in w["r"] if len(r) > 4}, {"7": 0, "30": 1}.get(n)
+        if j is not None:
+            B = [r[0][:8] for r in g["l"] if (q := z.get(r[0].lower())) and r[5][j] and abs(q[4]) >= .95 * abs(q[1]) and abs(r[5][j][1] or 0) > .05 * abs(r[5][j][0])]
+            ok(not B, f"ví chỉ dời coin trong {n} ngày không bị ghi là mua bán", ", ".join(B))
+    R1, d1 = x["r"], x["r"]["m"]["d"]
+    for n in ("1", "7", "30"):                             # hai cách tính độc lập trên cùng 1.000 ví: cộng từng ngày theo nhóm hạng, và trừ số dư hai đầu kỳ
+        a = sum(v or 0 for z in R1["g"] if z["k"][0] in (1, 101, 201, 301, 501) and z["k"][1] in (100, 200, 300, 500, 1000) for q, v in enumerate(z["n"]) if d1 - int(n) < R1["d0"] + q <= d1)
+        b = sum(R1["m"]["w"][n]["s"])
+        ok(abs(a - b) <= 5e-4 * s["sup"], f"bóng theo hạng và bảng từng ví khớp nhau trong {n} ngày", f"{a / 1e6:+.2f} / {b / 1e6:+.2f} tr")
     return KQ
 
 

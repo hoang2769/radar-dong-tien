@@ -619,7 +619,7 @@ def update(tokens, plat, post, rpc, enc, dec, multi, cache, out_dir, flow, serie
             o = CH.LIVE.st[i]
             x["r"] = {"w": [min(o["D"]) + 1, min(1000, len(o["w"]))]}
         if i in SO:
-            x["s"] = {k: v for k, v in SO[i].items() if k not in ("G", "S7", "dv")}
+            x["s"] = {k: v for k, v in SO[i].items() if k not in ("G", "S7", "dv", "mk", "tong")}
         if X:
             x["x"] = sorted([int(d), sig6(v)] for d, v in X.items())
         else:
@@ -728,17 +728,18 @@ def biet(c):
 
 
 def doi_vi(m, s):
-    """Tách phần dời ví khỏi bảng ví thay đổi: mỗi dòng thêm lượng đã dời, tổng hai bên chỉ còn phần mua bán. s["dv"]: {số ngày: {ví: lượng}}"""
-    if m["d"] != s["d"] or any(n not in s.get("dv", {}) for n in m["w"]):
+    """Tách phần không phải mua bán khỏi bảng ví thay đổi: mỗi dòng thêm [lượng dời ví hoặc nhận từ kho dự án, 1 nếu chủ yếu là hàng mở khóa],
+    tổng hai bên chỉ còn phần mua bán, tính trên mọi ví. s["tong"]: {số ngày: [thêm, bớt, số ví thêm, số ví bớt]}, s["dv"], s["mk"]: {số ngày: {ví: lượng}}"""
+    if m["d"] != s["d"] or any(n not in s.get("tong", {}) for n in m["w"]):
         return False
     for n, w in m["w"].items():
         for r in w["r"]:
-            x = s["dv"][n].get(r[0], 0)
+            mk = s.get("mk", {}).get(n, {}).get(r[0], 0)
+            x = s["dv"][n].get(r[0], 0) + mk
             r.append(float(f"{max(-abs(r[1]), min(abs(r[1]), x)) if x * r[1] > 0 else 0:.5g}"))
-            k = 0 if r[1] > 0 else 1
-            w["s"][k] = float(f"{w['s'][k] - r[4]:.5g}")
-            w["n"][k] -= abs(r[4]) >= .95 * abs(r[1])
-        w["dv"] = 1
+            r.append(int(r[1] > 0 and mk > 0 and mk > x / 2))
+        u, v, w["n"][0], w["n"][1] = s["tong"][n]
+        w["s"], w["dv"] = [u, v], 1
     return True
 
 
